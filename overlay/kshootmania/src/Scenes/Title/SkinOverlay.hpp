@@ -28,8 +28,8 @@ class SkinOverlay
 	Stopwatch m_previewBgaClock{ StartImmediately::Yes };
 	double m_previewBgaDeadline = -1.0;
 	double m_previewBgaFeedbackStart = -1.0;
-	Optional<bool> m_previewBgaAppliedVisible;
-	Optional<bool> m_previewBgaFailedVisible;
+	Optional<std::pair<bool, bool>> m_previewBgaAppliedState;
+	Optional<std::pair<bool, bool>> m_previewBgaFailedState;
 #if KSM_ENABLE_DIAGNOSTICS
 	Optional<double> m_previewBgaDiagnosticTime;
 #endif

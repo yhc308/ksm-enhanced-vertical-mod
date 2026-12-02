@@ -109,7 +109,7 @@ def movie_opacity_pixel_check(folder, report):
     # from lane notes and hit effects, whose brightness is not BGA opacity.
     box=(x+width*.08,y+height*.31,x+width*.30,y+height*.35) if report['vertical'] else (x+width*.31,y+height*.29,x+width*.36,y+height*.42)
     preview=compare(a,b,c,box,'viewport BGA')
-    return dict(ordinary=ordinary,preview=preview,sameDecodedFrame=True,method='0/50/100 actual render; frozen chart and decoder; opaque score glyph interiors',excludedFromLinearMidpoint='Active lane, additive hit/laser effects, antialiased HUD edges, checkbox and live FPS' )
+    return dict(ordinary=ordinary,preview=preview,sameChartTime=True,ordinaryDecodedFrameFixed=True,previewDecoderReseekAtPositiveOpacity=True,method='0/50/100 actual render at fixed chart time; ordinary decoded frame fixed; preview settles reopened decoder; opaque score glyph interiors',excludedFromLinearMidpoint='Active lane, additive hit/laser effects, antialiased HUD edges, checkbox and live FPS' )
 
 
 def movie_options_image_check(runtime, report, started_ns):
@@ -126,11 +126,15 @@ def movie_options_image_check(runtime, report, started_ns):
     assert report['previewBgaOptionVisible'] is False
     assert report['previewBgaCheckboxVisible'] is True
     assert report['movieOpacityOptionVisible'] is True
-    assert report['previewDefaultEnabled'] is False
+    assert report['previewDefaultEnabled'] is True
+    cx,cy,cw,ch=report['previewCheckboxRect']
+    px,py,pw,ph=report['previewFrameRect']
+    assert cx>=0 and cy>=0 and cx+cw<=report['width'] and cy+ch<py
+    assert not (cx<px+pw and cx+cw>px and cy<py+ph and cy+ch>py)
     assert report['localizedPreviewLabels'] == {'en':'Preview BGA','ja':'プレビューBGA','ko':'프리뷰 BGA','sc':'预览BGA','tc':'預覽BGA'}
     folder = runtime/'movie-options-captures'
     names = report['imageNames']
-    expected = 6 if report['mode'] == 'localized-ui-only' else 20
+    expected = 6 if report['mode'] == 'localized-ui-only' else 22
     assert len(names) == expected and len(set(names)) == expected
     if report['mode'] != 'localized-ui-only':
         assert ('preview-fill-screen.png' in names) == report['vertical']

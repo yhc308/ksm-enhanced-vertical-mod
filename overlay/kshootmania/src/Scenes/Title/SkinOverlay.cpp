@@ -124,11 +124,11 @@ namespace
 		const Vec2 previewSize = Vec2{ size } * scale;
 		return { Vec2{ (leftWidth - previewSize.x) / 2.0, PreviewTop() }, previewSize };
 	}
-	RectF PreviewBgaControlRect(Size size)
+	RectF PreviewBgaControlRect()
 	{
-		const auto preview = PreviewRect(size);
-		const double u = Unit(), width = Min(170 * u, preview.w - 16 * u);
-		return { preview.rightX() - width - 8 * u, preview.y + 8 * u, width, 28 * u };
+		const double u = Unit();
+		const auto panel = PresetPanel();
+		return { panel.x + 12 * u, SettingRect(1).y - 36 * u, Min(170 * u, panel.w - 24 * u), 28 * u };
 	}
 	RectF PolicyRect()
 	{
@@ -485,7 +485,7 @@ RectF SkinOverlay::previewFrameRectForDiagnostics() const
 RectF SkinOverlay::previewBgaRectForDiagnostics() const
 {
 	RequireMigration230PreviewFixture();
-	return PreviewBgaControlRect(m_previewSize);
+	return PreviewBgaControlRect();
 }
 void SkinOverlay::setPreviewBgaTimeForDiagnostics(double now)
 {
@@ -564,7 +564,7 @@ bool SkinOverlay::previewBgaBlinking() const
 }
 void SkinOverlay::requestPreviewBga()
 {
-	m_previewBgaFailedVisible.reset();
+	m_previewBgaFailedState.reset();
 	if (m_draft.previewMovieEnabled)
 		return;
 	const double now = previewBgaNow();
@@ -575,28 +575,30 @@ void SkinOverlay::requestPreviewBga()
 bool SkinOverlay::syncPreviewBga()
 {
 	const bool visible = previewBgaChecked();
-	if (!m_game || (m_previewBgaAppliedVisible && *m_previewBgaAppliedVisible == visible))
+	const bool movieEnabled = m_draft.movieOpacityPercent > 0;
+	const auto state = std::pair{ visible, movieEnabled };
+	if (!m_game || (m_previewBgaAppliedState && *m_previewBgaAppliedState == state))
 		return true;
-	if (m_previewBgaFailedVisible && *m_previewBgaFailedVisible == visible)
+	if (m_previewBgaFailedState && *m_previewBgaFailedState == state)
 		return false; // Retry only after an explicit user interaction, never each frame.
 	try
 	{
-		m_game->setPreviewMovieVisible(visible);
-		m_previewBgaAppliedVisible = visible;
-		m_previewBgaFailedVisible.reset();
+		m_game->setPreviewMovieVisible(visible, movieEnabled);
+		m_previewBgaAppliedState = state;
+		m_previewBgaFailedState.reset();
 		return true;
 	}
 	catch (const Error& error)
 	{
 		m_previewBgaDeadline = -1.0;
-		m_previewBgaFailedVisible = visible;
+		m_previewBgaFailedState = state;
 		m_error = error.what();
 		return false;
 	}
 }
 void SkinOverlay::setPreviewBga(bool visible)
 {
-	m_previewBgaFailedVisible.reset();
+	m_previewBgaFailedState.reset();
 	const bool previous = m_draft.previewMovieEnabled;
 	m_previewBgaDeadline = -1.0;
 	m_draft.previewMovieEnabled = visible;
@@ -609,7 +611,7 @@ void SkinOverlay::setPreviewBga(bool visible)
 }
 void SkinOverlay::refreshSkin()
 {
-	m_previewBgaFailedVisible.reset();
+	m_previewBgaFailedState.reset();
 	const auto previous = SkinPreset::Current();
 	try
 	{
@@ -617,14 +619,14 @@ void SkinOverlay::refreshSkin()
 		SkinPreset::Activate(m_draft);
 		const bool visible = previewBgaChecked();
 		if (m_game)
-			m_game->reloadPreviewGraphics(visible);
+			m_game->reloadPreviewGraphics(visible, m_draft.movieOpacityPercent > 0);
 		else
 		{
 			m_game = std::make_unique<MusicGame::GameMain>(PreviewInfo());
 			m_game->start();
-			m_game->setPreviewMovieVisible(visible);
+			m_game->setPreviewMovieVisible(visible, m_draft.movieOpacityPercent > 0);
 		}
-		m_previewBgaAppliedVisible = visible;
+		m_previewBgaAppliedState = std::pair{ visible, m_draft.movieOpacityPercent > 0 };
 		m_error.clear();
 	}
 	catch (const Error& error)
@@ -658,7 +660,7 @@ void SkinOverlay::adjustValue(int32 field, int32 delta)
 	}
 	if (field == 17)
 	{
-		m_draft.movieOpacityPercent = Clamp(m_draft.movieOpacityPercent + delta * 10, 0, 100);
+		m_draft.setMovieOpacityPercent(m_draft.movieOpacityPercent + delta * 10);
 		requestPreviewBga();
 		SkinPreset::Activate(m_draft);
 		syncPreviewBga();
@@ -906,18 +908,20 @@ void SkinOverlay::requestClose()
 
 void SkinOverlay::close(bool save)
 {
-	if (save && !SkinPreset::Save(m_draft))
-	{
-		m_error = I18n::Get(I18n::Mod::SkinSaveFailed);
-		m_confirm = false;
-		return;
-	}
 	if (save)
 	{
-		ConfigIni::SetBool(U"vertical_background_depth_enabled", m_depthDraft.backgroundDepthEnabled);
+		Array<std::pair<String, int32>> configValues{
+			{ String{ ConfigIni::Key::kBGMovie }, static_cast<int32>(m_draft.movieOpacityPercent > 0 ? MovieMode::kOn : MovieMode::kOff) },
+			{ U"vertical_background_depth_enabled", m_depthDraft.backgroundDepthEnabled ? 1 : 0 }
+		};
 		for (size_t i = 0; i < 8; ++i)
-			ConfigIni::SetInt(U"vertical_depth_strength_" + String{ Vertical::kDepthImageNames[i] }, m_depthDraft.depthIntensities[i]);
-		Vertical::SaveOptionsConfiguration();
+			configValues.emplace_back(U"vertical_depth_strength_" + String{ Vertical::kDepthImageNames[i] }, m_depthDraft.depthIntensities[i]);
+		if (!SkinPreset::SaveWithConfig(m_draft, configValues, Vertical::SettingsPersistence()))
+		{
+			m_error = I18n::Get(I18n::Mod::SkinSaveFailed);
+			m_confirm = false;
+			return;
+		}
 	}
 	Vertical::DepthPreviewDraft().reset();
 	m_game.reset();
@@ -1029,7 +1033,7 @@ void SkinOverlay::update()
 		requestClose();
 		return;
 	}
-	const auto previewBga = PreviewBgaControlRect(m_previewSize);
+	const auto previewBga = PreviewBgaControlRect();
 	if (InputUtils::IsUIMouseInputEnabled() && previewBga.mouseOver())
 		m_focus = 16;
 	if (Click(previewBga))
@@ -1299,8 +1303,8 @@ void SkinOverlay::updateFixture()
 			SkinFixture::Check(TabFocus(5, false) == 16 && TabFocus(8, true) == 0 && TabFocus(16, true) == 1 && TabFocus(10, true) == 14, U"Tab treats all options as one region and resets on entry");
 			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == 17 && StepFocus(17, 1) == (Portrait() ? 15 : 6) && (!Portrait() || StepFocus(15, 1) == 6) && StepFocus(13, 1) == 16 && StepFocus(16, 1) == 14 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
 			SkinFixture::Check(IsOptionField(15) == Portrait() && IsOptionField(17) && !IsOptionField(16), U"portrait layout visibility matches active option navigation");
-			const auto checkbox = PreviewBgaControlRect(m_previewSize), preview = PreviewRect(m_previewSize);
-			SkinFixture::Check(checkbox.w > 0 && checkbox.h > 0 && checkbox.x >= preview.x && checkbox.y >= preview.y && checkbox.rightX() <= preview.rightX() && checkbox.bottomY() <= preview.bottomY(), U"permanent preview checkbox stays inside the rendered preview");
+			const auto checkbox = PreviewBgaControlRect(), preview = PreviewRect(m_previewSize);
+			SkinFixture::Check(checkbox.w > 0 && checkbox.h > 0 && checkbox.x >= 0 && checkbox.rightX() <= Scene::Width() && checkbox.bottomY() < SettingRect(1).y && !checkbox.intersects(preview), U"permanent preview checkbox stays in the upper blank area outside the preview");
 			SkinFixture::Check(!checkbox.intersects(OptionsRect()) && SettingRect(16).w == 0 && SettingRect(16).h == 0, U"preview checkbox does not retain a normal setting-row hitbox");
 			for (const auto order : { ChoiceFields(), OptionOrder(), FocusOrder() })
 				SkinFixture::Check((std::find(order.begin(), order.end(), 15) != order.end()) == Portrait(), U"portrait layout is excluded from every landscape input and draw order");
@@ -1721,7 +1725,7 @@ void SkinOverlay::draw() const
 	RectF{ previewPos, previewSize }.draw(Palette::Black).drawFrame(1 * u, ColorF{ 0.45 });
 	if (m_game)
 		m_target.scaled(scale).draw(previewPos);
-	const auto previewBga = PreviewBgaControlRect(m_previewSize);
+	const auto previewBga = PreviewBgaControlRect();
 	previewBga.draw(ColorF{ 0.0, 0.7 });
 	if (previewBgaBlinking())
 	{

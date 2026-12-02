@@ -69,8 +69,8 @@ namespace MovieOptionsFixture
 		ConfigIni::SetInt(ConfigIni::Key::kBGMovie, static_cast<int32>(MovieMode::kOn));
 		SkinPreset::Settings initial = original;
 		initial.movieLayout = SkinPreset::MovieLayout::LaneReference;
-		initial.previewMovieEnabled = false;
-		initial.movieOpacityPercent = 100;
+		initial.previewMovieEnabled = true;
+		initial.setMovieOpacityPercent(100);
 		SkinPreset::Activate(initial);
 		check(SkinPreset::Save(initial), U"initial fixture preferences saved inside isolated runtime");
 		const FilePath output = FsUtils::GetResourcePath(U"movie-options-captures/");
@@ -158,14 +158,18 @@ namespace MovieOptionsFixture
 				result[U"previewBgaOptionVisible"] = false;
 				result[U"previewBgaCheckboxVisible"] = true;
 				result[U"movieOpacityOptionVisible"] = true;
-				result[U"previewDefaultEnabled"] = false;
+				result[U"previewDefaultEnabled"] = true;
 				const RectF previewFrame = overlay.previewFrameRectForDiagnostics();
 				result[U"previewFrameRect"] = Array<double>{ previewFrame.x, previewFrame.y, previewFrame.w, previewFrame.h };
+				result[U"previewCheckboxRect"] = Array<double>{ checkbox.x, checkbox.y, checkbox.w, checkbox.h };
+				check(!checkbox.intersects(previewFrame), U"header checkbox never covers the rendered preview");
+				check(checkbox.x >= 0 && checkbox.y >= 0 && checkbox.rightX() <= size.x && checkbox.bottomY() <= size.y, U"header checkbox stays within the scene");
+				check(checkbox.bottomY() < previewFrame.y, U"header checkbox is above the preview");
 				advance([&] { overlay.update(); });
 				settle([&] { overlay.update(); });
-				check(!overlay.previewBgaCheckedForDiagnostics() && !overlay.previewBgaTemporaryForDiagnostics(), U"preview starts unchecked without temporary activation");
-				checkStart(overlay.movieStartTimeSecForDiagnostics(), false, U"default unchecked preview has no actual movie decoder");
-				capture(U"preview-default-off", [&] { backdrop.draw(); overlay.draw(); });
+				check(overlay.previewBgaCheckedForDiagnostics() && !overlay.previewBgaTemporaryForDiagnostics(), U"preview defaults checked without temporary activation");
+				checkStart(overlay.movieStartTimeSecForDiagnostics(), true, U"default checked preview owns the actual movie decoder");
+				capture(U"preview-default-on", [&] { backdrop.draw(); overlay.draw(); });
 				const std::array<std::pair<StringView, StringView>, 5> languages = {{{ U"English", U"en" }, { U"Japanese", U"ja" }, { U"Korean", U"ko" }, { U"Simplified Chinese", U"sc" }, { U"Traditional Chinese", U"tc" }}};
 				const std::array<StringView, 5> labels{ U"Preview BGA", U"プレビューBGA", U"프리뷰 BGA", U"预览BGA", U"預覽BGA" };
 				size_t languageIndex = 0;
@@ -194,6 +198,9 @@ namespace MovieOptionsFixture
 					checkStart(overlay.movieStartTimeSecForDiagnostics(), decoder, label + U": actual decoder and authored offset");
 				};
 				check(before > 1.0, U"preview progressed before control interaction");
+				overlay.togglePreviewBgaForDiagnostics();
+				check(!SkinPreset::Current().previewMovieEnabled, U"explicit saved OFF remains available despite new default ON");
+				continuity(false, U"explicit preview OFF before temporary cases");
 				overlay.adjustValueForDiagnostics(17, -1);
 				check(SkinPreset::Current().movieOpacityPercent == 90, U"opacity adjustment is ten percent");
 				check(overlay.previewBgaCheckedForDiagnostics() && overlay.previewBgaTemporaryForDiagnostics() && overlay.previewBgaBlinkingForDiagnostics(), U"opacity input temporarily checks and highlights checkbox");
@@ -231,9 +238,12 @@ namespace MovieOptionsFixture
 				capture(U"preview-opacity50", [&] { backdrop.draw(); overlay.draw(); });
 				for (int i = 0; i < 5; ++i) overlay.adjustValueForDiagnostics(17, -1);
 				check(SkinPreset::Current().movieOpacityPercent == 0, U"opacity zero selected");
-				continuity(true, U"opacity zero retains decoder and timing");
+				continuity(false, U"opacity zero disables draft native movie without resetting timing");
+				check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 1, U"opacity zero draft does not mutate native persisted option before save");
 				capture(U"preview-opacity0", [&] { backdrop.draw(); overlay.draw(); });
 				for (int i = 0; i < 10; ++i) overlay.adjustValueForDiagnostics(17, 1);
+				settle([&] { overlay.update(); });
+				continuity(true, U"positive opacity restores draft decoder with authored offset");
 				capture(U"preview-opacity100", [&] { backdrop.draw(); overlay.draw(); });
 				overlay.setPreviewBgaTimeForDiagnostics(135.0);
 				check(!overlay.previewBgaCheckedForDiagnostics(), U"opacity preview expires before layout-only activation");
@@ -278,6 +288,7 @@ namespace MovieOptionsFixture
 				GaugePresentation::FixtureChartTime() = -0.1;
 				SkinOverlay overlay;
 				overlay.setPreviewBgaTimeForDiagnostics(300.0);
+				overlay.togglePreviewBgaForDiagnostics();
 				overlay.adjustValueForDiagnostics(15, 1);
 				overlay.adjustValueForDiagnostics(17, -1);
 				check(overlay.previewBgaTemporaryForDiagnostics() && !SkinPreset::Current().previewMovieEnabled, U"save begins during temporary preview only");
@@ -322,8 +333,8 @@ namespace MovieOptionsFixture
 		// Exercise the shipped preview chart without the synthetic chart override.
 		{
 			auto settings = SkinPreset::Current();
-			settings.previewMovieEnabled = false;
-			settings.movieOpacityPercent = 100;
+			settings.previewMovieEnabled = true;
+			settings.setMovieOpacityPercent(100);
 			SkinPreset::Activate(settings);
 			SkinFixture::Migration230PreviewChart().reset();
 			SkinFixture::Migration230PreviewGlobalOffsetMs().reset();
@@ -332,8 +343,7 @@ namespace MovieOptionsFixture
 			backdrop.update();
 			SkinOverlay overlay;
 			overlay.setPreviewBgaTimeForDiagnostics(0.0);
-			check(!overlay.movieStartTimeSecForDiagnostics(), U"shipped piano preview decoder defaults off");
-			overlay.togglePreviewBgaForDiagnostics();
+			check(overlay.previewBgaCheckedForDiagnostics(), U"shipped piano preview defaults checked");
 			check(overlay.movieStartTimeSecForDiagnostics().has_value(), U"shipped piano preview creates actual project-owned BGA decoder");
 			advance([&] { overlay.update(); });
 			settle([&] { overlay.update(); });
@@ -388,24 +398,60 @@ namespace MovieOptionsFixture
 			}
 			game.terminate();
 		}
-		ConfigIni::SetInt(ConfigIni::Key::kBGMovie, static_cast<int32>(MovieMode::kOff));
+		// Native option changes use the same checked helper as the real BT option.
 		{
 			auto settings = SkinPreset::Current();
+			settings.setMovieOpacityPercent(50);
 			settings.previewMovieEnabled = true;
 			SkinPreset::Activate(settings);
+			check(SkinPreset::Save(settings), U"native synchronization fixture saved");
+			check(SkinPreset::SetMovieEnabled(false), U"native option OFF commits through production helper");
+			check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 0 && SkinPreset::Current().movieOpacityPercent == 0 && SkinPreset::Current().lastMovieOpacityPercent == 50, U"native OFF remembers last positive opacity");
+			check(SkinPreset::SetMovieEnabled(true), U"native ON commits after direct OFF at fifty percent");
+			check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 1 && SkinPreset::Current().movieOpacityPercent == 50, U"direct native OFF to ON restores fifty percent");
+			check(SkinPreset::SetMovieEnabled(false), U"native OFF restored before draft synchronization checks");
 			GaugePresentation::FixtureChartTime() = -0.1;
 			TitleScene backdrop{ TitleMenuItem::kCustom };
 			backdrop.update();
-			SkinOverlay overlay;
-			checkStart(overlay.movieStartTimeSecForDiagnostics(), false, U"global MOVIE OFF overrides preview Show");
-			overlay.togglePreviewBgaForDiagnostics();
-			overlay.adjustValueForDiagnostics(17, -1);
-			check(overlay.previewBgaCheckedForDiagnostics() && !SkinPreset::Current().previewMovieEnabled, U"global OFF still permits temporary control state without persisting it");
-			checkStart(overlay.movieStartTimeSecForDiagnostics(), false, U"preview toggle cannot bypass global MOVIE OFF");
-			advance([&] { overlay.update(); });
-			capture(U"preview-global-off", [&] { backdrop.draw(); overlay.draw(); });
-			overlay.closeForDiagnostics(false);
+			{
+				SkinOverlay overlay;
+				advance([&] { overlay.update(); });
+				checkStart(overlay.movieStartTimeSecForDiagnostics(), false, U"native OFF opens with decoder disabled despite preview checkbox ON");
+				capture(U"preview-global-off", [&] { backdrop.draw(); overlay.draw(); });
+				const double time = overlay.previewTimeForDiagnostics(), epoch = overlay.layerEpochForDiagnostics();
+				overlay.adjustValueForDiagnostics(17, 1);
+				check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 0 && SkinPreset::Current().movieOpacityPercent == 10, U"positive viewport draft enables preview without committing native option");
+				checkStart(overlay.movieStartTimeSecForDiagnostics(), true, U"positive draft can enable decoder created under native OFF");
+				check(overlay.previewTimeForDiagnostics() == time && overlay.layerEpochForDiagnostics() == epoch && Abs(overlay.moviePreStartOffsetForDiagnostics() + epoch) < 1e-8, U"native OFF to draft ON preserves clock layer and progress origin");
+				settle([&] { overlay.update(); });
+				capture(U"preview-native-off-draft-on", [&] { backdrop.draw(); overlay.draw(); });
+				overlay.closeForDiagnostics(false);
+				check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 0 && SkinPreset::Current().movieOpacityPercent == 0 && SkinPreset::Current().lastMovieOpacityPercent == 50, U"cancel restores native OFF and remembered opacity");
+			}
+			{
+				SkinOverlay overlay;
+				for (int i = 0; i < 5; ++i) overlay.adjustValueForDiagnostics(17, 1);
+				overlay.closeForDiagnostics(true);
+				check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 1 && SkinPreset::Current().movieOpacityPercent == 50, U"confirmed positive viewport opacity commits native ON");
+			}
+			SkinPreset::Initialize();
+			check(SkinPreset::Current().movieOpacityPercent == 50 && SkinPreset::Current().lastMovieOpacityPercent == 50, U"saved positive opacity survives native reconciliation");
+			{
+				SkinOverlay overlay;
+				advance([&] { overlay.update(); });
+				settle([&] { overlay.update(); });
+				checkStart(overlay.movieStartTimeSecForDiagnostics(), true, U"reopened native ON decodes at authored offset");
+				capture(U"preview-native-on-saved", [&] { backdrop.draw(); overlay.draw(); });
+				for (int i = 0; i < 5; ++i) overlay.adjustValueForDiagnostics(17, -1);
+				checkStart(overlay.movieStartTimeSecForDiagnostics(), false, U"zero draft disables actual decoder");
+				overlay.closeForDiagnostics(true);
+				check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == 0 && SkinPreset::Current().movieOpacityPercent == 0 && SkinPreset::Current().lastMovieOpacityPercent == 10, U"five decrement inputs remember last positive ten percent before zero");
+			}
+			check(SkinPreset::SetMovieEnabled(true), U"native ON restores remembered opacity through production helper");
+			check(SkinPreset::Current().movieOpacityPercent == 10, U"native ON restores last positive ten percent after decrement sequence");
+			check(SkinPreset::SetMovieEnabled(false), U"native OFF restored before ordinary OFF capture");
 		}
+
 		{
 			GameCreateInfo info;
 			info.chartFilePath = chart;

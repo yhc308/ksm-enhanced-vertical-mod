@@ -1,5 +1,6 @@
 ﻿#include "SkinPreset.hpp"
 #include "I18n/I18n.hpp"
+#include "Ini/ConfigIni.hpp"
 #include <cstdio>
 #ifdef _WIN32
 #include <Siv3D/Windows/Windows.hpp>
@@ -29,6 +30,52 @@ namespace SkinPreset
 		FilePath GetSettingsFilePath()
 		{
 			return FileSystem::PathAppend(FsUtils::AppDataDirectoryPath(), U"skin_preset.json");
+		}
+		Optional<std::string> ReadBytes(FilePathView path)
+		{
+			BinaryReader reader{ path };
+			if (!reader || reader.size() < 0)
+				return none;
+			std::string bytes(static_cast<size_t>(reader.size()), '\0');
+			if (!bytes.empty() && reader.read(bytes.data(), bytes.size()) != static_cast<int64>(bytes.size()))
+				return none;
+			return bytes;
+		}
+		bool WriteVerifiedBytes(FilePathView path, const std::string& bytes)
+		{
+			BinaryWriter writer{ path };
+			if (!writer)
+				return false;
+			if (!bytes.empty())
+				writer.write(bytes.data(), bytes.size());
+			writer.close();
+			const auto verified = ReadBytes(path);
+			return verified && *verified == bytes;
+		}
+		bool ReplaceFile(FilePathView source, FilePathView destination)
+		{
+#ifdef _WIN32
+			return MoveFileExW(String{ source }.toWstr().c_str(), String{ destination }.toWstr().c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+			return std::rename(String{ source }.toUTF8().c_str(), String{ destination }.toUTF8().c_str()) == 0;
+#endif
+		}
+		template <class Write>
+		bool WriteSettingsSafely(Write&& write)
+		{
+			try
+			{
+				return write();
+			}
+			catch (const Error& error)
+			{
+				Logger << U"[skin preset] Settings write failed: " << error.what();
+			}
+			catch (const std::exception& error)
+			{
+				Logger << U"[skin preset] Settings write failed: " << Unicode::FromUTF8(error.what());
+			}
+			return false;
 		}
 		bool IsImage(FilePathView path)
 		{
@@ -105,6 +152,22 @@ namespace SkinPreset
 		return g_currentSettings;
 	}
 
+	void Settings::setMovieOpacityPercent(int32 percent)
+	{
+		movieOpacityPercent = (Clamp(percent, 0, 100) + 5) / 10 * 10;
+		lastMovieOpacityPercent = InRange(lastMovieOpacityPercent, 10, 100) ? (lastMovieOpacityPercent + 5) / 10 * 10 : 100;
+		if (movieOpacityPercent > 0)
+			lastMovieOpacityPercent = movieOpacityPercent;
+	}
+	void Settings::setMovieEnabled(bool enabled)
+	{
+		setMovieOpacityPercent(movieOpacityPercent);
+		if (!enabled)
+			movieOpacityPercent = 0;
+		else if (movieOpacityPercent == 0)
+			movieOpacityPercent = lastMovieOpacityPercent;
+	}
+
 	void Settings::sanitize()
 	{
 		background1Brightness = Clamp(background1Brightness, 0, 100);
@@ -114,7 +177,7 @@ namespace SkinPreset
 		slamThicknessPercent = (Clamp(slamThicknessPercent, 50, 200) + 2) / 5 * 5;
 		keyBeamLengthPercent = (Clamp(keyBeamLengthPercent, 25, 100) + 12) / 25 * 25;
 		keyBeamOpacityPercent = (Clamp(keyBeamOpacityPercent, 0, 100) + 5) / 10 * 10;
-		movieOpacityPercent = (Clamp(movieOpacityPercent, 0, 100) + 5) / 10 * 10;
+		setMovieOpacityPercent(movieOpacityPercent);
 		keyBeamMode = static_cast<KeyBeamMode>(Clamp(static_cast<int32>(keyBeamMode), 0, 5));
 		if (keyBeamMode == KeyBeamMode::Off)
 		{
@@ -166,9 +229,13 @@ namespace SkinPreset
 			settings.keyBeamMode = static_cast<KeyBeamMode>(Read<int32>(json, U"keyBeamMode", 1));
 			settings.movieLayout = Read<String>(json, U"movieLayout", U"lane-reference") == U"fill-screen" ? MovieLayout::FillScreen : MovieLayout::LaneReference;
 			settings.movieOpacityPercent = Read<int32>(json, U"movieOpacityPercent", 100);
-			settings.previewMovieEnabled = Read<bool>(json, U"previewMovieEnabled", false);
+			settings.lastMovieOpacityPercent = Read<int32>(json, U"lastMovieOpacityPercent", settings.movieOpacityPercent > 0 ? settings.movieOpacityPercent : 100);
+			settings.previewMovieEnabled = Read<bool>(json, U"previewMovieEnabled", true);
 		}
 		settings.sanitize();
+		// The original game may have changed MOVIE without touching the mod JSON.
+		// Reconcile in memory only; loading never rewrites either settings file.
+		settings.setMovieEnabled(ConfigIni::GetInt(ConfigIni::Key::kBGMovie, 1) == 1);
 		const auto entries = Discover();
 		if (!entries.any([&](const Entry& e)
 						 {
@@ -311,15 +378,108 @@ namespace SkinPreset
 		json[U"keyBeamMode"] = static_cast<int32>(clean.keyBeamMode);
 		json[U"movieLayout"] = clean.movieLayout == MovieLayout::FillScreen ? U"fill-screen" : U"lane-reference";
 		json[U"movieOpacityPercent"] = clean.movieOpacityPercent;
+		json[U"lastMovieOpacityPercent"] = clean.lastMovieOpacityPercent;
 		json[U"previewMovieEnabled"] = clean.previewMovieEnabled;
 		const auto path = GetSettingsFilePath(), temp = path + U".tmp";
 		if (!json.save(temp))
 			return false;
 		// Same-directory atomic replacement; preserve the previous settings on failure.
-#ifdef _WIN32
-		return MoveFileExW(temp.toWstr().c_str(), path.toWstr().c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
-#else
-		return std::rename(temp.toUTF8().c_str(), path.toUTF8().c_str()) == 0;
-#endif
+		return ReplaceFile(temp, path);
 	}
+	bool SetMovieEnabled(bool enabled)
+	{
+		auto settings = Current();
+		settings.setMovieEnabled(enabled);
+		const int32 value = enabled ? 1 : 0;
+		if (ConfigIni::GetInt(ConfigIni::Key::kBGMovie, 1) != value &&
+			!WriteSettingsSafely([&]
+								 {
+									 return ConfigIni::SaveSelectedIntegers({ { String{ ConfigIni::Key::kBGMovie }, value } });
+								 }))
+		{
+			Logger << U"[skin preset] Could not save native MOVIE selection; previous state retained";
+			return false;
+		}
+		Activate(settings);
+		return true;
+	}
+
+	bool SaveWithConfig(const Settings& settings, const Array<std::pair<String, int32>>& values, bool persistConfig)
+	{
+		auto clean = settings;
+		clean.sanitize();
+		auto configValues = values;
+		const int32 movieEnabled = clean.movieOpacityPercent > 0 ? 1 : 0;
+		bool hasMovie = false;
+		for (const auto& [key, value] : configValues)
+			if (key == ConfigIni::Key::kBGMovie)
+			{
+				if (value != movieEnabled)
+				{
+					Logger << U"[skin preset] Refusing inconsistent MOVIE and opacity settings";
+					return false;
+				}
+				hasMovie = true;
+			}
+		if (!hasMovie)
+			configValues.emplace_back(String{ ConfigIni::Key::kBGMovie }, movieEnabled);
+
+		const FilePath path = GetSettingsFilePath(), backup = path + U".viewport-rollback";
+		if (FileSystem::Exists(backup))
+		{
+			Logger << U"[skin preset] Existing recovery file must be preserved: " << backup;
+			return false;
+		}
+		const bool existed = FileSystem::Exists(path);
+		Optional<std::string> previous;
+		if (existed)
+		{
+			if (!WriteSettingsSafely([&]
+									 {
+										 previous = ReadBytes(path);
+										 return previous && WriteVerifiedBytes(backup, *previous);
+									 }))
+			{
+				// A failed write must not leave our incomplete backup blocking retries.
+				// Pre-existing recovery files were rejected before this write attempt.
+				if (previous && FileSystem::IsFile(backup) && !FileSystem::Remove(backup))
+					Logger << U"[skin preset] Could not remove incomplete settings backup: " << backup;
+				Logger << U"[skin preset] Cannot prepare byte-verified settings backup: " << backup;
+				return false;
+			}
+		}
+		if (!WriteSettingsSafely([&]
+								 {
+									 return Save(clean);
+								 }))
+		{
+			if (existed)
+				FileSystem::Remove(backup);
+			return false;
+		}
+
+		const bool configSaved = !persistConfig || WriteSettingsSafely([&]
+																	   {
+																		   return ConfigIni::SaveSelectedIntegers(configValues);
+																	   });
+		if (!configSaved)
+		{
+			const bool restored = WriteSettingsSafely([&]
+													  {
+														  return existed ? ReplaceFile(backup, path) : !FileSystem::Exists(path) || FileSystem::Remove(path);
+													  });
+			if (!restored)
+				Logger << U"[skin preset] Settings rollback failed; preserve recovery file: " << backup;
+			else
+				Logger << U"[skin preset] INI save failed; original skin settings restored";
+			return false;
+		}
+		if (!persistConfig)
+			for (const auto& [key, value] : configValues)
+				ConfigIni::SetInt(key, value);
+		if (existed && !FileSystem::Remove(backup))
+			Logger << U"[skin preset] Settings saved; could not remove completed backup: " << backup;
+		return true;
+	}
+
 }

@@ -67,8 +67,11 @@ namespace SkinPreset
 		KeyBeamMode keyBeamMode = KeyBeamMode::Normal;
 		MovieLayout movieLayout = MovieLayout::LaneReference;
 		int32 movieOpacityPercent = 100;
+		int32 lastMovieOpacityPercent = 100;
 		// Local to the viewport preview; never changes config.ini backgroundmovie.
-		bool previewMovieEnabled = false;
+		bool previewMovieEnabled = true;
+		void setMovieOpacityPercent(int32 percent);
+		void setMovieEnabled(bool enabled);
 		void sanitize();
 		bool operator==(const Settings&) const = default;
 	};
@@ -81,6 +84,11 @@ namespace SkinPreset
 	const Settings& Current();
 	void Activate(const Settings& settings);
 	bool Save(const Settings& settings);
+	// Commit native MOVIE and its effective opacity only after the INI save succeeds.
+	bool SetMovieEnabled(bool enabled);
+	// Rolls the JSON back if the checked INI save fails. Native MOVIE is the
+	// authority at startup; this is not a power-loss-atomic two-file transaction.
+	bool SaveWithConfig(const Settings& settings, const Array<std::pair<String, int32>>& values, bool persistConfig = true);
 	FilePath Resolve(FilePathView logicalPath);
 	// Blend-control masks cannot use a solid Yellow diagnostic image. Prefer a
 	// valid selected mask, otherwise the original; absent/invalid originals give
