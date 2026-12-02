@@ -148,7 +148,7 @@
     },
     {
       "path": "docs/UPSTREAM_UPDATE_POLICY.md",
-      "sha256": "087a7cfae06fac7f3c1bb61fe0c7d9eca7e972c0be87d59d70f12ad7ef9ecb3b"
+      "sha256": "a24392666e8b29cbb7d94f754e56970ae776fd5abb2c84191909bdfd87d814ba"
     },
     {
       "path": "docs/review/CORE_TARGET.json",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "scripts/VerifyMigration230.py",
-      "sha256": "03b395a7e8bdb9a4e591f05c246a6ff04c6fce254ac0f3cf2a27f6188dcca43f"
+      "sha256": "1836b1a22d8dbc0c27364addfa03adf73c985f640b5de3fc5ecd989ff713112d"
     },
     {
       "path": "scripts/VerifyReleaseSource.py",

@@ -1,5 +1,6 @@
 """SDK-free checks for the isolated 2.3.0 source trial, not gameplay/install validation."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import re
@@ -10,6 +11,9 @@ BASE = "5f654dd8f087adc3acdf326ce9b2158a073a3f7d"
 PREVIOUS_BASE = "63d6546808fe3afad4469f3e4d12ca85145650d8"
 KSON_BASE = "b13afaef8bb8011337f677b1573a112cd4f22ea1"
 INSTALLER_CONTRACT = "ksm-2.3.0-enhanced-skin-v1"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output", type=Path, default=ROOT / "build/migration230-source-checks.json")
+args = parser.parse_args()
 
 
 def require(condition, message):
@@ -52,8 +56,12 @@ for item in manifest["dependencies"]:
 
 require('kAppVersion = U"v2.3.0"' in read("kshootmania/src/Common/CommonDefines.hpp"),
         "Game version must identify KSM 2.3.0")
-require("K-Shoot Mania V2.3.0 - Enhanced Vertical Mod" in read("kshootmania/src/Main.cpp"),
-        "Window title must identify KSM 2.3.0")
+release_version = json.loads(read("config/release.json"))["version"]
+window_title = "K-Shoot Mania V2.3.0 - Enhanced Vertical Mod " + release_version + " (Unofficial Build)"
+require('Window::SetTitle(U"' + window_title + '");' in read("kshootmania/src/Main.cpp"),
+        "Window title must match the current KSM and mod release version: " + window_title)
+require(json.loads(read("installer/release.json"))["version"] == release_version,
+        "Installer and game release versions must match")
 require(BASE in read("scripts/Build.ps1"), "Build metadata still points at an older upstream")
 
 native_files = git("ls-tree", "-r", "--name-only", BASE).decode().splitlines()
@@ -102,6 +110,8 @@ result = {
     "status": "PASS",
     "scope": "Static source contracts only; C++ builds, runtime, audio, performance, and installer validation are separate",
     "baseCommit": BASE,
+    "releaseVersion": release_version,
+    "windowTitle": window_title,
     "ksonCommit": KSON_BASE,
     "nativeGameFilesRetained": len(native_source),
     "nativeTestCaseNamesRetained": len(native_tests),
@@ -110,6 +120,6 @@ result = {
     "dependencyPatches": dependencies,
     "installer": {"supportedKsmVersion": "2.3.0", "runtimeValidationRequired": True, "runtimeContract": INSTALLER_CONTRACT},
 }
-(ROOT / "build").mkdir(exist_ok=True)
-(ROOT / "build/migration230-source-checks.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+args.output.parent.mkdir(parents=True, exist_ok=True)
+args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 print(json.dumps(result, indent=2))
