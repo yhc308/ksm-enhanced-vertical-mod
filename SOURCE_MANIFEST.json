@@ -2,9 +2,9 @@
   "upstream": "https://github.com/kshootmania/ksm-v2.git",
   "baseCommit": "5f654dd8f087adc3acdf326ce9b2158a073a3f7d",
   "initialImportCommit": "6cba303ddd96b49d33781f4b829b726cf72bb223",
-  "sourceBuildId": "20261202-213617-2a2e652e",
+  "sourceBuildId": "20261202-230535-5d7e94bf",
   "mainPatch": "patches/ksm-v2.patch",
-  "mainPatchSha256": "173a534c63cd87c3f1b631bc1e8f5ccb0db1abfc5c2e0687ee33809502d10ec3",
+  "mainPatchSha256": "26af0a062cb7befe41f1f9567325819ee8c01ec36ff64a99a40f346b4072d346",
   "overlayFiles": [
     {
       "path": ".clang-format",
@@ -76,7 +76,7 @@
     },
     {
       "path": "docs/MIGRATION_2.3.0.md",
-      "sha256": "28b6ec6869e8ff8323d75472aa430dd0e8ca8df9899ee025f1b143e59dd12e5b"
+      "sha256": "5a734911b0d4d06968f6a7ec076678e1f4dd05514842c73b7186c24f6a85dfe1"
     },
     {
       "path": "docs/MIGRATION_2_2_0_RESEARCH.md",
@@ -824,11 +824,11 @@
     },
     {
       "path": "kshootmania/src/Scenes/Title/SkinOverlay.cpp",
-      "sha256": "8cc805699ac932690216e87e459e89bdd3b305dc519eb7859653ba899f520cbe"
+      "sha256": "8cfea81457ccbd2a137e228289fe5689d150fc2b5cecfedbc36c567ed5bef329"
     },
     {
       "path": "kshootmania/src/Scenes/Title/SkinOverlay.hpp",
-      "sha256": "a000c22a6eb55c4d2d4ad15daeed77f37740fec2a428886f8fe1616a9355e93e"
+      "sha256": "620a4f66f19f7731d825693454ea13bb38c18f07b9c3c8fe1972bcfa300da6f7"
     },
     {
       "path": "kshootmania/src/UI/ModMenuStyle.hpp",
@@ -1352,7 +1352,7 @@
     },
     {
       "path": "tests/MovieOptionsFixture.hpp",
-      "sha256": "bf31bd0bda9ccbccef093fe391dea3d645836fa85f4a9b064982dbf71fdbd799"
+      "sha256": "91a438c414e131c90f353292560e5f4ab0497812fd3bec81ec2a09a1f27665f0"
     },
     {
       "path": "tests/NormalRuntimeSmoke.ps1",
@@ -1388,7 +1388,7 @@
     },
     {
       "path": "tests/PublishMovieOptionsSamples.py",
-      "sha256": "071461e6077c5fd025747250418a132ff3389762299a9e1d8beb0e28b88c9464"
+      "sha256": "a69967ac28e1cd885fe6936ef8008acfe4689ecda32b194d273d76a4a9901e57"
     },
     {
       "path": "tests/ResultBestScoreNativePixels.py",
@@ -1408,7 +1408,7 @@
     },
     {
       "path": "tests/RunSilent230.py",
-      "sha256": "651db0915f968351ec2dc1916fa5ad5abdf1e354366eb4449dec338c1df0b4a0"
+      "sha256": "0830706497b4416c7edcc6f494cd1308ee28207b2628efcba7f85033fd87befc"
     },
     {
       "path": "tests/ScorePanelAlignmentVerifier.py",
@@ -1537,6 +1537,10 @@
     {
       "path": "tests/windows/SilentRuntimeHost.cpp",
       "sha256": "65cb9dbf4d26c90e1ceb105842b10c8cd7f80e77956dba8ec46def1abeb6a349"
+    },
+    {
+      "path": "\ud50c\ub808\uc774\ud14c\uc2a4\ud2b8.bat",
+      "sha256": "c0445dcf94e7c44f19f8c46c6a644bef4cf5a202a192596e374a1566f03bd5a9"
     }
   ],
   "releaseVersion": "0.5.5-Beta5",

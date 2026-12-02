@@ -73,10 +73,16 @@ def image_check(runtime, manifest, selected, started_ns):
 
 def movie_options_image_check(runtime, report, started_ns):
     from PIL import Image, ImageChops, ImageStat
+    assert report['portraitVideoOptionVisible'] == report['vertical']
+    assert report['previewBgaOptionVisible'] is True
+    assert report['localizedPreviewLabels'] == {'en':'Preview BGA','ja':'プレビューBGA','ko':'프리뷰 BGA','sc':'预览BGA','tc':'預覽BGA'}
     folder = runtime/'movie-options-captures'
     names = report['imageNames']
     expected = 6 if report['mode'] == 'localized-ui-only' else 13
     assert len(names) == expected and len(set(names)) == expected
+    if report['mode'] != 'localized-ui-only':
+        assert ('preview-fill-screen.png' in names) == report['vertical']
+        assert ('preview-layout-option-hidden.png' in names) == (not report['vertical'])
     images = []
     for name in names:
         assert Path(name).name == name and name.endswith('.png')

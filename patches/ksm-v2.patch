@@ -183,7 +183,7 @@ index 0f093d2ab84e67efee6024c9a8e150e88ae797c0..d8db6e2ba5101cb3baf439cae867e446
 +kshootmania/App/imgs/standby_vertical.png	imgs/standby_vertical.png
 +kshootmania/App/skins/README.txt	skins/README.txt
 diff --git a/kshootmania/App/lang/English.json b/kshootmania/App/lang/English.json
-index 061b0b81721df40f0cc365340adcacac2b39baf1..c105d6428ad7254c37364f31a3ad8c6f9bac185c 100644
+index 061b0b81721df40f0cc365340adcacac2b39baf1..eb3d2a03a625b7b44d974033189cfc87a1ee30d2 100644
 --- a/kshootmania/App/lang/English.json
 +++ b/kshootmania/App/lang/English.json
 @@ -1,209 +1,312 @@
@@ -695,7 +695,7 @@ index 061b0b81721df40f0cc365340adcacac2b39baf1..c105d6428ad7254c37364f31a3ad8c6f
 +    "MovieLayoutLabel": "Portrait video",
 +    "MovieLayoutLaneReference": "Lane aligned",
 +    "MovieLayoutFillScreen": "Fill screen",
-+    "PreviewMovieLabel": "Preview video",
++    "PreviewMovieLabel": "Preview BGA",
 +    "PreviewMovieShow": "Show",
 +    "PreviewMovieHide": "Hide",
 +    "SkinHelp": "Skin help",
@@ -707,7 +707,7 @@ index 061b0b81721df40f0cc365340adcacac2b39baf1..c105d6428ad7254c37364f31a3ad8c6f
 +  }
  }
 diff --git a/kshootmania/App/lang/Japanese.json b/kshootmania/App/lang/Japanese.json
-index f37fb4d75f8c5f038e9fae9c59d583ba41d0dbdc..a209fd2c5ffeaa787c498322fb8c4b62528d2fda 100644
+index f37fb4d75f8c5f038e9fae9c59d583ba41d0dbdc..df09ed3ccc8924cf131e5be5aaf4a44bb1af53a6 100644
 --- a/kshootmania/App/lang/Japanese.json
 +++ b/kshootmania/App/lang/Japanese.json
 @@ -1,209 +1,312 @@
@@ -1219,7 +1219,7 @@ index f37fb4d75f8c5f038e9fae9c59d583ba41d0dbdc..a209fd2c5ffeaa787c498322fb8c4b62
 +    "MovieLayoutLabel": "縦画面動画配置",
 +    "MovieLayoutLaneReference": "レーン基準",
 +    "MovieLayoutFillScreen": "画面全体",
-+    "PreviewMovieLabel": "プレビュー動画",
++    "PreviewMovieLabel": "プレビューBGA",
 +    "PreviewMovieShow": "表示",
 +    "PreviewMovieHide": "非表示",
 +    "SkinHelp": "スキンヘルプ",
@@ -1231,7 +1231,7 @@ index f37fb4d75f8c5f038e9fae9c59d583ba41d0dbdc..a209fd2c5ffeaa787c498322fb8c4b62
 +  }
  }
 diff --git a/kshootmania/App/lang/Korean.json b/kshootmania/App/lang/Korean.json
-index c5d8df6af07f75478e24b8888917564dd26e3584..e14167f7af89849be810ae7ddb809ad1c3dfae0f 100644
+index c5d8df6af07f75478e24b8888917564dd26e3584..e4f12a2625640a7b4aab147e5678a9ea9a860282 100644
 --- a/kshootmania/App/lang/Korean.json
 +++ b/kshootmania/App/lang/Korean.json
 @@ -1,209 +1,312 @@
@@ -1743,7 +1743,7 @@ index c5d8df6af07f75478e24b8888917564dd26e3584..e14167f7af89849be810ae7ddb809ad1
 +    "MovieLayoutLabel": "세로 영상 배치",
 +    "MovieLayoutLaneReference": "레인 기준",
 +    "MovieLayoutFillScreen": "화면 채움",
-+    "PreviewMovieLabel": "프리뷰 영상",
++    "PreviewMovieLabel": "프리뷰 BGA",
 +    "PreviewMovieShow": "표시",
 +    "PreviewMovieHide": "숨김",
 +    "SkinHelp": "스킨 도움말",
@@ -1755,7 +1755,7 @@ index c5d8df6af07f75478e24b8888917564dd26e3584..e14167f7af89849be810ae7ddb809ad1
 +  }
  }
 diff --git a/kshootmania/App/lang/Simplified Chinese.json b/kshootmania/App/lang/Simplified Chinese.json
-index 8dd21d2e1d33ad46d5ba54f9ab158c863a3ec929..5d118df0da31172623070af9088d7421a8f64a05 100644
+index 8dd21d2e1d33ad46d5ba54f9ab158c863a3ec929..fdd63b905b4e9fce5ad8165a97c66cf2c71dd28b 100644
 --- a/kshootmania/App/lang/Simplified Chinese.json	
 +++ b/kshootmania/App/lang/Simplified Chinese.json	
 @@ -1,209 +1,312 @@
@@ -2267,7 +2267,7 @@ index 8dd21d2e1d33ad46d5ba54f9ab158c863a3ec929..5d118df0da31172623070af9088d7421
 +    "MovieLayoutLabel": "竖屏视频布局",
 +    "MovieLayoutLaneReference": "轨道对齐",
 +    "MovieLayoutFillScreen": "填满屏幕",
-+    "PreviewMovieLabel": "预览视频",
++    "PreviewMovieLabel": "预览BGA",
 +    "PreviewMovieShow": "显示",
 +    "PreviewMovieHide": "隐藏",
 +    "SkinHelp": "皮肤帮助",
@@ -2279,7 +2279,7 @@ index 8dd21d2e1d33ad46d5ba54f9ab158c863a3ec929..5d118df0da31172623070af9088d7421
 +  }
  }
 diff --git a/kshootmania/App/lang/Traditional Chinese.json b/kshootmania/App/lang/Traditional Chinese.json
-index bba7bed23cb4746c214bdd877b77a4f89d436199..af80db787023f8c0e7436682c07d438e56fa14e8 100644
+index bba7bed23cb4746c214bdd877b77a4f89d436199..360330d02c2da78d7db31a430740a6f774ced992 100644
 --- a/kshootmania/App/lang/Traditional Chinese.json	
 +++ b/kshootmania/App/lang/Traditional Chinese.json	
 @@ -1,209 +1,312 @@
@@ -2791,7 +2791,7 @@ index bba7bed23cb4746c214bdd877b77a4f89d436199..af80db787023f8c0e7436682c07d438e
 +    "MovieLayoutLabel": "直式影片配置",
 +    "MovieLayoutLaneReference": "軌道對齊",
 +    "MovieLayoutFillScreen": "填滿畫面",
-+    "PreviewMovieLabel": "預覽影片",
++    "PreviewMovieLabel": "預覽BGA",
 +    "PreviewMovieShow": "顯示",
 +    "PreviewMovieHide": "隱藏",
 +    "SkinHelp": "外觀說明",

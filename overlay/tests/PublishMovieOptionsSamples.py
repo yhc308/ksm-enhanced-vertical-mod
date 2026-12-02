@@ -1,13 +1,14 @@
 """Publish only completed, hash-verified BGA options runs; never synthesize images."""
+import argparse
 import hashlib
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 QA = ROOT/'build/qa'
-DEST = ROOT/'reference/movie-options-20261202/samples'
 RUNS = (
     ('portrait', 'movie-options-720x1280', '세로 720 × 1280', 'full-options'),
     ('landscape', 'movie-options-1280x720', '가로 1280 × 720', 'full-options'),
@@ -21,8 +22,9 @@ LABELS = {
     'ordinary-global-off.png': '일반 플레이 · 원본 MOVIE OFF',
     'preview-lane-reference.png': '뷰포트 · 레인 기준',
     'preview-fill-screen.png': '뷰포트 · 화면 채움',
-    'preview-hidden.png': '뷰포트 · 영상 숨김',
-    'preview-shown-again.png': '뷰포트 · 영상 다시 표시',
+    'preview-layout-option-hidden.png': '뷰포트 · 가로에서 세로 영상 배치 항목 숨김',
+    'preview-hidden.png': '뷰포트 · BGA 숨김',
+    'preview-shown-again.png': '뷰포트 · BGA 다시 표시',
     'preview-global-off.png': '뷰포트 · 표시 선택 + 원본 MOVIE OFF',
     'preview-language-en.png': 'English',
     'preview-language-ja.png': '日本語',
@@ -41,6 +43,11 @@ def digest(path):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--evidence-name', default='viewport-bga-label-20261202')
+    args = parser.parse_args()
+    assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',args.evidence_name), 'Evidence name must be one directory component'
+    DEST = ROOT/'reference'/args.evidence_name/'samples'
     # Validate every required run before creating any sample output.
     validated = []
     for folder, runtime_name, title, mode in RUNS:
@@ -48,6 +55,9 @@ def main():
         result, verification = load(runtime/'movie-options.json'), load(runtime/'verification.json')
         assert result['status'] == verification['status'] == 'PASS'
         assert result['mode'] == mode
+        assert result['portraitVideoOptionVisible'] == result['vertical']
+        assert result['previewBgaOptionVisible'] is True
+        assert result['localizedPreviewLabels'] == {'en':'Preview BGA','ja':'プレビューBGA','ko':'프리뷰 BGA','sc':'预览BGA','tc':'預覽BGA'}
         assert verification['privateDesktop'] is True and verification['audioSink'] == 'discard-only mock'
         assert len(result['imageNames']) == (13 if mode == 'full-options' else 6)
         assert set(result['imageNames']) == {x['file'] for x in verification['images']}
@@ -92,7 +102,7 @@ def main():
     page='''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BGA 배치와 프리뷰 표시 검증</title><style>
 body{margin:0;background:#111820;color:#e7edf4;font:16px/1.7 system-ui,sans-serif}main{max-width:1450px;margin:auto;padding:28px}a{color:#8dceff}.note{padding:20px;background:#1b2934;border:1px solid #3c5364;border-radius:10px}h2{margin-top:54px;border-bottom:1px solid #405260;padding-bottom:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}figure{margin:0 0 25px}img{max-width:100%;max-height:850px;display:block;margin:auto}figcaption{text-align:center;margin-top:8px;color:#bdcad6}nav{margin:20px 0}code{word-break:break-all}@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:14px}}
 </style><main><h1>BGA 배치와 프리뷰 표시 검증</h1>
-<p>세로 영상의 레인 기준·화면 채움, 뷰포트 영상 숨김, 원본 MOVIE OFF의 우선순위를 실제 모드 실행으로 확인한 자료입니다. PNG는 원본 바이트 그대로 복사했으며 클릭하면 원래 해상도로 열립니다.</p>
+<p>프리뷰 BGA라는 5개 언어 명칭과 가로에서 세로 영상 배치 항목을 숨기는 동작을 실제 모드 실행으로 확인한 자료입니다. 세로 영상 배치·BGA 숨김·원본 MOVIE OFF 우선순위 검사도 포함합니다. PNG는 원본 바이트 그대로 복사했으며 클릭하면 원래 해상도로 열립니다.</p>
 <div class="note"><strong>화면을 읽는 방법</strong><p>세로의 두 일반 플레이 이미지는 같은 채보·시각에서 영상 배치만 바꾼 화면입니다. 가로는 이 모드의 기존 가로 렌더 경로이며, 수정하지 않은 원본 게임의 비교 실행 사진은 아닙니다. 프리뷰 숨김은 뷰포트에만 적용되며 일반 플레이에는 영향을 주지 않습니다. 원본 MOVIE OFF는 프리뷰의 표시 선택보다 우선합니다.</p><p>무음 테스트 채보·자동 플레이·버리는 오디오 콜백·비공개 데스크톱을 사용했습니다. 실제 장치로 소리를 출력하지 않았고 사용자 데스크톱으로 전환하거나 포커스를 가져오지 않았습니다. 화면의 FPS는 WARP 소프트웨어 렌더링 값으로 실제 GPU 성능 지표가 아닙니다. 물리 입력·오디오 지연과 실제 키보드 전체 E2E는 이 자료의 검증 범위에 포함하지 않습니다.</p></div>
 '''
     page+=f'<p>빌드 <code>{html.escape(result["buildId"])}</code> · <a href="verification.json">44개 이미지 검증</a> · <a href="RESULT_KO.md">한국어 결과 요약</a></p><nav>{nav}</nav>'
@@ -111,7 +121,9 @@ EXE SHA256: `{result['exeSha256']}`
 
 720×1280·1280×720에서는 실제 뷰포트 옵션 처리 함수를 통해 다음을 확인했습니다.
 
-- 레인 기준 / 화면 채움 전환과 즉시 표시.
+- 세로에서는 레인 기준 / 화면 채움 항목 표시와 전환·즉시 반영.
+- 가로에서는 세로 영상 배치 항목 숨김, 직접 조정 무시와 기존 비기본 선택값 보존.
+- 프리뷰 BGA 항목은 가로·세로 모두 유지하며 요청한 5개 언어 명칭과 일치.
 - 배치·프리뷰 표시 변경 시 차트 시계와 배경 애니메이션 기준 시각 유지.
 - 프리뷰 숨김 / 다시 표시 시 디코더 비활성화 / 재활성화.
 - 채보 동영상 오프셋 유지, 설정 취소와 저장 후 다시 읽기.

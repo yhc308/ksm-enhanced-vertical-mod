@@ -75,6 +75,7 @@ namespace MovieOptionsFixture
 		const FilePath output = FsUtils::GetResourcePath(U"movie-options-captures/");
 		FileSystem::CreateDirectories(output);
 		const Size size = Scene::Size();
+		const bool vertical = GameRender::VerticalEnabled();
 		RenderTexture target{ size, HasDepth::No };
 		std::vector<float> pcm(1470);
 		const auto tick = [&](const auto& update)
@@ -135,14 +136,22 @@ namespace MovieOptionsFixture
 			backdrop.update();
 			SkinOverlay overlay;
 			check(!overlay.dirtyForDiagnostics(), U"new viewport draft is unchanged");
+			check(overlay.optionVisibleForDiagnostics(15) == vertical, U"portrait layout option is visible only in portrait");
+			check(overlay.optionVisibleForDiagnostics(16), U"preview BGA option is visible in both orientations");
+			result[U"portraitVideoOptionVisible"] = overlay.optionVisibleForDiagnostics(15);
+			result[U"previewBgaOptionVisible"] = overlay.optionVisibleForDiagnostics(16);
 			advance([&] { overlay.update(); });
 			settle([&] { overlay.update(); });
 			checkStart(overlay.movieStartTimeSecForDiagnostics(), true, U"shown preview decodes at authored offset");
 			capture(U"preview-lane-reference", [&] { backdrop.draw(); overlay.draw(); });
 			const std::array<std::pair<StringView, StringView>, 5> languages = {{{ U"English", U"en" }, { U"Japanese", U"ja" }, { U"Korean", U"ko" }, { U"Simplified Chinese", U"sc" }, { U"Traditional Chinese", U"tc" }}};
+			const std::array<StringView, 5> labels{ U"Preview BGA", U"プレビューBGA", U"프리뷰 BGA", U"预览BGA", U"預覽BGA" };
+			size_t languageIndex = 0;
 			for (const auto& [language, suffix] : languages)
 			{
 				I18n::LoadLanguage(language);
+				check(I18n::Get(I18n::Mod::PreviewMovieLabel) == labels[languageIndex++], U"localized preview BGA label matches requested terminology");
+				result[U"localizedPreviewLabels"][String{ suffix }] = I18n::Get(I18n::Mod::PreviewMovieLabel);
 				capture(U"preview-language-" + String{ suffix }, [&] { backdrop.draw(); overlay.draw(); });
 			}
 			I18n::LoadLanguage(restore.language);
@@ -158,13 +167,14 @@ namespace MovieOptionsFixture
 			check(Abs(overlay.moviePreStartOffsetForDiagnostics() + layerEpoch) < 1e-8, U"preview progress marker uses its initial timeline origin");
 			check(before > 1.0, U"preview progressed before settings changes");
 			overlay.adjustValueForDiagnostics(15, 1);
-			check(SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::FillScreen, U"layout choice applies through actual option handler");
+			check(SkinPreset::Current().movieLayout == (vertical ? SkinPreset::MovieLayout::FillScreen : SkinPreset::MovieLayout::LaneReference), U"layout handler changes portrait preference and ignores hidden landscape field");
+			check(overlay.dirtyForDiagnostics() == vertical, U"hidden layout adjustment cannot dirty the landscape draft");
 			check(Abs(overlay.previewTimeForDiagnostics() - before) < 1e-8, U"layout change does not reset preview clock");
 			check(overlay.layerEpochForDiagnostics() == layerEpoch, U"layout change preserves background layer phase origin");
 			check(Abs(overlay.moviePreStartOffsetForDiagnostics() + layerEpoch) < 1e-8, U"layout change preserves progress marker timeline");
 			checkStart(overlay.movieStartTimeSecForDiagnostics(), true, U"layout change preserves authored movie offset");
 			settle([&] { overlay.update(); });
-			capture(U"preview-fill-screen", [&] { backdrop.draw(); overlay.draw(); });
+			capture(vertical ? U"preview-fill-screen" : U"preview-layout-option-hidden", [&] { backdrop.draw(); overlay.draw(); });
 			const double beforeHide = overlay.previewTimeForDiagnostics();
 			overlay.adjustValueForDiagnostics(16, -1);
 			check(!SkinPreset::Current().previewMovieEnabled && overlay.dirtyForDiagnostics(), U"preview Hide participates in draft changes");
@@ -201,8 +211,21 @@ namespace MovieOptionsFixture
 			check(overlay.finished(), U"save closes viewport");
 		}
 		SkinPreset::Initialize();
-		check(SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::FillScreen && !SkinPreset::Current().previewMovieEnabled, U"saved layout and preview flag survive reload");
+		check(SkinPreset::Current().movieLayout == (vertical ? SkinPreset::MovieLayout::FillScreen : SkinPreset::MovieLayout::LaneReference) && !SkinPreset::Current().previewMovieEnabled, U"saved layout and preview flag survive reload");
 		check(ConfigIni::GetInt(ConfigIni::Key::kBGMovie, -1) == static_cast<int32>(MovieMode::kOn), U"saving preview preference leaves global MOVIE unchanged");
+		if (!vertical)
+		{
+			auto retained = SkinPreset::Current();
+			retained.movieLayout = SkinPreset::MovieLayout::FillScreen;
+			SkinPreset::Activate(retained);
+			check(SkinPreset::Save(retained), U"non-default portrait preference stored before landscape check");
+			SkinOverlay overlay;
+			overlay.adjustValueForDiagnostics(15, -1);
+			check(SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::FillScreen && !overlay.dirtyForDiagnostics(), U"hidden landscape adjustment preserves non-default portrait preference");
+			overlay.closeForDiagnostics(true);
+			SkinPreset::Initialize();
+			check(SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::FillScreen, U"landscape save preserves stored portrait preference");
+		}
 		{
 			GaugePresentation::FixtureChartTime() = -0.1;
 			SkinOverlay overlay;

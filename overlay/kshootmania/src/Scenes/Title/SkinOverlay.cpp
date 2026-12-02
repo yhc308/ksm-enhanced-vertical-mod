@@ -8,6 +8,7 @@
 #include "MusicGame/HispeedUtils.hpp"
 #include "MusicGame/Graphics/HUD/TimingOverlay.hpp"
 #include "Vertical/DiagnosticInputReplay.hpp"
+#include <span>
 
 namespace
 {
@@ -57,6 +58,8 @@ namespace
 	}
 	RectF SettingRect(int32 field)
 	{
+		if (field == 15 && !Portrait())
+			return RectF{ 0, 0, 0, 0 };
 		const double u = Unit(), width = (Scene::Width() * 2.0 / 3.0 - 64 * u) / 2;
 		int row = 0, col = 0;
 		switch (field)
@@ -72,13 +75,13 @@ namespace
 			row = 3;
 			break;
 		case 6:
-			row = 6;
+			row = Portrait() ? 6 : 5;
 			break;
 		case 15:
 			row = 4;
 			break;
 		case 16:
-			row = 5;
+			row = Portrait() ? 5 : 4;
 			break;
 		case 4:
 			col = 1;
@@ -126,27 +129,45 @@ namespace
 		return { a.x - 4 * Unit(), a.y - 3 * Unit(), b.br().x - a.x + 8 * Unit(), Max(b.bottomY(), c.bottomY()) - a.y + 6 * Unit() };
 	}
 	constexpr std::array<int32, 7> NumericFields{ 2, 3, 4, 11, 5, 12, 13 };
-	constexpr std::array<int32, 6> ChoiceFields{ 1, 6, 7, 8, 15, 16 };
-	constexpr std::array<int32, 14> OptionOrder{ 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13 };
-	constexpr std::array<int32, 17> FocusOrder{ 0, 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
+	std::span<const int32> ChoiceFields()
+	{
+		static constexpr std::array<int32, 6> portrait{ 1, 6, 7, 8, 15, 16 };
+		static constexpr std::array<int32, 5> landscape{ 1, 6, 7, 8, 16 };
+		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
+	}
+	std::span<const int32> OptionOrder()
+	{
+		static constexpr std::array<int32, 14> portrait{ 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13 };
+		static constexpr std::array<int32, 13> landscape{ 1, 7, 9, 2, 3, 16, 6, 4, 11, 5, 8, 12, 13 };
+		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
+	}
+	std::span<const int32> FocusOrder()
+	{
+		static constexpr std::array<int32, 17> portrait{ 0, 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
+		static constexpr std::array<int32, 16> landscape{ 0, 1, 7, 9, 2, 3, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
+		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
+	}
 	bool IsOptionField(int32 field)
 	{
-		return std::find(OptionOrder.begin(), OptionOrder.end(), field) != OptionOrder.end();
+		const auto order = OptionOrder();
+		return std::find(order.begin(), order.end(), field) != order.end();
 	}
 	int32 StepFocus(int32 focus, int32 delta)
 	{
-		const int32 count = static_cast<int32>(FocusOrder.size());
+		const auto order = FocusOrder();
+		const int32 count = static_cast<int32>(order.size());
 		for (int32 i = 0; i < count; ++i)
-			if (FocusOrder[i] == focus)
-				return FocusOrder[((i + delta) % count + count) % count];
+			if (order[i] == focus)
+				return order[((i + delta) % count + count) % count];
 		return 0;
 	}
 	int32 StepOptionFocus(int32 focus, int32 delta)
 	{
-		const int32 count = static_cast<int32>(OptionOrder.size());
+		const auto order = OptionOrder();
+		const int32 count = static_cast<int32>(order.size());
 		for (int32 i = 0; i < count; ++i)
-			if (OptionOrder[i] == focus)
-				return OptionOrder[Clamp(i + delta, 0, count - 1)];
+			if (order[i] == focus)
+				return order[Clamp(i + delta, 0, count - 1)];
 		return 1;
 	}
 	int32 TabFocus(int32 focus, bool reverse)
@@ -419,6 +440,11 @@ void SkinOverlay::resetPreviewForDiagnostics(double chartTime)
 	if (m_game)
 		m_game->resetPreview(chartTime);
 }
+bool SkinOverlay::optionVisibleForDiagnostics(int32 field) const
+{
+	RequireMigration230PreviewFixture();
+	return IsOptionField(field);
+}
 void SkinOverlay::adjustValueForDiagnostics(int32 field, int32 delta)
 {
 	RequireMigration230PreviewFixture();
@@ -487,7 +513,7 @@ void SkinOverlay::refreshSkin()
 
 void SkinOverlay::adjustValue(int32 field, int32 delta)
 {
-	if (delta == 0 || (!Portrait() && (field == 7 || field == 9)))
+	if (delta == 0 || (!Portrait() && (field == 7 || field == 9 || field == 15)))
 		return;
 	if (field == 15 || field == 16)
 	{
@@ -774,7 +800,7 @@ void SkinOverlay::openSkinHelp()
 void SkinOverlay::closeSkinHelp()
 {
 	m_skinHelp = false;
-	m_focus = m_helpReturnFocus;
+	m_focus = !Portrait() && m_helpReturnFocus == 15 ? 16 : m_helpReturnFocus;
 	m_back.setBackButtonFocused(m_focus == 10);
 	m_entryGate = {};
 	m_entryClock.restart();
@@ -782,6 +808,8 @@ void SkinOverlay::closeSkinHelp()
 
 void SkinOverlay::update()
 {
+	if (!Portrait() && m_focus == 15)
+		m_focus = 16;
 	m_back.setModScreenLayout();
 	m_back.setBackButtonFocused(m_skinHelp || (m_focus == 10 && !m_skinHelp && !m_confirm && !m_depthDialog));
 	const bool helpBackClicked = m_back.update(noco::HitTestEnabledYN{ InputUtils::IsUIMouseInputEnabled() }, !m_skinHelp);
@@ -916,7 +944,7 @@ void SkinOverlay::update()
 			}
 		}
 	}
-	for (const int32 field : ChoiceFields)
+	for (const int32 field : ChoiceFields())
 	{
 		const auto hit = ChoiceRow(field);
 		const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
@@ -1021,14 +1049,14 @@ void SkinOverlay::updateFixture()
 				for (const auto& entry : m_entries)
 					if (entry.folder == U"default")
 						SkinFixture::Check(entry.description == U"K-Shoot MANIA v2.3.0 default skin", U"skin description metadata stays English across language changes");
-				for (const int32 field : ChoiceFields)
+				for (const int32 field : ChoiceFields())
 				{
 					const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
 					const auto row = ChoiceRow(field);
 					const auto arrow = ChoiceArrow(field, choice, choice.index < choice.last);
 					SkinFixture::Check(arrow.x >= row.x && arrow.rightX() <= row.rightX() + 2 * Unit(), U"localized choice arrow stays in its clickable row");
 				}
-				for (const int32 field : OptionOrder)
+				for (const int32 field : OptionOrder())
 				{
 					if (field == 9)
 						continue;
@@ -1037,7 +1065,7 @@ void SkinOverlay::updateFixture()
 					SkinFixture::Check(layout.colon.x == reference.colon.x && layout.label.rightX() < layout.colon.x && layout.value.x > layout.colon.rightX(), U"column colon and independent title/value regions align");
 					SkinFixture::Check(layout.value.rightX() < AdjustRect(field, false).x, U"values cannot overlap button pair");
 				}
-				for (const int32 field : ChoiceFields)
+				for (const int32 field : ChoiceFields())
 				{
 					const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
 					for (const bool right : { false, true })
@@ -1089,7 +1117,19 @@ void SkinOverlay::updateFixture()
 			I18n::LoadLanguage(originalLanguage);
 			SkinFixture::Check(TabFocus(0, false) == 1 && TabFocus(1, false) == 14 && TabFocus(14, false) == 10 && TabFocus(10, false) == 0, U"Tab cycles list-options-help-back");
 			SkinFixture::Check(TabFocus(5, false) == 14 && TabFocus(8, true) == 0 && TabFocus(10, true) == 14, U"Tab treats all options as one region and resets on entry");
-			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == 15 && StepFocus(15, 1) == 16 && StepFocus(16, 1) == 6 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
+			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == (Portrait() ? 15 : 16) && (!Portrait() || StepFocus(15, 1) == 16) && StepFocus(16, 1) == 6 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
+			SkinFixture::Check(IsOptionField(15) == Portrait() && IsOptionField(16), U"portrait layout visibility matches active option navigation");
+			for (const auto order : { ChoiceFields(), OptionOrder(), FocusOrder() })
+				SkinFixture::Check((std::find(order.begin(), order.end(), 15) != order.end()) == Portrait(), U"portrait layout is excluded from every landscape input and draw order");
+			if (!Portrait())
+			{
+				const auto previous = m_draft;
+				adjustValue(15, 1);
+				adjustValue(15, -1);
+				SkinFixture::Check(m_draft == previous, U"hidden layout input preserves the saved portrait preference");
+				SkinFixture::Check(SettingRect(15).w == 0 && SettingRect(15).h == 0, U"hidden layout has no mouse target");
+				SkinFixture::Check(SettingRect(16).y == SettingRect(12).y && SettingRect(6).y == SettingRect(13).y, U"landscape preview BGA and indicator rows close the hidden layout gap");
+			}
 			SkinFixture::Check(SettingRect(6).x == PolicyRect().x && SettingRect(8).x > SettingRect(6).x, U"two-column option order");
 			SkinFixture::Check(OptionsRect().bottomY() < PreviewTop() && OptionsRect().y >= Vertical::MenuContent::Rect().y, U"option grid stays above preview inside letterbox");
 			{
@@ -1148,10 +1188,10 @@ void SkinOverlay::updateFixture()
 			}
 			const auto savedDraft = m_draft;
 			const auto savedDepth = m_depthDraft;
-			const auto& columnOrder = OptionOrder;
+			const auto& columnOrder = OptionOrder();
 			for (size_t i = 0; i + 1 < columnOrder.size(); ++i)
 				SkinFixture::Check(StepOptionFocus(columnOrder[i], 1) == columnOrder[i + 1] && StepOptionFocus(columnOrder[i + 1], -1) == columnOrder[i], U"up/down follows left column then right column");
-			for (const int32 field : ChoiceFields)
+			for (const int32 field : ChoiceFields())
 			{
 				if (field == 7 && !Portrait())
 				{
@@ -1468,7 +1508,7 @@ void SkinOverlay::draw() const
 			AdjustSymbol(rect, button == 1);
 		}
 	}
-	for (const int32 field : ChoiceFields)
+	for (const int32 field : ChoiceFields())
 	{
 		const auto rect = ChoiceRow(field);
 		if (m_focus == field)

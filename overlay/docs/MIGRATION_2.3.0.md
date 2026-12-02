@@ -132,8 +132,8 @@ Machine-readable evidence and the Korean sample gallery are under `reference/mig
 
 Viewport Custom adds two settings in all five supported UI languages:
 
-- **Portrait video: Lane aligned / Fill screen**. Lane aligned is the default for missing or invalid saved values. The setting affects full-screen portrait movies only; horizontal and panel movies retain native geometry.
-- **Preview video: Show / Hide**. Hide prevents the viewport from opening either movie decoder. It does not alter the native MOVIE switch or ordinary gameplay. Native MOVIE OFF always takes priority over preview Show.
+- **Portrait video: Lane aligned / Fill screen**. This row is visible and selectable only in portrait mode. Lane aligned is the default for missing or invalid saved values. Hiding the row in landscape preserves its stored choice; horizontal and panel movies retain native geometry.
+- **Preview BGA: Show / Hide**. Hide prevents the viewport from opening either movie decoder. It does not alter the native MOVIE switch or ordinary gameplay. Native MOVIE OFF always takes priority over preview Show.
 
 The native MOVIE ON/OFF remains in the song-select BT-C panel. No redundant opacity setting is added. These preferences are stored as optional `movieLayout` (`lane-reference` or `fill-screen`) and `previewMovieEnabled` fields in `skin_preset.json`; older settings load with Lane aligned and Show. The existing save, cancel, error recovery, and skin selection remain shared.
 
@@ -146,3 +146,9 @@ A changed video preference replaces preview graphics at the current chart time w
 The ordinary Release build is `20261202-213617-2a2e652e` (diagnostics disabled); the silent diagnostic counterpart is `20261202-213253-026bf1cc`. Catch2 passed 100 cases / 93,393 assertions with zero failures or errors, and all 24 Python source regressions passed. The geometry comparison distinguishes float camera precision (less than 0.01 pixel from the independent double oracle) from actual far-edge correspondence (less than 0.00001 pixel).
 
 The two complete option integration runs at 720×1280 and 1280×720 passed. They exercise decoder shutdown/re-enable, native OFF priority, ordinary-play independence, save/cancel/reload, authored offsets, and chart/background/progress continuity. In this authored horizontal case, Lane aligned and Fill screen captures are byte-identical; this is a case-specific result, not universal pristine-upstream pixel parity. The full five-resolution/five-language sample matrix and machine-readable reports are published by the sample tool under `reference/movie-options-20261202/`. Audio is discarded and the private desktop is never shown. No physical GPU/audio/input claim or installer compatibility is implied.
+
+### Local interactive test entry point
+
+After preparing the owned 2.3 runtime, `플레이테스트.bat` starts `play-test/App/ksm-enhanced-vertical.exe` directly. It does not build, synchronize files, or touch another game installation. A missing prepared EXE is reported instead of launching another version. The local runtime uses a hash-verified normal Release, real BASS runtime libraries, fresh default settings and copies of the standard K-Shoot MANIA song collection. Scores and personal settings from older installations are not copied. Automated screen validation continues to use the separate silent mock runtime; the interactive launcher is left for the user to open.
+
+The Preview BGA label is translated in all five locales. In landscape, the portrait layout row is absent from rendering, mouse targets and navigation, while its stored choice is retained. The following rows move up so the hidden row does not leave an empty gap. These presentation changes do not alter movie geometry or decoding behavior.
