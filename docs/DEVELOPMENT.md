@@ -2,30 +2,28 @@
 
 [Upstream update and version maintenance policy](../overlay/docs/UPSTREAM_UPDATE_POLICY.md)
 
-This repository stores KSM Enhanced Vertical Mod as a patch plus overlay against **K-Shoot Mania 2.2.0**. It does not contain a complete copy of the original game source or its history. Original copyright notices and licenses are retained.
+This trial branch stores KSM Enhanced Vertical Mod as a patch plus overlay against **K-Shoot Mania 2.3.0**. See the [integration and verification report](../overlay/docs/MIGRATION_2.3.0.md). It does not contain a complete copy of the original game source or its history. Original copyright notices and licenses are retained.
 
 For playing the KSM 2.2.0 mod, use the [0.5.5-Beta5 installer release](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5). The tools below are for development only.
 
 ## Choose the source version
 
-The exact source for this release is pinned by `v0.5.5-Beta5`. The default `main` branch contains the latest integrated 2.2.0 source. Completed migration branches are removed after their history is retained in the default branch and release tags.
+The published 2.2.0 release is pinned by `v0.5.5-Beta5`. This local `feature/ksm-2.3.0` branch is a separate trial; it is not that release. The default branch and existing release tags remain unchanged.
 
 The 2.1.0 line through Mod 0.5.4-beta4 is preserved in `legacy/ksm-2.1.0`; its previous default-branch checkpoint is also tagged `archive/ksm-2.1.0-before-2.2.0`. Existing release tags remain unchanged. For the exact source packaged for **0.5.1-beta1**, use the immutable [`v0.5.1-beta1` tag](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/v0.5.1-beta1). Previous development and review checkpoints are retained as `archive/*` tags; their complete commit histories remain available.
 
-For an upstream-based view with the original Git history, see the [equivalent full-source branch](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical).
+For the equivalent upstream-based trial with original Git history, use the local `ksm-enhanced-vertical-230` worktree on `feature/ksm-2.3.0`. The published [full-source default branch](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) still describes the stable version until this trial is explicitly published.
 
 ## Reconstruct the source
 
-Install Git and Python 3, then clone the main branch:
+Install Git and Python 3, then run these commands from this local trial checkout:
 
 ```sh
-git clone --branch main https://github.com/yhc308/ksm-enhanced-vertical-mod.git
-cd ksm-enhanced-vertical-mod
 python scripts/VerifySource.py
 python scripts/PrepareSource.py
 ```
 
-The preparation script verifies the supplied hashes, obtains the pinned official upstream commit `63d6546808fe3afad4469f3e4d12ca85145650d8`, applies the main patch, copies the overlay, initializes original submodules and applies dependency patches.
+The preparation script verifies the supplied hashes, obtains the pinned official upstream commit `5f654dd8f087adc3acdf326ce9b2158a073a3f7d`, applies the main patch, copies the overlay, initializes original submodules and applies dependency patches. The installer remains a 2.2.0 component until a separately validated 2.3.0 package is prepared.
 
 The generated `upstream-worktree/` is ignored by Git. An existing destination is never overwritten.
 

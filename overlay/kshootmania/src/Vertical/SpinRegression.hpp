@@ -60,7 +60,7 @@ namespace Vertical
 			const auto localAnchor = (fixed.vertices[2].pos + fixed.vertices[3].pos) * .5f;
 			for (const auto& [pulse, event] : chart.camera.cam.pattern.laser.slamEvent.spin)
 			{
-				MusicGame::Camera::CamPatternMain pattern{ chart };
+				MusicGame::Camera::CamPatternMain pattern{ chart, false };
 				pattern.onLaserSlamJudged(pulse, event.d, pulse);
 				Vec2 previous{};
 				bool hadPrevious = false;

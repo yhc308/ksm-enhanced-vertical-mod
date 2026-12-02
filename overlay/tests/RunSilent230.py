@@ -1,0 +1,162 @@
+"""Stage/run isolated 2.3 integration captures; never launch official retail EXE.
+
+A mod diagnostic build, discard-only mock ASIO and a private desktop are mandatory.
+--stage-only prepares official resources and synthetic fixtures without launching.
+"""
+from pathlib import Path, PurePosixPath
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, zipfile
+from PrepareMigration230Fixtures import prepare, owned, OFFICIAL_SHA
+
+ROOT = Path(__file__).resolve().parents[1]
+QA = ROOT / 'build/qa'
+ORIGINAL_EXE_SHA = 'a677030c746c89ac452d60f39bd228c7fb9fda841a0dedaba65db44acea377b9'
+
+
+def digest(p):
+    with p.open('rb') as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def stage(archive):
+    assert digest(archive) == OFFICIAL_SHA, 'Unknown official package'
+    destination = owned(QA / 'native230')
+    destination.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive) as z:
+        bad = z.testzip()
+        assert bad is None, bad
+        for member in z.infolist():
+            parts = PurePosixPath(member.filename).parts
+            assert parts and parts[0] == 'kshootmania_v2_updater'
+            assert not any(p in ('.', '..') or ':' in p or '\\' in p for p in parts)
+            if len(parts) == 1:
+                continue
+            path = destination.joinpath(*parts[1:])
+            assert path.resolve().is_relative_to(destination)
+            assert not path.is_symlink()
+            if member.is_dir():
+                path.mkdir(parents=True, exist_ok=True)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(member) as src, path.open('wb') as dst:
+                shutil.copyfileobj(src, dst)
+    assert digest(destination / 'kshootmania.exe') == ORIGINAL_EXE_SHA
+    (destination / 'inspection-only.txt').write_text('Official 2.3.0 data. Retail EXE must not be launched by silent QA.\n')
+    return destination
+
+
+def image_check(runtime, manifest, selected, started_ns):
+    from PIL import Image, ImageChops, ImageStat
+    folder = runtime / 'migration230-captures'
+    reports = []
+    for c in manifest['cases']:
+        if selected and c['name'] not in selected:
+            continue
+        for suffix in ('ingame', 'viewport'):
+            p = folder / (c['name'] + '-' + suffix + '.png')
+            assert p.stat().st_mtime_ns >= started_ns, f'Stale screenshot: {p}'
+            im = Image.open(p).convert('RGB')
+            assert min(ImageStat.Stat(im).stddev) > 8, f'Blank/unrendered screenshot: {p}'
+            reports.append(dict(file=p.name, sha256=digest(p), width=im.width, height=im.height))
+    def different(a, b):
+        a, b = folder / a, folder / b
+        if not selected and a.is_file() and b.is_file():
+            delta = ImageChops.difference(Image.open(a).convert('RGB'), Image.open(b).convert('RGB'))
+            assert max(ImageStat.Stat(delta).mean) > .5, f'Authored effect has no visible effect: {a.name}/{b.name}'
+    for kind in ('wipe_lower', 'wipe_upper', 'wipe_full', 'rotation_independent', 'custom_camera'):
+        different('baseline-ingame.png', kind + '-ingame.png')
+    different('movie_loop-ingame.png', 'movie_ended-ingame.png')
+    return reports
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--official-zip', type=Path, required=True)
+    p.add_argument('--ffmpeg', type=Path, required=True)
+    p.add_argument('--stage-only', action='store_true')
+    p.add_argument('--build-info', type=Path, default=ROOT/'build/latest.json')
+    p.add_argument('--mock', type=Path)
+    p.add_argument('--host', type=Path, default=QA/'SilentRuntimeHost.exe')
+    p.add_argument('--width', type=int, default=720)
+    p.add_argument('--height', type=int, default=1280)
+    p.add_argument('--brightness', type=int, choices=range(0,101,5), default=100)
+    p.add_argument('--case', action='append', default=[])
+    p.add_argument('--timeout', type=int, default=600)
+    a = p.parse_args()
+    native = stage(a.official_zip)
+    fixtures = owned(QA/'fixtures230')
+    manifest = prepare(fixtures, a.ffmpeg)
+    if a.stage_only:
+        print(json.dumps({'status':'STAGED_ONLY', 'officialRuntime':str(native), 'fixtures':str(fixtures), 'cases':len(manifest['cases']), 'gameLaunched':False}))
+        return
+    build = json.loads(a.build_info.read_text(encoding='utf-8-sig'))
+    assert build.get('diagnostics') is True, 'Retail game ignores safety flags; diagnostic build mandatory'
+    exe = Path(build['executable'])
+    assert exe.resolve().is_relative_to((ROOT/'build').resolve()), 'Require this 2.3 checkout build'
+    assert digest(exe) == build['sha256'].lower()
+    assert a.mock and b'FakeAsioSilentOnly' in a.mock.read_bytes(), 'Refuse physical ASIO DLL'
+    assert a.mock.resolve().is_relative_to(QA.resolve()), 'Require the isolated QA mock'
+    assert a.host.is_file()
+    selected = set(a.case)
+    assert selected.issubset({c['name'] for c in manifest['cases']}), selected
+    runtime = owned(QA / ('render-' + str(a.width) + 'x' + str(a.height) + ('' if a.brightness == 100 else '-brightness' + str(a.brightness))))
+    runtime.mkdir(parents=True, exist_ok=True)
+    # Owned, repeatable fixture; mutable files are NEVER hard-linked to originals.
+    for name in ('engine', 'assets', 'dll', 'imgs', 'lang', 'ui', 'se', 'shaders'):
+        shutil.copytree(native/name, runtime/name, dirs_exist_ok=True)
+    source = ROOT/'kshootmania/App'
+    for name in ('mods', 'imgs', 'skin_preview', 'lang', 'ui', 'shaders'):
+        if (source/name).is_dir():
+            shutil.copytree(source/name, runtime/name, dirs_exist_ok=True)
+    for name in ('bass.dll', 'bass_fx.dll', 'bassmix.dll'):
+        path = source/name if (source/name).is_file() else a.mock.parent/name
+        assert path.is_file(), f'Missing required audio dependency {name}'
+        shutil.copy2(path, runtime/name)
+    shutil.copy2(a.mock, runtime/'bassasio.dll')
+    shutil.copy2(exe, runtime/'ksm-enhanced-vertical.exe')
+    shutil.copytree(fixtures/'migration230', runtime/'migration230', dirs_exist_ok=True)
+    for name in ('migration230-fixture', 'migration230-cases.json'):
+        shutil.copy2(fixtures/name, runtime/name)
+    (runtime/'audio-test-fixture').write_text('Owned silent 2.3.0 fixture\n')
+    (runtime/'skins').mkdir(exist_ok=True)
+    values = dict(re.findall(r'^([A-Za-z0-9_]+)=(.*)$', (ROOT/'config/default-windows.ini').read_text(encoding='utf-8-sig'), re.M))
+    values.update(mastervol='0', audio_backend='asio:KSM Mock ASIO', automaticmute='0',
+                  vertical_enabled=str(int(a.height>a.width)), fullscr='0', windowsize=f'{a.width},{a.height}',
+                  vertical_resolution=f'{a.width},{a.height}', vertical_width=str(a.width), vertical_height=str(a.height),
+                  vertical_display_mode='0', vsync='1', hispeed='450', backgroundmovie='1', bg_brightness=str(a.brightness))
+    (runtime/'config.ini').write_text('[config]\n'+'\n'.join(f'{k}={v}' for k,v in values.items())+'\n',encoding='utf-8-sig')
+    env = os.environ.copy()
+    env['KSM_ASIO_TEST_MODE'] = ''  # Explicit manual discard callbacks, never real driver auto output.
+    flags = ['--silent-qa', '--migration-230-render-test']
+    assert len(selected) <= 1, 'One case or all cases per diagnostic process'
+    if selected:
+        flags += ['--migration-230-case', next(iter(selected))]
+    for filename in ('migration230-render.json', 'migration230-render.txt', 'migration230-render-failure.txt', 'migration230-failure.txt', 'silent-qa-dialog.txt'):
+        stale = runtime/filename
+        if stale.is_file():
+            stale.unlink()
+    started_ns = time.time_ns()
+    process = subprocess.run([str(a.host),str(runtime/'ksm-enhanced-vertical.exe'),str(runtime),str(a.timeout),*flags],
+                             env=env,capture_output=True,timeout=a.timeout+25)
+    (runtime/'host.txt').write_bytes(process.stdout+process.stderr)
+    errors = list(runtime.glob('*failure.txt')) + list(runtime.glob('silent-qa-dialog.txt'))
+    assert process.returncode == 0 and not errors, [process.returncode, [str(e) for e in errors]]
+    report_file = runtime/'migration230-render.json'
+    assert report_file.stat().st_mtime_ns >= started_ns, 'Stale report cannot pass'
+    report = json.loads(report_file.read_text(encoding='utf-8-sig'))
+    assert report.get('status') == 'PASS'
+    assert report.get('bgBrightness') == a.brightness, 'Capture must use requested background brightness'
+    assert report['caseCount'] == (len(selected) or len(manifest['cases']))
+    assert not any(runtime.rglob('*.ksc')), 'Synthetic capture must not persist player scores'
+    images = image_check(runtime,manifest,selected,started_ns)
+    result = dict(status='PASS',buildId=build['buildId'],exeSha256=digest(exe),fixture=str(runtime),
+                  privateDesktop=True,audioSink='discard-only mock',renderer='WARP',bgBrightness=a.brightness,images=images,
+                  physicalTimingOrPerformanceClaim=False,referenceClassification='mod, not pristine upstream')
+    (runtime/'verification.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
+    print(json.dumps(result,indent=2))
+
+
+if __name__ == '__main__':
+    main()

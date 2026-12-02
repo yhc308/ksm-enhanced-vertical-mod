@@ -1,8 +1,8 @@
-> **KSM 2.2.0 / Mod 0.5.5-Beta5.** The previous KSM 2.1.0 line (through Mod 0.5.4-beta4) is preserved in [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0).
+> **KSM 2.3.0 migration trial — `feature/ksm-2.3.0`.** See the [integration and verification report](overlay/docs/MIGRATION_2.3.0.md). Existing 2.2.0 and 2.1.0 versions are preserved. The installer sources still target 2.2.0 and are not a 2.3.0 distribution package.
 
 # KSM Enhanced Vertical Mod (Windows x64 only)
 
-**An unofficial mod that brings vertical play to K-Shoot Mania 2.2.0.**
+**An unofficial mod that brings vertical play to K-Shoot Mania.**
 Features include vertical play, skin presets, viewport customization, EX scoring, HARD+APS, judgment timing settings and partial ASIO support.
 
 [Download](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases) · [Source structure and build guide](docs/DEVELOPMENT.md) · [Full source](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [Report an issue](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)

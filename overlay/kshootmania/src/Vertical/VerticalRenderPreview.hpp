@@ -208,7 +208,7 @@ public:
 			m_view.tiltRadians = Math::ToRadians(10 * Sin(m_frames * .013));
 			m_view.tiltRadiansForBgLayer = m_view.tiltRadians;
 			m_view.camStatus.rotationDeg = 20 * Sin(m_frames * .009);
-			m_view.camStatus.rotationDegLayer = m_view.camStatus.rotationDeg;
+			m_view.camStatus.spinDegForLayer = m_view.camStatus.rotationDeg;
 		}
 		if (args.contains(U"--vertical-preview-layer-static"))
 		{
@@ -228,11 +228,11 @@ public:
 						std::advance(it, Clamp(Parse<int>(args[j + 1]), 0, static_cast<int>(m_chart.camera.cam.pattern.laser.slamEvent.spin.size()) - 1));
 				const auto& event = *it;
 				m_view.displayCombo = m_frames == 1 ? 0 : 128;
-				MusicGame::Camera::CamPatternMain pattern{ m_chart };
+				MusicGame::Camera::CamPatternMain pattern{ m_chart, false };
 				pattern.onLaserSlamJudged(event.first, event.second.d, event.first);
 				m_view.camStatus.rotationDegHighway = 0;
 				m_view.camStatus.rotationDegJdgline = 0;
-				m_view.camStatus.rotationDegLayer = 0;
+				m_view.camStatus.spinDegForLayer = 0;
 				pattern.applyToCamStatus(m_view.camStatus, event.first + static_cast<kson::Pulse>(event.second.length * Parse<double>(args[i + 1])));
 				m_game.currentTimeSec = kson::PulseToSec(event.first, m_chart.beat, m_timing);
 				m_game.currentPulse = event.first;
@@ -240,7 +240,7 @@ public:
 				{
 					m_view.camStatus.rotationDegHighway = 0;
 					m_view.camStatus.rotationDegJdgline = 0;
-					m_view.camStatus.rotationDegLayer = 0;
+					m_view.camStatus.spinDegForLayer = 0;
 					const double rate = Clamp((m_spinClock.sF() - .1) / 2.0, 0.0, 1.5);
 					pattern.applyToCamStatus(m_view.camStatus, event.first + static_cast<kson::Pulse>(event.second.length * rate));
 				}

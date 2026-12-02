@@ -63,6 +63,11 @@ public:
 	~SkinOverlay();
 	void update();
 	void draw() const;
+#if KSM_ENABLE_DIAGNOSTICS
+	Optional<double> movieStartTimeSecForDiagnostics() const;
+	void reloadPreviewForDiagnostics();
+	void resetPreviewForDiagnostics(double chartTime);
+#endif
 	bool finished() const
 	{
 		return m_finished;

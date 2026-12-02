@@ -1,8 +1,8 @@
 diff --git a/.gitignore b/.gitignore
-index 5a2f288789fcdcc4d40bcf7cc0ba7c909003a1e9..2beeccf110234c6f1fc59f96bf4a162916f864f6 100644
+index ab45b69943e4b39fc407146bc2f4eef55921659f..0ea94a515cf246cec7581f45f3f1aed8e1abcc3c 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -440,3 +440,72 @@ kshootmania/AppWeb/songs_default/*
+@@ -441,3 +441,72 @@ kshootmania/AppWeb/songs_default/*
  # Distribution files
  dist_scripts/kshootmania_v2/
  dist_scripts/*.zip
@@ -76,13 +76,13 @@ index 5a2f288789fcdcc4d40bcf7cc0ba7c909003a1e9..2beeccf110234c6f1fc59f96bf4a1629
 +# Upstream version maintenance policy
 +!/docs/UPSTREAM_UPDATE_POLICY.md
 diff --git a/README.md b/README.md
-index f98fbef4a04056fa471f536ee12767991ef23cf6..48e2f2b0a47f71335a9f71dbf4c89d1b9824c1c5 100644
+index f98fbef4a04056fa471f536ee12767991ef23cf6..feff4978000c43b07e59debe14d2a5086cd97f75 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,18 +1,60 @@
 -K-Shoot MANIA v2
 -========================
-+> **KSM 2.2.0 対応版です。KSM 2.1.0向けの旧版（Mod 0.5.4-beta4まで）は [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical/tree/legacy/ksm-2.1.0) に保持しています。**
++> **このブランチは KSM 2.3.0 向けの移行・検証版です。** [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)を参照してください。既存の 2.2.0 / 2.1.0 版は変更していません。このブランチに残るインストーラーは 2.2.0 専用であり、2.3.0 の配布には使用できません。
  
 -## ビルドに必要な環境 / Build Requirements
 +# KSM Enhanced Vertical Mod (Windows x64 専用)
@@ -93,8 +93,8 @@ index f98fbef4a04056fa471f536ee12767991ef23cf6..48e2f2b0a47f71335a9f71dbf4c89d1b
 -- OpenSiv3D 0.6.16 (installed to Visual Studio 2022)
 -    - 下記からインストーラをダウンロードして実行してください / Download and run the installer below
 -        - https://github.com/Siv3D/OpenSiv3D#downloads
-+[2.2.0 移行・検証内容](docs/MIGRATION_2.2.0.md) · [原作変更の対応表](docs/MIGRATION_2.2.0_UPSTREAM.md)
-+**K-Shoot Mania 2.2.0を縦画面でも楽しめるように拡張する非公式Modです。**
++[2.3.0 移行・検証内容](docs/MIGRATION_2.3.0.md) · [前回の2.2.0移行](docs/MIGRATION_2.2.0.md)
++**K-Shoot Maniaを縦画面でも楽しめるように拡張する非公式Modです。**
 +縦画面プレイ、スキンプリセット、画面のカスタマイズ、EXスコア、HARD+APS、判定タイミング設定、一部のASIO機能を提供します。
  
 -## Contributionについて
@@ -154,10 +154,10 @@ index f98fbef4a04056fa471f536ee12767991ef23cf6..48e2f2b0a47f71335a9f71dbf4c89d1b
 +
 +このプロジェクトは非公式Modです。原作の著作権表記とライセンスを維持しています。
 diff --git a/dist_scripts/files_win.tsv b/dist_scripts/files_win.tsv
-index d14ba8cdd1904ee6d4addab8f6276b8d55c0c386..a2168c5b01ad30b7a86ac88c60956c4d2519da01 100644
+index 0f093d2ab84e67efee6024c9a8e150e88ae797c0..d8db6e2ba5101cb3baf439cae867e446e04e734b 100644
 --- a/dist_scripts/files_win.tsv
 +++ b/dist_scripts/files_win.tsv
-@@ -415,3 +415,24 @@ kshootmania/App/ui/scene/play_prepare.noco	ui/scene/play_prepare.noco
+@@ -419,3 +419,24 @@ kshootmania/App/ui/scene/play_prepare.noco	ui/scene/play_prepare.noco
  kshootmania/App/ui/scene/result.noco	ui/scene/result.noco
  kshootmania/App/ui/scene/select.noco	ui/scene/select.noco
  kshootmania/App/ui/scene/title.noco	ui/scene/title.noco
@@ -183,10 +183,10 @@ index d14ba8cdd1904ee6d4addab8f6276b8d55c0c386..a2168c5b01ad30b7a86ac88c60956c4d
 +kshootmania/App/imgs/standby_vertical.png	imgs/standby_vertical.png
 +kshootmania/App/skins/README.txt	skins/README.txt
 diff --git a/kshootmania/App/lang/English.json b/kshootmania/App/lang/English.json
-index bca170c426b5109ca8c73f650a4f9ffec0090af9..b4e658cbce45c35d21ed35b5c478d2759aa05858 100644
+index 061b0b81721df40f0cc365340adcacac2b39baf1..e096378f92276c7bd6f0eada91f727f4510b5500 100644
 --- a/kshootmania/App/lang/English.json
 +++ b/kshootmania/App/lang/English.json
-@@ -1,207 +1,304 @@
+@@ -1,209 +1,306 @@
  {
 -	"General": {
 -		"ErrorBassInitFailed": "Failed to initialize BASS audio library.\nSpeakers might be disconnected or disabled.\n(BASS error code: {0})"
@@ -267,6 +267,7 @@ index bca170c426b5109ca8c73f650a4f9ffec0090af9..b4e658cbce45c35d21ed35b5c478d275
 -		"BGDisplayModeHide": "Hide",
 -		"BGDisplayModeShowNoLayer": "Show (Animation off)",
 -		"BGDisplayModeShowLayer": "Show (Animation on)",
+-		"BGBrightnessPercent": "%",
 -		"MasterVolumePercent": "%",
 -		"AudioBackendDefault": "Default (WASAPI preferred)",
 -		"AudioBackendDirectSound": "DirectSound",
@@ -329,6 +330,7 @@ index bca170c426b5109ca8c73f650a4f9ffec0090af9..b4e658cbce45c35d21ed35b5c478d275
 -		"ItemScreenResolutionFullscreen": "Screen Resolution (Fullscreen)",
 -		"ItemDisplayLanguage": "Display Language",
 -		"ItemGameplayBG": "Gameplay BG",
+-		"ItemGameplayBGBrightness": "Gameplay BG Brightness",
 -		"ItemAlwaysShowOtherFolders": "Always Show Other Folders",
 -		"ItemHideAllFolder": "Hide \"All\" Folder",
 -		"ItemMasterVolume": "Master Volume",
@@ -582,7 +584,9 @@ index bca170c426b5109ca8c73f650a4f9ffec0090af9..b4e658cbce45c35d21ed35b5c478d275
 +    "HeadingKeyboardButton": "Keyboard & Button Settings",
 +    "HeadingHispeedType": "Hi-Speed Settings",
 +    "HeadingMouseKeyboard": "Mouse & Keyboard Settings",
-+    "HeadingTranslit": "Romanization Settings"
++    "HeadingTranslit": "Romanization Settings",
++    "BGBrightnessPercent": "%",
++    "ItemGameplayBGBrightness": "Gameplay BG Brightness"
 +  },
 +  "InputGate": {
 +    "BulkDownloadConfirm": "There are {0} charts available for input.\nWould you like to download them all at once?"
@@ -697,10 +701,10 @@ index bca170c426b5109ca8c73f650a4f9ffec0090af9..b4e658cbce45c35d21ed35b5c478d275
 +  }
  }
 diff --git a/kshootmania/App/lang/Japanese.json b/kshootmania/App/lang/Japanese.json
-index c9382a08107b5245560eca54e479f8a754779825..eeaae0393f57e8d04768769ba644ca8e0b794a94 100644
+index f37fb4d75f8c5f038e9fae9c59d583ba41d0dbdc..a146b9fd7d30fb4d0a05801308ce8e15a082703b 100644
 --- a/kshootmania/App/lang/Japanese.json
 +++ b/kshootmania/App/lang/Japanese.json
-@@ -1,207 +1,304 @@
+@@ -1,209 +1,306 @@
  {
 -	"General": {
 -		"ErrorBassInitFailed": "BASS音声ライブラリの初期化に失敗しました。\nスピーカーが接続されていないか、無効になっている可能性があります。\n(BASSエラーコード: {0})"
@@ -781,6 +785,7 @@ index c9382a08107b5245560eca54e479f8a754779825..eeaae0393f57e8d04768769ba644ca8e
 -		"BGDisplayModeHide": "非表示",
 -		"BGDisplayModeShowNoLayer": "表示 (アニメーションなし)",
 -		"BGDisplayModeShowLayer": "表示 (アニメーションあり)",
+-		"BGBrightnessPercent": "%",
 -		"MasterVolumePercent": "%",
 -		"AudioBackendDefault": "デフォルト(WASAPI優先)",
 -		"AudioBackendDirectSound": "DirectSound",
@@ -843,6 +848,7 @@ index c9382a08107b5245560eca54e479f8a754779825..eeaae0393f57e8d04768769ba644ca8e
 -		"ItemScreenResolutionFullscreen": "画面解像度(フルスクリーン)",
 -		"ItemDisplayLanguage": "表示言語(Language)",
 -		"ItemGameplayBG": "プレイ中の背景",
+-		"ItemGameplayBGBrightness": "プレイ中の背景の明るさ",
 -		"ItemAlwaysShowOtherFolders": "他フォルダを常に表示",
 -		"ItemHideAllFolder": "\"All\"フォルダを非表示化",
 -		"ItemMasterVolume": "マスター音量",
@@ -1096,7 +1102,9 @@ index c9382a08107b5245560eca54e479f8a754779825..eeaae0393f57e8d04768769ba644ca8e
 +    "HeadingKeyboardButton": "キーボード・ボタン設定",
 +    "HeadingHispeedType": "ハイスピード設定",
 +    "HeadingMouseKeyboard": "マウス・キーボード設定",
-+    "HeadingTranslit": "英字表記設定"
++    "HeadingTranslit": "英字表記設定",
++    "BGBrightnessPercent": "%",
++    "ItemGameplayBGBrightness": "プレイ中の背景の明るさ"
 +  },
 +  "InputGate": {
 +    "BulkDownloadConfirm": "インプット可能な譜面が{0}件あります。\n一括でダウンロードしますか？"
@@ -1211,10 +1219,10 @@ index c9382a08107b5245560eca54e479f8a754779825..eeaae0393f57e8d04768769ba644ca8e
 +  }
  }
 diff --git a/kshootmania/App/lang/Korean.json b/kshootmania/App/lang/Korean.json
-index 1d6be397b02ec2306d64300207da149c0da10de9..8aa3dd4d85807217e778897a26b66a2ea9b15c47 100644
+index c5d8df6af07f75478e24b8888917564dd26e3584..1004d407612d7472be3ada02c65fd56eb1d0bed6 100644
 --- a/kshootmania/App/lang/Korean.json
 +++ b/kshootmania/App/lang/Korean.json
-@@ -1,207 +1,304 @@
+@@ -1,209 +1,306 @@
  {
 -	"General": {
 -		"ErrorBassInitFailed": "BASS 오디오 라이브러리 초기화에 실패했습니다.\n스피커가 연결되어 있지 않거나, '사용 안 함'으로 설정되어 있을 가능성이 있습니다.\n(BASS 오류 코드: {0})"
@@ -1295,6 +1303,7 @@ index 1d6be397b02ec2306d64300207da149c0da10de9..8aa3dd4d85807217e778897a26b66a2e
 -		"BGDisplayModeHide": "비표시",
 -		"BGDisplayModeShowNoLayer": "표시 (애니메이션 없음)",
 -		"BGDisplayModeShowLayer": "표시 (애니메이션 있음)",
+-		"BGBrightnessPercent": "%",
 -		"MasterVolumePercent": "%",
 -		"AudioBackendDefault": "기본값 (WASAPI 우선)",
 -		"AudioBackendDirectSound": "DirectSound",
@@ -1357,6 +1366,7 @@ index 1d6be397b02ec2306d64300207da149c0da10de9..8aa3dd4d85807217e778897a26b66a2e
 -		"ItemScreenResolutionFullscreen": "화면 해상도 (전체화면)",
 -		"ItemDisplayLanguage": "표시 언어 (Language)",
 -		"ItemGameplayBG": "플레이 중 배경",
+-		"ItemGameplayBGBrightness": "플레이 중 배경 밝기",
 -		"ItemAlwaysShowOtherFolders": "다른 폴더 항상 표시",
 -		"ItemHideAllFolder": "\"All\" 폴더 숨기기",
 -		"ItemMasterVolume": "마스터 볼륨",
@@ -1610,7 +1620,9 @@ index 1d6be397b02ec2306d64300207da149c0da10de9..8aa3dd4d85807217e778897a26b66a2e
 +    "HeadingKeyboardButton": "키보드・버튼 설정",
 +    "HeadingHispeedType": "하이스피드 설정",
 +    "HeadingMouseKeyboard": "마우스・키보드 설정",
-+    "HeadingTranslit": "영문 표기 설정"
++    "HeadingTranslit": "영문 표기 설정",
++    "BGBrightnessPercent": "%",
++    "ItemGameplayBGBrightness": "플레이 중 배경 밝기"
 +  },
 +  "InputGate": {
 +    "BulkDownloadConfirm": "입력 가능한 채보가 {0}개 있습니다.\n일괄 다운로드하시겠습니까?"
@@ -1725,10 +1737,10 @@ index 1d6be397b02ec2306d64300207da149c0da10de9..8aa3dd4d85807217e778897a26b66a2e
 +  }
  }
 diff --git a/kshootmania/App/lang/Simplified Chinese.json b/kshootmania/App/lang/Simplified Chinese.json
-index ae595d861d6609816403e7f38724ad2f78e397cc..34cdf0b92843ba35d2937f871b568aeadab23749 100644
+index 8dd21d2e1d33ad46d5ba54f9ab158c863a3ec929..bb59bb1e208579d7f0ce39867c768e774ffb5b76 100644
 --- a/kshootmania/App/lang/Simplified Chinese.json	
 +++ b/kshootmania/App/lang/Simplified Chinese.json	
-@@ -1,207 +1,304 @@
+@@ -1,209 +1,306 @@
  {
 -	"General": {
 -		"ErrorBassInitFailed": "BASS 音频库初始化失败。\n音频设备可能未连接或已停用。\n(BASS 错误代码: {0})"
@@ -1809,6 +1821,7 @@ index ae595d861d6609816403e7f38724ad2f78e397cc..34cdf0b92843ba35d2937f871b568aea
 -		"BGDisplayModeHide": "隐藏",
 -		"BGDisplayModeShowNoLayer": "显示 (关闭特效)",
 -		"BGDisplayModeShowLayer": "显示 (打开特效)",
+-		"BGBrightnessPercent": "%",
 -		"MasterVolumePercent": "%",
 -		"AudioBackendDefault": "默认 (WASAPI 优先)",
 -		"AudioBackendDirectSound": "DirectSound",
@@ -1871,6 +1884,7 @@ index ae595d861d6609816403e7f38724ad2f78e397cc..34cdf0b92843ba35d2937f871b568aea
 -		"ItemScreenResolutionFullscreen": "屏幕分辨率(全屏)",
 -		"ItemDisplayLanguage": "显示语言(Language)",
 -		"ItemGameplayBG": "游戏中的背景",
+-		"ItemGameplayBGBrightness": "游戏中的背景亮度",
 -		"ItemAlwaysShowOtherFolders": "始终显示其他文件夹",
 -		"ItemHideAllFolder": "隐藏\"All\"文件夹",
 -		"ItemMasterVolume": "主音量",
@@ -2124,7 +2138,9 @@ index ae595d861d6609816403e7f38724ad2f78e397cc..34cdf0b92843ba35d2937f871b568aea
 +    "HeadingKeyboardButton": "键盘・按键设置",
 +    "HeadingHispeedType": "Hi-Speed 设置",
 +    "HeadingMouseKeyboard": "鼠标・键盘设置",
-+    "HeadingTranslit": "拉丁字母显示设置"
++    "HeadingTranslit": "拉丁字母显示设置",
++    "BGBrightnessPercent": "%",
++    "ItemGameplayBGBrightness": "游戏中的背景亮度"
 +  },
 +  "InputGate": {
 +    "BulkDownloadConfirm": "有 {0} 个可输入的谱面。\n是否一次全部下载？"
@@ -2239,10 +2255,10 @@ index ae595d861d6609816403e7f38724ad2f78e397cc..34cdf0b92843ba35d2937f871b568aea
 +  }
  }
 diff --git a/kshootmania/App/lang/Traditional Chinese.json b/kshootmania/App/lang/Traditional Chinese.json
-index 9badba8a2549cf06e7be77c3a1a83f4621ad9a71..0494b65c39d69ee5f5f18d95e38d6971a6bf4970 100644
+index bba7bed23cb4746c214bdd877b77a4f89d436199..a594ecab33a2ecb9857a5033aa4b13cf913a7449 100644
 --- a/kshootmania/App/lang/Traditional Chinese.json	
 +++ b/kshootmania/App/lang/Traditional Chinese.json	
-@@ -1,207 +1,304 @@
+@@ -1,209 +1,306 @@
  {
 -	"General": {
 -		"ErrorBassInitFailed": "BASS 音訊函式庫初始化失敗。\n音訊裝置可能未連接或已停用。\n(BASS 錯誤碼: {0})"
@@ -2323,6 +2339,7 @@ index 9badba8a2549cf06e7be77c3a1a83f4621ad9a71..0494b65c39d69ee5f5f18d95e38d6971
 -		"BGDisplayModeHide": "隱藏",
 -		"BGDisplayModeShowNoLayer": "顯示 (關閉特效)",
 -		"BGDisplayModeShowLayer": "顯示 (打開特效)",
+-		"BGBrightnessPercent": "%",
 -		"MasterVolumePercent": "%",
 -		"AudioBackendDefault": "預設 (WASAPI 優先)",
 -		"AudioBackendDirectSound": "DirectSound",
@@ -2385,6 +2402,7 @@ index 9badba8a2549cf06e7be77c3a1a83f4621ad9a71..0494b65c39d69ee5f5f18d95e38d6971
 -		"ItemScreenResolutionFullscreen": "畫面解析度(全螢幕)",
 -		"ItemDisplayLanguage": "顯示語言(Language)",
 -		"ItemGameplayBG": "遊戲中的背景",
+-		"ItemGameplayBGBrightness": "遊戲中的背景亮度",
 -		"ItemAlwaysShowOtherFolders": "一律顯示其他資料夾",
 -		"ItemHideAllFolder": "隱藏\"All\"資料夾",
 -		"ItemMasterVolume": "主音量",
@@ -2638,7 +2656,9 @@ index 9badba8a2549cf06e7be77c3a1a83f4621ad9a71..0494b65c39d69ee5f5f18d95e38d6971
 +    "HeadingKeyboardButton": "鍵盤・按鍵設定",
 +    "HeadingHispeedType": "Hi-Speed 設定",
 +    "HeadingMouseKeyboard": "滑鼠・鍵盤設定",
-+    "HeadingTranslit": "拉丁字母顯示設定"
++    "HeadingTranslit": "拉丁字母顯示設定",
++    "BGBrightnessPercent": "%",
++    "ItemGameplayBGBrightness": "遊戲中的背景亮度"
 +  },
 +  "InputGate": {
 +    "BulkDownloadConfirm": "有 {0} 個可輸入的譜面。\n是否一次全部下載？"
@@ -2824,7 +2844,7 @@ index 710f98a8f7546620fdff7cb3898df1f5d0cfbcc5..36f04cef57dd058bbb20035d3ff48aaf
 +    endforeach()
 +endif()
 diff --git a/kshootmania/kshootmania.vcxproj b/kshootmania/kshootmania.vcxproj
-index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f97418b1bc 100644
+index 2cce397a24981d316a32dd8a10354caed0b7644a..78e68087606083a129e539f3da92f3d1519c1302 100644
 --- a/kshootmania/kshootmania.vcxproj
 +++ b/kshootmania/kshootmania.vcxproj
 @@ -18,6 +18,9 @@
@@ -2896,7 +2916,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClCompile Include="src\Main.cpp" />
      <ClCompile Include="src\RuntimeConfig.cpp" />
      <ClCompile Include="src\TestPlayArgs.cpp" />
-@@ -247,6 +250,7 @@
+@@ -251,6 +254,7 @@
      <ClCompile Include="src\MusicGame\Judgment\ButtonLaneJudgment.cpp" />
      <ClCompile Include="src\MusicGame\Judgment\ComboStatus.cpp" />
      <ClCompile Include="src\MusicGame\Judgment\JudgmentHandler.cpp" />
@@ -2904,7 +2924,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClCompile Include="src\MusicGame\Judgment\JudgmentMain.cpp" />
      <ClCompile Include="src\MusicGame\Judgment\LaserLaneJudgment.cpp" />
      <ClCompile Include="src\MusicGame\Judgment\LaserSlamShake.cpp" />
-@@ -405,6 +409,8 @@
+@@ -409,6 +413,8 @@
      <None Include="App\engine\soundfont\GMGSx.sf2.zstdcmp" />
    </ItemGroup>
    <ItemGroup>
@@ -2913,7 +2933,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\Addon\AutoMuteAddon.hpp" />
      <ClInclude Include="src\Addon\CommonSEAddon.hpp" />
      <ClInclude Include="src\Addon\DisableIMEAddon.hpp" />
-@@ -414,6 +420,7 @@
+@@ -418,6 +424,7 @@
      <ClInclude Include="src\Common\Encoding.hpp" />
      <ClInclude Include="src\Common\EnumUtils.hpp" />
      <ClInclude Include="src\Common\FrameRateLimit.hpp" />
@@ -2921,7 +2941,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\Common\FsUtils.hpp" />
      <ClInclude Include="src\Common\IMEUtils.hpp" />
      <ClInclude Include="src\Common\MathUtils.hpp" />
-@@ -431,6 +438,17 @@
+@@ -435,6 +442,17 @@
      <ClInclude Include="src\I18n\I18n.hpp" />
      <ClInclude Include="src\IR\IRHash.hpp" />
      <ClInclude Include="src\Ini\ConfigIni.hpp" />
@@ -2939,7 +2959,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\Ini\FolderConfIni.hpp" />
      <ClInclude Include="src\Ini\KSMIniData.hpp" />
      <ClInclude Include="src\Input\FXButtonUpDetection.hpp" />
-@@ -452,6 +470,7 @@
+@@ -456,6 +474,7 @@
      <ClInclude Include="src\MusicGame\Audio\AudioEffectMain.hpp" />
      <ClInclude Include="src\MusicGame\Audio\AudioEffectUtils.hpp" />
      <ClInclude Include="src\MusicGame\Audio\BGM.hpp" />
@@ -2947,7 +2967,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\MusicGame\Audio\FXChipSE.hpp" />
      <ClInclude Include="src\MusicGame\Audio\LaserSlamSE.hpp" />
      <ClInclude Include="src\MusicGame\Camera\CameraMath.hpp" />
-@@ -466,6 +485,7 @@
+@@ -471,6 +490,7 @@
      <ClInclude Include="src\MusicGame\Graphics\GraphicsDefines.hpp" />
      <ClInclude Include="src\MusicGame\Graphics\GraphicsMain.hpp" />
      <ClInclude Include="src\MusicGame\Graphics\Highway\Highway3DGraphics.hpp" />
@@ -2955,7 +2975,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\MusicGame\Graphics\Highway\HighwayRenderTexture.hpp" />
      <ClInclude Include="src\MusicGame\Graphics\Highway\KeyBeamGraphics.hpp" />
      <ClInclude Include="src\MusicGame\Graphics\Highway\Note\ButtonNoteGraphics.hpp" />
-@@ -485,11 +505,16 @@
+@@ -493,11 +513,16 @@
      <ClInclude Include="src\MusicGame\HispeedUtils.hpp" />
      <ClInclude Include="src\MusicGame\Judgment\ButtonLaneJudgment.hpp" />
      <ClInclude Include="src\MusicGame\Judgment\ComboStatus.hpp" />
@@ -2972,7 +2992,7 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
      <ClInclude Include="src\MusicGame\Judgment\JudgmentMain.hpp" />
      <ClInclude Include="src\MusicGame\Judgment\LaserLaneJudgment.hpp" />
      <ClInclude Include="src\MusicGame\Judgment\LaserSlamShake.hpp" />
-@@ -612,6 +637,73 @@
+@@ -620,6 +645,73 @@
      <Font Include="App\assets\font\corporate-logo\Corporate-Logo-Medium-ver3.otf" />
      <Font Include="App\assets\font\tektur-ksm\Tektur-KSM-Medium.ttf" />
    </ItemGroup>
@@ -3047,10 +3067,10 @@ index adda552b7ed5bddad53b5144d5fbaf4a1aa9c32c..e2b924d6d5ae97eab939cdca9e0c20f9
    <ImportGroup Label="ExtensionTargets">
    </ImportGroup>
 diff --git a/kshootmania/kshootmania.vcxproj.filters b/kshootmania/kshootmania.vcxproj.filters
-index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37983ebfff 100644
+index a3a20de342f94264daa418039cea05eaad76f8fb..3cf63f87a9034d406c4d2103e23f9923de5bafa4 100644
 --- a/kshootmania/kshootmania.vcxproj.filters
 +++ b/kshootmania/kshootmania.vcxproj.filters
-@@ -318,6 +318,12 @@
+@@ -324,6 +324,12 @@
      </Filter>
    </ItemGroup>
    <ItemGroup>
@@ -3063,7 +3083,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClCompile Include="ThirdParty\SQLiteCpp\sqlite3\sqlite3.c">
        <Filter>Source Files\ThirdParty\SQLiteCpp\sqlite3</Filter>
      </ClCompile>
-@@ -1021,6 +1027,12 @@
+@@ -1039,6 +1045,12 @@
      </None>
    </ItemGroup>
    <ItemGroup>
@@ -3076,7 +3096,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClInclude Include="src\RuntimeConfig.hpp">
        <Filter>Header Files</Filter>
      </ClInclude>
-@@ -1216,6 +1228,9 @@
+@@ -1234,6 +1246,9 @@
      <ClInclude Include="src\MusicGame\Graphics\Highway\Highway3DGraphics.hpp">
        <Filter>Header Files\MusicGame\Graphics\Highway</Filter>
      </ClInclude>
@@ -3086,7 +3106,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClInclude Include="src\MusicGame\Graphics\Highway\Note\NoteGraphicsUtils.hpp">
        <Filter>Header Files\MusicGame\Graphics\Highway\Note</Filter>
      </ClInclude>
-@@ -1321,6 +1336,18 @@
+@@ -1348,6 +1363,18 @@
      <ClInclude Include="src\MusicGame\Camera\HighwayTilt.hpp">
        <Filter>Header Files\MusicGame\Camera</Filter>
      </ClInclude>
@@ -3105,7 +3125,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClInclude Include="src\MusicGame\ViewStatus.hpp">
        <Filter>Header Files\MusicGame</Filter>
      </ClInclude>
-@@ -1333,6 +1360,9 @@
+@@ -1360,6 +1387,9 @@
      <ClInclude Include="src\Common\FrameRateLimit.hpp">
        <Filter>Header Files\Common</Filter>
      </ClInclude>
@@ -3115,7 +3135,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClInclude Include="src\MusicGame\Camera\CamSystem.hpp">
        <Filter>Header Files\MusicGame\Camera</Filter>
      </ClInclude>
-@@ -1354,6 +1384,9 @@
+@@ -1381,6 +1411,9 @@
      <ClInclude Include="src\MusicGame\Judgment\ComboStatus.hpp">
        <Filter>Header Files\MusicGame\Judgment</Filter>
      </ClInclude>
@@ -3125,7 +3145,7 @@ index 827c5ddcdb1f8555b36b418d862d43c528e770f2..bee5c0a97282e6871194fa798c1e6b37
      <ClInclude Include="src\MusicGame\Judgment\LaserSlamShake.hpp">
        <Filter>Header Files\MusicGame\Judgment</Filter>
      </ClInclude>
-@@ -1594,4 +1627,72 @@
+@@ -1624,4 +1657,72 @@
        <Filter>Resource Files\assets\font\tektur-ksm</Filter>
      </Font>
    </ItemGroup>
@@ -3277,7 +3297,7 @@ index cdaa4f482f75eba24919d3cb098187b746149759..f7a731314794df70bc4e1cc4882d1fbc
  	}
  
 diff --git a/kshootmania/src/Common/CommonDefines.hpp b/kshootmania/src/Common/CommonDefines.hpp
-index af819f8ab3f56e1aa05f9330c683813be098815f..f3ee39fc32740b7df60267d6c2aff00657c8c571 100644
+index 6080d00423d7050462ae290787974fc0274c33fc..90c34d93125da5e875fb14de4b933eff2ea61630 100644
 --- a/kshootmania/src/Common/CommonDefines.hpp
 +++ b/kshootmania/src/Common/CommonDefines.hpp
 @@ -89,7 +89,8 @@ enum class JudgmentPlayMode : int32
@@ -3994,7 +4014,7 @@ index e6bcb8364c2ee519e5d4741a2f17ff90066b8c3c..663a6938bfd064bb40b47ebd34c34a73
  }
  
 diff --git a/kshootmania/src/I18n/I18n.hpp b/kshootmania/src/I18n/I18n.hpp
-index 666c326539edcbc55a74d5463740435168178395..19e92e09c6b6f196d35059a208358a87a9859a57 100644
+index ce152917bf90e90aa195a76b07b47421e64158da..200567d90935d84600a3238cc8b8995dcd650d94 100644
 --- a/kshootmania/src/I18n/I18n.hpp
 +++ b/kshootmania/src/I18n/I18n.hpp
 @@ -43,6 +43,76 @@ namespace I18n
@@ -4095,7 +4115,7 @@ index 666c326539edcbc55a74d5463740435168178395..19e92e09c6b6f196d35059a208358a87
  		NoteSkin,
  		NoteSkinDefault,
  		NoteSkinNote,
-@@ -179,7 +254,8 @@ namespace I18n
+@@ -180,7 +255,8 @@ namespace I18n
  		LaserInputTypeSlider,
  		LaserInputTypeAnalogStickXY,
  		AssistTickOff,
@@ -4105,7 +4125,7 @@ index 666c326539edcbc55a74d5463740435168178395..19e92e09c6b6f196d35059a208358a87
  		DisableIMEOff,
  		DisableIMEOnLow,
  		DisableIMEOnMid,
-@@ -310,13 +386,21 @@ namespace I18n
+@@ -312,13 +388,21 @@ namespace I18n
  		{
  			return GetByCategoryAndKey(EnumUtils::EnumToString(Category::IR), EnumUtils::EnumToString(key));
  		}
@@ -4285,7 +4305,7 @@ index c67f9d85f0de4aee7b8d8172599d39942e27eeff..0f434b51ba0e4ce0eb51da5f89279992
  {
  	return s_configIniData.hasValue(key);
 diff --git a/kshootmania/src/Ini/ConfigIni.hpp b/kshootmania/src/Ini/ConfigIni.hpp
-index 7cb56b54879c89e6ffb8336cbea7198eac996292..c92843052214df579108d23232828ecc458bef8b 100644
+index 1d3942a4f644b678ccbe5a97ed886016e0447ab4..34f960667df6f8d5b14ac58371126e4e0481d924 100644
 --- a/kshootmania/src/Ini/ConfigIni.hpp
 +++ b/kshootmania/src/Ini/ConfigIni.hpp
 @@ -9,6 +9,8 @@ namespace ConfigIni
@@ -4297,7 +4317,7 @@ index 7cb56b54879c89e6ffb8336cbea7198eac996292..c92843052214df579108d23232828ecc
  		// Option > Display / Sound Settings
  		constexpr StringView kFullScreen = U"fullscr";
  		constexpr StringView kWindowResolution = U"windowsize";
-@@ -19,6 +21,7 @@ namespace ConfigIni
+@@ -20,6 +22,7 @@ namespace ConfigIni
  		constexpr StringView kAlwaysShowOtherFolders = U"showalldir";
  		constexpr StringView kHideAllFolder = U"hide_itemall";
  		constexpr StringView kMasterVolume = U"mastervol";
@@ -4305,7 +4325,7 @@ index 7cb56b54879c89e6ffb8336cbea7198eac996292..c92843052214df579108d23232828ecc
  		constexpr StringView kAudioBackend = U"audio_backend";
  		constexpr StringView kVsync = U"vsync";
  
-@@ -66,6 +69,10 @@ namespace ConfigIni
+@@ -67,6 +70,10 @@ namespace ConfigIni
  		constexpr StringView kSelectSortType = U"mselview";
  		constexpr StringView kHispeed = U"hispeed";
  		constexpr StringView kShowFastSlow = U"viewtiming";
@@ -4316,7 +4336,7 @@ index 7cb56b54879c89e6ffb8336cbea7198eac996292..c92843052214df579108d23232828ecc
  		constexpr StringView kNoteSkin = U"noteskin";
  		constexpr StringView kBGMovie = U"backgroundmovie";
  
-@@ -180,6 +187,7 @@ namespace ConfigIni
+@@ -181,6 +188,7 @@ namespace ConfigIni
  	void Load();
  
  	void Save();
@@ -4473,7 +4493,7 @@ index d2f981bf35f57ced7171fd3278a7e66910f0e0e9..8e8d22719f82fcb323aabf34bd49869e
  	void RequestVirtualDown(Button button);
  
 diff --git a/kshootmania/src/Main.cpp b/kshootmania/src/Main.cpp
-index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..010b6c0d9923dd0226ef8ad89a02209cb04c3713 100644
+index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..3e9fe0d8affcfa9bcf72beb8cf078508e403eeee 100644
 --- a/kshootmania/src/Main.cpp
 +++ b/kshootmania/src/Main.cpp
 @@ -1,4 +1,14 @@
@@ -4891,7 +4911,7 @@ index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..010b6c0d9923dd0226ef8ad89a02209c
  
  	// ウィンドウタイトル
 -	Window::SetTitle(U"K-Shoot MANIA {} (unofficial build)"_fmt(kAppVersion));
-+	Window::SetTitle(U"K-Shoot Mania V2.2.0 - Enhanced Vertical Mod 0.5.5-Beta5 (Unofficial Build)");
++	Window::SetTitle(U"K-Shoot Mania V2.3.0 - Enhanced Vertical Mod 0.5.5-Beta5 (Unofficial Build)");
  
  	// カレントディレクトリを設定
  	// (ChangeCurrentDirectoryはここ以外は基本的に使用禁止。どうしても使う必要がある場合は必ずResourceDirectoryPathに戻すこと)
@@ -6428,8 +6448,176 @@ index e3d0d1ebabdd7f75c8c0538985cb13c4da18826e..3ee4e97fdd388bdda6ba49aec6dedb37
  		explicit LaserSlamSE(const kson::ChartData& chartData, const kson::TimingCache& timingCache, FilePathView parentPath, bool isAutoPlaySE, double folderVolumeScale);
  
  		void update(const kson::ChartData& chartData, const GameStatus& gameStatus);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.cpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.cpp
+index e72cccf1795a613274b5f131cab36c8767e6f8f4..b7b6ce19579e11d08fe9c9ed6b10a8d00b418ede 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.cpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.cpp
+@@ -82,6 +82,12 @@ namespace MusicGame::Camera
+ 		return none;
+ 	}
+ 
++	void CamPatternCustom::reset()
++	{
++		m_alreadyInvokedSlams.clear();
++		std::fill(m_slamInvocations.begin(), m_slamInvocations.end(), SlamInvocation{});
++	}
++
+ 	void CamPatternCustom::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
+ 	{
+ 		assert(direction == 1 || direction == -1);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.hpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.hpp
+index 9c8bf5247a09765842680a721da13b50adfb4338..ee395e37dba5dab98f73b9299c9d5c084f6f3387 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.hpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternCustom.hpp
+@@ -51,6 +51,9 @@ namespace MusicGame::Camera
+ 		/// @param invertCamPattern 方向なしの発動の値を左右反転するか
+ 		CamPatternCustom(const kson::ChartData& chartData, bool invertCamPattern);
+ 
++		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
++		void reset();
++
+ 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
+ 
+ 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.cpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.cpp
+index 9716aff5c051d2f6067e3b35f59412f74e9f3957..1f5617b47ab0140992dfd3744fd5dcc5197ebb2d 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.cpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.cpp
+@@ -8,6 +8,15 @@ namespace MusicGame::Camera
+ 	{
+ 	}
+ 
++	void CamPatternHalfSpin::reset()
++	{
++		m_alreadyInvokedEventPulses.clear();
++		m_startPulse = kPastPulse;
++		m_durationRelPulse = kson::RelPulse{ 0 };
++		m_direction = 0;
++		m_deg = 60.0;
++	}
++
+ 	void CamPatternHalfSpin::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
+ 	{
+ 		assert(direction == 1 || direction == -1);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.hpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.hpp
+index 373f8cd1696511395eefa1d2bc64a7a35a74d211..746c877977c4ff435ef7e2de5f1af205d6fd0586 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.hpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternHalfSpin.hpp
+@@ -20,6 +20,9 @@ namespace MusicGame::Camera
+ 	public:
+ 		explicit CamPatternHalfSpin(const kson::ChartData& chartData);
+ 
++		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
++		void reset();
++
+ 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
+ 
+ 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.cpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.cpp
+index 67fc6e93f67cb100666ba42c7277df075e2fcfa0..d480d4a1b29602555c1f48eba77ffbffe77eefea 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.cpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.cpp
+@@ -10,6 +10,14 @@ namespace MusicGame::Camera
+ 	{
+ 	}
+ 
++	void CamPatternMain::reset()
++	{
++		m_spin.reset();
++		m_halfSpin.reset();
++		m_swing.reset();
++		m_custom.reset();
++	}
++
+ 	void CamPatternMain::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
+ 	{
+ 		m_spin.onLaserSlamJudged(laserSlamPulse, direction, currentPulse);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.hpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.hpp
+index 7ca92cf37bd9304817ec61a7edfde5dec198ed2e..370bf8ef3c1c8880df9334baeb2f3396593fedd9 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.hpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternMain.hpp
+@@ -22,6 +22,9 @@ namespace MusicGame::Camera
+ 		/// @param invertCamPattern カスタム視点パターンの方向なしの発動の値を左右反転するか
+ 		CamPatternMain(const kson::ChartData& chartData, bool invertCamPattern);
+ 
++		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
++		void reset();
++
+ 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
+ 
+ 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.cpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.cpp
+index 90ed223df5df7dba7a5276e59bc63bae2df91703..23a66c50870b8c34e20039aa67d7c15f2c30863f 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.cpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.cpp
+@@ -8,6 +8,15 @@ namespace MusicGame::Camera
+ 	{
+ 	}
+ 
++	void CamPatternSpin::reset()
++	{
++		m_alreadyInvokedEventPulses.clear();
++		m_startPulse = kPastPulse;
++		m_durationRelPulse = kson::RelPulse{ 0 };
++		m_direction = 0;
++		m_count = 1;
++	}
++
+ 	void CamPatternSpin::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
+ 	{
+ 		assert(direction == 1 || direction == -1);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.hpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.hpp
+index dfd1e6da70e1096a8c5c426a5022d91cb42dd51c..8704d0387cb22cb4c5b0c9f42f612821b09079b1 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.hpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSpin.hpp
+@@ -20,6 +20,9 @@ namespace MusicGame::Camera
+ 	public:
+ 		explicit CamPatternSpin(const kson::ChartData& chartData);
+ 
++		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
++		void reset();
++
+ 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
+ 
+ 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.cpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.cpp
+index a5c8df9c69f08279689e45d16e320e8a20865110..da781094dcecb1cb477ca80cf54a2adc79cd887d 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.cpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.cpp
+@@ -8,6 +8,17 @@ namespace MusicGame::Camera
+ 	{
+ 	}
+ 
++	void CamPatternSwing::reset()
++	{
++		m_alreadyInvokedEventPulses.clear();
++		m_startPulse = kPastPulse;
++		m_durationRelPulse = kson::RelPulse{ 0 };
++		m_direction = 0;
++		m_scale = 1.0;
++		m_repeat = 1;
++		m_decayOrder = 0;
++	}
++
+ 	void CamPatternSwing::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
+ 	{
+ 		assert(direction == 1 || direction == -1);
+diff --git a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.hpp b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.hpp
+index 47afe7747cb863c11892b4ca24b9fbd213bbaaea..e525691c92e34c27592a3b78fbe753eee7545db1 100644
+--- a/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.hpp
++++ b/kshootmania/src/MusicGame/Camera/CamPattern/CamPatternSwing.hpp
+@@ -22,6 +22,9 @@ namespace MusicGame::Camera
+ 	public:
+ 		explicit CamPatternSwing(const kson::ChartData& chartData);
+ 
++		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
++		void reset();
++
+ 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
+ 
+ 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;
 diff --git a/kshootmania/src/MusicGame/GameMain.cpp b/kshootmania/src/MusicGame/GameMain.cpp
-index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02ba5b912a 100644
+index 003293102e674afb48a7ea07fd6a6472770656a3..743e5ceb3119ef88f16fa9728cb2c8409a6110ec 100644
 --- a/kshootmania/src/MusicGame/GameMain.cpp
 +++ b/kshootmania/src/MusicGame/GameMain.cpp
 @@ -1,4 +1,8 @@
@@ -6595,7 +6783,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  			};
  		}
  	}
-@@ -273,42 +341,39 @@ namespace MusicGame
+@@ -273,43 +341,39 @@ namespace MusicGame
  			// ハイスピードメニュー更新前にHighwayScrollを更新してBPMを設定
  			m_highwayScroll.update(m_hispeedSettingMenu.hispeedSetting(), m_gameStatus.currentBPM);
  		}
@@ -6617,7 +6805,8 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
 -			m_fxChipKeySoundPulses,
 -			createInfo.playOption,
 -			createInfo.courseContinuation,
--			createInfo.playOption.gameMode)
+-			createInfo.playOption.gameMode,
+-			m_noteArrangement.turnTable.invertLaserValue)
 -		, m_camSystem(m_chartData)
 -		, m_highwayScroll(m_chartData)
 -		, m_bgm(CreateBGM(m_chartData, m_parentPath, createInfo.playOption, createInfo.folderConfIni))
@@ -6634,7 +6823,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
 +				 m_fxChipKeySoundPulses,
 +																																																																																																																							   createInfo.playOption,
 +																																																																																																																							   createInfo.courseContinuation,
-+																																																																																																																							   createInfo.playOption.gameMode)),
++																																																																																																																							   createInfo.playOption.gameMode, m_noteArrangement.turnTable.invertLaserValue)),
 +		  m_camSystem(m_chartData), m_highwayScroll(m_chartData), m_bgm(CreateBGM(m_chartData, m_parentPath, createInfo.playOption, createInfo.folderConfIni)), m_assistTick(createInfo.assistTickMode), m_laserSlamSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_fxChipSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_hardFailedSound("se/play_hardfailed.wav"), m_audioEffectMain(m_bgm, m_chartData, m_timingCache, m_parentPath, createInfo.playOption.effectiveAudioProcDelayMs() / 1000.0, m_chartData.audio.bgm.vol * createInfo.folderConfIni.volumeScale), m_hispeedSettingMenu(createInfo.playOption.availableHispeedTypes, createInfo.playOption.hispeedSetting, kson::GetEffectiveStdBPM(m_chartData), GetInitialBPM(m_chartData)), m_graphicsMain(std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, createInfo.playOption))
  	{
  	}
@@ -6660,7 +6849,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  		{
  			const int32 startMeasure = *m_playOption.testPlayOption->startMeasure;
  			const kson::Pulse startPulse = kson::MeasureIdxToPulse(
-@@ -319,25 +384,49 @@ namespace MusicGame
+@@ -320,25 +384,49 @@ namespace MusicGame
  			// 少し手前から再生開始
  			const double seekSec = Max(startSec - kTestPlaySeekMarginSec, 0.0);
  			m_bgm.seekPosSec(SecondsF{ seekSec });
@@ -6713,7 +6902,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  		updateHighwayScroll();
  
  		// 音声エフェクトの更新
-@@ -346,8 +435,8 @@ namespace MusicGame
+@@ -347,8 +435,8 @@ namespace MusicGame
  		for (std::size_t i = 0U; i < kson::kNumFXLanesSZ; ++i)
  		{
  			longFXPressed[i] = m_sRandomFXAudioMapping.has_value()
@@ -6724,7 +6913,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  		}
  		std::array<bool, kson::kNumLaserLanesSZ> laserIsOnOrNone;
  		for (std::size_t i = 0U; i < kson::kNumLaserLanesSZ; ++i)
-@@ -356,19 +445,26 @@ namespace MusicGame
+@@ -357,19 +445,26 @@ namespace MusicGame
  			laserIsOnOrNone[i] = !laneStatus.noteCursorX.has_value() || laneStatus.isCursorInCriticalJudgmentRange();
  		}
  		const kson::FXLane<kson::Interval>& fxNoteLanesForAudio = m_sRandomFXAudioMapping.has_value()
@@ -6759,7 +6948,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  
  		// FXチップ効果音の更新
  		std::array<Audio::FXChipJudgedStatus, kson::kNumFXLanesSZ> fxChipJudgedStatuses;
-@@ -381,17 +477,32 @@ namespace MusicGame
+@@ -382,17 +477,32 @@ namespace MusicGame
  		{
  			for (std::size_t i = 0U; i < kson::kNumFXLanesSZ; ++i)
  			{
@@ -6796,7 +6985,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  
  		m_isFirstUpdate = false;
  
-@@ -400,25 +511,100 @@ namespace MusicGame
+@@ -401,25 +511,101 @@ namespace MusicGame
  
  	void GameMain::draw() const
  	{
@@ -6850,6 +7039,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
 +		if (!m_playOption.skinPreview)
 +			return;
 +		auto next = std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, m_playOption);
++		next->prepareMovie(m_playOption.effectiveGlobalOffsetMs() / 1000.0);
 +		next->update(m_gameStatus, m_viewStatus, m_timingCache);
 +		m_graphicsMain.swap(next);
 +	}
@@ -6866,7 +7056,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
 +		m_fxChipSE.resetPreviewPlayback();
 +		m_audioEffectMain.resetPreviewPlayback();
 +		m_bgm.restartAtChartTime(SecondsF{ chartTime });
-+		m_judgmentMain = std::make_unique<Judgment::JudgmentMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_playOption, none, GameMode::kNormal);
++		m_judgmentMain = std::make_unique<Judgment::JudgmentMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_playOption, none, GameMode::kNormal, m_noteArrangement.turnTable.invertLaserValue);
 +		m_gameStatus = GameStatus{};
 +		m_viewStatus = ViewStatus{};
 +		m_previewResetValues.reset();
@@ -6902,7 +7092,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  	}
  
  	FilePathView GameMain::chartFilePath() const
-@@ -433,8 +619,9 @@ namespace MusicGame
+@@ -434,8 +620,9 @@ namespace MusicGame
  
  	PlayResult GameMain::playResult() const
  	{
@@ -6913,7 +7103,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  	}
  
  	Optional<bool> GameMain::sRandomLongFXPressed(std::size_t fxLaneIdx) const
-@@ -463,8 +650,8 @@ namespace MusicGame
+@@ -464,8 +651,8 @@ namespace MusicGame
  		}
  		const std::size_t destLaneIdx = destItr->second;
  		const ButtonLaneStatus& laneStatus = destLaneIdx < kson::kNumBTLanesSZ
@@ -6924,7 +7114,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  		return laneStatus.currentLongNotePulse == y;
  	}
  
-@@ -479,8 +666,8 @@ namespace MusicGame
+@@ -480,8 +667,8 @@ namespace MusicGame
  			for (std::size_t destLaneIdx = 0U; destLaneIdx < kNumSRandomLanesSZ; ++destLaneIdx)
  			{
  				const ButtonLaneStatus& laneStatus = destLaneIdx < kson::kNumBTLanesSZ
@@ -6935,7 +7125,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  				if (laneStatus.lastChipJudgedTimeSec <= judgedStatuses[fxLaneIdx].lastChipJudgedTimeSec)
  				{
  					continue;
-@@ -490,8 +677,7 @@ namespace MusicGame
+@@ -491,8 +678,7 @@ namespace MusicGame
  				{
  					continue;
  				}
@@ -6945,7 +7135,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  					.lastJudgedChipPulse = laneStatus.lastJudgedChipPulse,
  					.lastChipJudgedTimeSec = laneStatus.lastChipJudgedTimeSec,
  				};
-@@ -502,7 +688,7 @@ namespace MusicGame
+@@ -503,7 +689,7 @@ namespace MusicGame
  
  	int32 GameMain::timingAdjustOffsetMs() const
  	{
@@ -6954,7 +7144,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  	}
  
  	void GameMain::startBGMFadeOut(Duration duration)
-@@ -529,6 +715,8 @@ namespace MusicGame
+@@ -530,6 +716,8 @@ namespace MusicGame
  				m_isPaused = true;
  			}
  			m_gameStatus.isPaused = m_isPaused;
@@ -6963,7 +7153,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  		}
  
  		// 早送り(Ctrl+Right)
-@@ -540,7 +728,10 @@ namespace MusicGame
+@@ -541,7 +729,10 @@ namespace MusicGame
  				const auto currentPos = m_bgm.posSec();
  				const auto newPos = currentPos + SecondsF{ 1.0 };
  				m_bgm.seekPosSec(newPos);
@@ -6975,7 +7165,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  				m_fastForwardStopwatch.restart();
  			}
  		}
-@@ -558,12 +749,12 @@ namespace MusicGame
+@@ -559,12 +750,12 @@ namespace MusicGame
  				const double stepMs = isShiftPressed ? 1.0 : 5.0;
  				if (KeyRight.pressed())
  				{
@@ -6991,7 +7181,7 @@ index 1d2fe317255b628c5db1ea1dc6c1e0004d405db7..d2f4fb7b5b89bd9fe5a40539f1bc3d02
  				}
  			}
 diff --git a/kshootmania/src/MusicGame/GameMain.hpp b/kshootmania/src/MusicGame/GameMain.hpp
-index 978e42e8fce06893c5b1f6e71749e2b47f348f31..452ed5774f4072600e54f3bbb3e01583fcc36734 100644
+index 978e42e8fce06893c5b1f6e71749e2b47f348f31..b2d665cd2c016279dd15d47f179f8f3442169ba6 100644
 --- a/kshootmania/src/MusicGame/GameMain.hpp
 +++ b/kshootmania/src/MusicGame/GameMain.hpp
 @@ -1,4 +1,5 @@
@@ -7053,10 +7243,18 @@ index 978e42e8fce06893c5b1f6e71749e2b47f348f31..452ed5774f4072600e54f3bbb3e01583
  		void updateStatus();
  
  		void updateHighwayScroll();
-@@ -133,6 +142,39 @@ namespace MusicGame
+@@ -133,6 +142,47 @@ namespace MusicGame
  	public:
  		explicit GameMain(const GameCreateInfo& createInfo);
  
++
++#if KSM_ENABLE_DIAGNOSTICS
++		Optional<double> movieStartTimeSecForDiagnostics() const
++		{
++			return m_graphicsMain->movieStartTimeSecForDiagnostics();
++		}
++#endif
++
 +		void reloadPreviewGraphics();
 +		void resetPreview(double chartTime = 0.0);
 +		void resetJudgeSettingLoop(double musicTime = 0);
@@ -7148,7 +7346,7 @@ index 747520fcbf833a184e1225457f4f27b7612e4108..6ee08a4cf0e3996354e03ff26f4aff06
  	{
  		return Mat4x4::Rotate(Float3::Right(), -60_deg) * TiltTransformMatrix(tiltRadians, kHighwayTiltCenter);
 diff --git a/kshootmania/src/MusicGame/Graphics/GraphicsMain.cpp b/kshootmania/src/MusicGame/Graphics/GraphicsMain.cpp
-index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0aaebf55fc 100644
+index 599d65e138add7d160008c791e0110a1ef0c2f82..5ad9848808ae2789766785eec2b76ab513ec6ddf 100644
 --- a/kshootmania/src/MusicGame/Graphics/GraphicsMain.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/GraphicsMain.cpp
 @@ -1,9 +1,18 @@
@@ -7157,8 +7355,8 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +#include "Graphics/GameRenderContext.hpp"
 +#include "GraphicsMain.hpp"
 +#include "Vertical/VerticalLaneGeometry.hpp"
-+#include "GraphicsMain.hpp"
  #include "GraphicsDefines.hpp"
++#include "Movie/MovieUtils.hpp"
 +#include "Diagnostics/TimingHudCapture.hpp"
 +#include "Diagnostics/PlayJudgeIndicatorFixture.hpp"
  #include "Graphics/ImageUtils.hpp"
@@ -7171,7 +7369,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  
  namespace MusicGame::Graphics
  {
-@@ -35,21 +44,100 @@ namespace MusicGame::Graphics
+@@ -35,23 +44,101 @@ namespace MusicGame::Graphics
  	namespace
  	{
  		constexpr double kCameraVerticalFOV = 45_deg;
@@ -7202,7 +7400,8 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +									 Max(Abs(projectedCenter.y), Abs(GameRender::Height() - projectedCenter.y)) / Max(halfHeight, 1.0));
 +			return camera.billboard(center, size * static_cast<float>(Max(1.0, cover * 1.2)));
 +		}
-+
+ 		constexpr Float2 kBGDimmerBillboardSize = kBGBillboardSize * 2.0f;
+ 
  		constexpr FilePathView kDefaultLayerFilePath = U"imgs/bg/arrow.gif";
  
 +		// Display geometry only. Chart selection, frame timing and rotation remain upstream.
@@ -7274,7 +7473,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  		std::array<Texture, 2> LoadBGTextures(const kson::ChartData& chartData, FilePathView parentPath)
  		{
  			std::array<Texture, 2> textures;
-@@ -63,7 +151,7 @@ namespace MusicGame::Graphics
+@@ -65,7 +152,7 @@ namespace MusicGame::Graphics
  					if (i == 0)
  					{
  						// bg[0]が空の場合はデフォルトの背景
@@ -7283,7 +7482,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  					}
  					else
  					{
-@@ -76,7 +164,7 @@ namespace MusicGame::Graphics
+@@ -78,7 +165,7 @@ namespace MusicGame::Graphics
  				if (FileSystem::Extension(filename).empty())
  				{
  					// 標準の背景
@@ -7292,7 +7491,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  					if (FileSystem::Exists(filePath))
  					{
  						textures[i] = Texture(filePath);
-@@ -84,7 +172,7 @@ namespace MusicGame::Graphics
+@@ -86,7 +173,7 @@ namespace MusicGame::Graphics
  					else
  					{
  						// 存在しない場合はデフォルトの背景
@@ -7301,7 +7500,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  					}
  				}
  				else
-@@ -98,7 +186,7 @@ namespace MusicGame::Graphics
+@@ -100,7 +187,7 @@ namespace MusicGame::Graphics
  					else
  					{
  						// 存在しない場合は、デフォルトの背景
@@ -7310,7 +7509,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  					}
  				}
  			}
-@@ -112,7 +200,7 @@ namespace MusicGame::Graphics
+@@ -114,7 +201,7 @@ namespace MusicGame::Graphics
  			if (FileSystem::Extension(filename).empty())
  			{
  				// 標準のレイヤーアニメーション
@@ -7319,7 +7518,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  			}
  
  			// 標準のレイヤーアニメーションでなければ、譜面ファイルと同じディレクトリのファイル名として参照
-@@ -120,7 +208,7 @@ namespace MusicGame::Graphics
+@@ -122,7 +209,7 @@ namespace MusicGame::Graphics
  			if (!FileSystem::Exists(filePath))
  			{
  				// 存在しない場合は、デフォルトのレイヤーアニメーション(arrow)を返す
@@ -7328,7 +7527,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  			}
  			return filePath;
  		}
-@@ -200,7 +288,9 @@ namespace MusicGame::Graphics
+@@ -202,7 +289,9 @@ namespace MusicGame::Graphics
  
  		std::shared_ptr<noco::Canvas> LoadHUDCanvas()
  		{
@@ -7339,7 +7538,34 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  			const auto canvas = noco::Canvas::LoadFromFile(uiFilePath);
  			if (!canvas)
  			{
-@@ -215,33 +305,30 @@ namespace MusicGame::Graphics
+@@ -211,26 +300,6 @@ namespace MusicGame::Graphics
+ 			return canvas;
+ 		}
+ 
+-		Mat4x4 FullScreenMovieTransform(const BasicCamera3D& camera, const kson::KshMovieInfo& movieInfo, Size movieSize)
+-		{
+-			if (movieSize.y <= 0)
+-			{
+-				return Mat4x4::Identity();
+-			}
+-
+-			// レイヤーアニメーションと同じ奥行きでの画面の高さ
+-			const Vec3 eyePosition = camera.getEyePosition();
+-			const Vec3 forward = (camera.getFocusPosition() - eyePosition).normalized();
+-			const Vec3 right = Vec3::Up().cross(forward).normalized();
+-			const Vec3 up = forward.cross(right);
+-			const double distance = (Vec3{ kLayerBillboardPosition } - eyePosition).dot(forward);
+-			const double screenHeight = 2.0 * distance * Math::Tan(camera.getVerticalFOV() / 2);
+-
+-			const Vec3 position = eyePosition + forward * distance + right * (movieInfo.x * screenHeight) - up * (movieInfo.y * screenHeight);
+-			const double height = screenHeight * movieInfo.scale;
+-			const double width = height * movieSize.x / movieSize.y;
+-			return camera.billboard(Float3{ position }, Float2{ static_cast<float>(width), static_cast<float>(height) });
+-		}
+ 
+ 		constexpr double kPreStartOffsetSec = 3.4;
+ 		constexpr double kPreStartOffsetWithMovieSec = 4.4;
+@@ -238,34 +307,31 @@ namespace MusicGame::Graphics
  
  	void GraphicsMain::drawBG(const ViewStatus& viewStatus) const
  	{
@@ -7359,7 +7585,8 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +	Mat4x4 GraphicsMain::layerTransform(const ViewStatus& view) const
 +	{
 +		const double angle = (m_layerTilt ? view.tiltRadiansForBgLayer * .8 : 0) +
-+							 (m_layerSpin ? Math::ToRadians(view.camStatus.rotationDegLayer) : 0);
++							 (m_layerSpin ? Math::ToRadians(view.camStatus.spinDegForLayer) : 0) +
++							 Math::ToRadians(view.camStatus.rotationDegLayer);
 +		return m_layerTransform * TiltTransformMatrix(angle, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
  	}
  
@@ -7376,8 +7603,9 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 -		}
 -		if (chartData.bg.legacy.layer.rotation.spin)
 -		{
--			layerTiltRadians += Math::ToRadians(viewStatus.camStatus.rotationDegLayer);
+-			layerTiltRadians += Math::ToRadians(viewStatus.camStatus.spinDegForLayer);
 -		}
+-		layerTiltRadians += Math::ToRadians(viewStatus.camStatus.rotationDegLayer);
 -
  		// ゲージパーセンテージに応じてレイヤーテクスチャのインデックスを決定
 -		const int32 percentThreshold = (m_playOption.gaugeType == GaugeType::kHardGauge || m_playOption.gameMode == GameMode::kCourseMode) ? kGaugePercentageThresholdHardWarning : kGaugePercentageThreshold;
@@ -7385,7 +7613,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  		const int32 layerTextureIndex = viewStatus.gaugePercentageInt >= percentThreshold ? 1 : 0;
  
  		if (!m_layerFrameTextures[layerTextureIndex].empty())
-@@ -274,27 +361,36 @@ namespace MusicGame::Graphics
+@@ -298,7 +364,10 @@ namespace MusicGame::Graphics
  				}
  			}
  
@@ -7397,38 +7625,64 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  		}
  	}
  
+@@ -318,7 +387,7 @@ namespace MusicGame::Graphics
+ 		}
+ 
+ 		// 回転の中心はレイヤーアニメーションと同じ位置
+-		const Mat4x4 transform = m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, kLayerBillboardPosition);
++		const Mat4x4 transform = m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
+ 		const double opacity = Clamp(m_movieInfo.opacity, 0.0, 1.0);
+ 		if (m_fullScreenMovie.hasFrame())
+ 		{
+@@ -339,13 +408,32 @@ namespace MusicGame::Graphics
+ 	}
+ 
  	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption)
 -		: m_camera(Scene::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt)
--		, m_bgBillboardMesh(MeshData::Billboard())
--		, m_bgTextures(LoadBGTextures(chartData, parentPath))
--		, m_bgTransform(m_camera.billboard(kBGBillboardPosition, kBGBillboardSize))
--		, m_layerFrameTextures(LoadLayerFrameTextures(LayerFilePath(chartData, parentPath)))
--		, m_layerTransform(m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize))
--		, m_highway3DGraphics(chartData, fxChipKeySoundPulses)
--		, m_jdgoverlay3DGraphics(m_camera)
--		, m_hudCanvas(LoadHUDCanvas())
--		, m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode))
--		, m_laserApproachIndicator(chartData)
--		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, playOption.movieEnabled)
--		, m_playOption(playOption)
--		, m_layerFrameOriginTimeSec(-TimeSecBeforeStart(m_moviePanel.isEnabled()).count())
--		, m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
 +		: m_camera(GameRender::VerticalEnabled()
-+					   ? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
-+					   : BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt }),
-+		  m_bgBillboardMesh(MeshData::Billboard()), m_verticalLayerMesh(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera)), m_vertical(GameRender::VerticalEnabled()), m_depthEnabled(Vertical::EffectiveDepthConfig().backgroundDepthEnabled && !ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-off")), m_backgroundOnly(ModDiagnostics::Arguments().contains(U"--vertical-preview-background-only")), m_warpDebug(ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-mesh")), m_uvTexture([]()
-+																																																																																																																															  {
-+																																																																																																																																  if (!ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-uv"))
-+																																																																																																																																	  return Texture{};
-+																																																																																																																																  Image image{ 600, 480, Color{ 12, 22, 32 } };
-+																																																																																																																																  for (int y = 0; y < 480; ++y)
-+																																																																																																																																	  for (int x = 0; x < 600; ++x)
-+																																																																																																																																	  {
-+																																																																																																																																		  image[y][x] = (x % 25 == 0 || y % 30 == 0) ? Color{ 40, 220, 240 } : ((x / 25 + y / 30) % 2 ? Color{ 20, 45, 55 } : Color{ 50, 73, 78 });
-+																																																																																																																																	  }
-+																																																																																																																																  return Texture{ image };
-+																																																																																																																															  }()),
-+		  m_tunnelWarp(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera), m_vertical && m_depthEnabled), m_bgTextures(LoadBGTextures(chartData, parentPath)), m_verticalBGMeshes{ Mesh{ VerticalBackdropMesh(false, m_bgTextures[0].size()) }, Mesh{ VerticalBackdropMesh(false, m_bgTextures[1].size()) } }, m_bgTransform(GameRender::VerticalEnabled() ? VerticalBackdrop(m_camera, kBGBillboardPosition) : BackgroundBillboard(m_camera, kBGBillboardPosition, kBGBillboardSize)), m_layerFrameTextures(LoadLayerFrameTextures(LayerFilePath(chartData, parentPath))), m_layerTransform(GameRender::VerticalEnabled() ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize)), m_highway3DGraphics(chartData, fxChipKeySoundPulses), m_jdgoverlay3DGraphics(m_camera), m_hudCanvas(LoadHUDCanvas()), m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode)), m_laserApproachIndicator(chartData), m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, playOption.movieEnabled), m_playOption(playOption), m_layerTilt(chartData.bg.legacy.layer.rotation.tilt && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static")), m_layerSpin(chartData.bg.legacy.layer.rotation.spin && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static")), m_layerFrameOriginTimeSec(-TimeSecBeforeStart(m_moviePanel.isEnabled()).count()), m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
++			? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
++			: BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt })
+ 		, m_bgBillboardMesh(MeshData::Billboard())
++		, m_verticalLayerMesh(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera))
++		, m_vertical(GameRender::VerticalEnabled())
++		, m_depthEnabled(Vertical::EffectiveDepthConfig().backgroundDepthEnabled && !ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-off"))
++		, m_backgroundOnly(ModDiagnostics::Arguments().contains(U"--vertical-preview-background-only"))
++		, m_warpDebug(ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-mesh"))
++		, m_uvTexture([]()
++			{
++				if (!ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-uv"))
++					return Texture{};
++				Image image{ 600, 480, Color{ 12, 22, 32 } };
++				for (int y = 0; y < 480; ++y)
++					for (int x = 0; x < 600; ++x)
++						image[y][x] = (x % 25 == 0 || y % 30 == 0) ? Color{ 40, 220, 240 } : ((x / 25 + y / 30) % 2 ? Color{ 20, 45, 55 } : Color{ 50, 73, 78 });
++				return Texture{ image };
++			}())
++		, m_tunnelWarp(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera), m_vertical && m_depthEnabled)
+ 		, m_bgTextures(LoadBGTextures(chartData, parentPath))
+-		, m_bgTransform(m_camera.billboard(kBGBillboardPosition, kBGBillboardSize))
++		, m_verticalBGMeshes{ Mesh{ VerticalBackdropMesh(false, m_bgTextures[0].size()) }, Mesh{ VerticalBackdropMesh(false, m_bgTextures[1].size()) } }
++		, m_bgTransform(m_vertical ? VerticalBackdrop(m_camera, kBGBillboardPosition) : BackgroundBillboard(m_camera, kBGBillboardPosition, kBGBillboardSize))
+ 		, m_layerFrameTextures(LoadLayerFrameTextures(LayerFilePath(chartData, parentPath)))
+-		, m_layerTransform(m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize))
+-		, m_bgDimmerTransform(m_camera.billboard(kLayerBillboardPosition, kBGDimmerBillboardSize))
++		, m_layerTransform(m_vertical ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize))
++		, m_bgDimmerTransform(m_vertical ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kBGDimmerBillboardSize))
+ 		, m_highway3DGraphics(chartData, fxChipKeySoundPulses)
+ 		, m_jdgoverlay3DGraphics(m_camera)
+ 		, m_hudCanvas(LoadHUDCanvas())
+@@ -353,12 +441,19 @@ namespace MusicGame::Graphics
+ 		, m_laserApproachIndicator(chartData)
+ 		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, playOption.movieEnabled && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
+ 		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, playOption.movieEnabled && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
+-		, m_fullScreenMovieTransform(FullScreenMovieTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size()))
++		, m_fullScreenMovieTransform(MovieUtils::FullScreenTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition))
+ 		, m_movieInfo(chartData.bg.legacy.movie)
+ 		, m_playOption(playOption)
++		, m_layerTilt(chartData.bg.legacy.layer.rotation.tilt && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
++		, m_layerSpin(chartData.bg.legacy.layer.rotation.spin && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
+ 		, m_layerFrameOriginTimeSec(-TimeSecBeforeStart(hasMovie()).count())
+ 		, m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
  	{
 +		const String layerName = Unicode::FromUTF8(chartData.bg.legacy.layer.filename);
 +		const FilePath logicalLayer = FileSystem::Extension(layerName).isEmpty() ? U"imgs/bg/{}.gif"_fmt(layerName) : FileSystem::PathAppend(parentPath, layerName);
@@ -7438,7 +7692,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  		// HUDのCanvasパラメータを初期設定
  		const double startBPM = chartData.beat.bpm.contains(0) ? chartData.beat.bpm.at(0) : kDefaultBPM;
  
-@@ -343,6 +439,29 @@ namespace MusicGame::Graphics
+@@ -407,6 +502,29 @@ namespace MusicGame::Graphics
  		});
  	}
  
@@ -7468,7 +7722,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  	void GraphicsMain::prepareMovie(double globalOffsetSec)
  	{
  		m_moviePanel.prepare(globalOffsetSec);
-@@ -352,13 +471,63 @@ namespace MusicGame::Graphics
+@@ -417,14 +535,64 @@ namespace MusicGame::Graphics
  	{
  		m_comboOverlay.update(viewStatus, gameStatus.currentTimeSec);
  		m_scoreAnimator.update(viewStatus.score);
@@ -7513,6 +7767,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +		else if (!m_playOption.judgeSetting)
 +			m_playJudgeIndicator.update(viewStatus, m_playOption.liveTimingHud().judgeColor);
  		m_moviePanel.update(gameStatus.currentTimeSec, gameStatus.isPaused);
+ 		m_fullScreenMovie.update(gameStatus.currentTimeSec, gameStatus.isPaused);
 +		m_timingOverlay.update(m_playOption.liveFastSlowMode(), m_playOption.liveTimingHud(), viewStatus.timingFeedback,
 +							   gameStatus.currentTimeSec, !gameStatus.isPaused && !gameStatus.playFinishStatus.has_value());
 +		if (TimingHudCapture::Enabled() && !TimingHudCapture::IsMenu())
@@ -7534,7 +7789,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  			{ U"fpsNumber", static_cast<int32>(Profiler::FPS()) },
  			{ U"bpmNumberText", FormatBPM(gameStatus.currentBPM) },
  			{ U"timingAdjustVisible", viewStatus.timingAdjustMs != 0 },
-@@ -366,15 +535,41 @@ namespace MusicGame::Graphics
+@@ -432,15 +600,41 @@ namespace MusicGame::Graphics
  			{ U"timingAdjustNumber", Abs(viewStatus.timingAdjustMs) },
  		});
  
@@ -7581,9 +7836,9 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  
  		// 3D空間を描画
  		Graphics3D::SetCameraTransform(m_camera);
-@@ -386,12 +581,28 @@ namespace MusicGame::Graphics
+@@ -465,12 +659,28 @@ namespace MusicGame::Graphics
  		{
- 			drawLayer(chartData, gameStatus, viewStatus);
+ 			drawBGDimmer();
  		}
 +		if (m_backgroundOnly)
 +		{
@@ -7611,9 +7866,9 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +			return;
 +		}
  		{
- 			const double preStartOffset = m_moviePanel.isEnabled() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec;
+ 			const double preStartOffset = hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec;
  			const double totalDurationSec = bgmDuration.count() + preStartOffset;
-@@ -405,11 +616,53 @@ namespace MusicGame::Graphics
+@@ -484,11 +694,53 @@ namespace MusicGame::Graphics
  		}
  
  		m_hudCanvas->draw();
@@ -7643,7 +7898,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
 +				m_achievementPanel.draw(gameStatus);
 +			}
 +			const double progress = Clamp(gameStatus.currentTimeSec / (bgmDuration.count() +
-+																	   (m_moviePanel.isEnabled() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec)),
++																	   (hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec)),
 +										  0.0, 1.0);
 +			const auto progressRect = Vertical::HUDRect(U"Progress");
 +			const ScopedRenderStates2D sampler{ SamplerState::ClampLinear };
@@ -7671,7 +7926,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  
  		// HARDゲージ落ち時の赤色オーバーレイ
  		if (gameStatus.playFinishStatus.has_value() && gameStatus.playFinishStatus->isHardFailed)
-@@ -421,7 +674,7 @@ namespace MusicGame::Graphics
+@@ -500,7 +752,7 @@ namespace MusicGame::Graphics
  			const Color overlayColor{ 255, g, 0 };
  
  			const ScopedRenderStates2D blend{ BlendState::Additive };
@@ -7681,7 +7936,7 @@ index 5796a179dd3f91ebaf30bbb50a7f96282733fd40..8f6761fddc5224c581909512e9a32c0a
  	}
  
 diff --git a/kshootmania/src/MusicGame/Graphics/GraphicsMain.hpp b/kshootmania/src/MusicGame/Graphics/GraphicsMain.hpp
-index b80dc86f10f748ce9c40ffc049b1a4605c0c8f3b..1b48b9a0d37df0395b3f80b51b704c1d059fcead 100644
+index c6f5d9b3d0bc7163214519bfacc54ec39189e865..cb616af9d3a0fb6bf363b1b294da7f7a998b6858 100644
 --- a/kshootmania/src/MusicGame/Graphics/GraphicsMain.hpp
 +++ b/kshootmania/src/MusicGame/Graphics/GraphicsMain.hpp
 @@ -1,5 +1,6 @@
@@ -7697,10 +7952,10 @@ index b80dc86f10f748ce9c40ffc049b1a4605c0c8f3b..1b48b9a0d37df0395b3f80b51b704c1d
  #include "HUD/MoviePanel.hpp"
 +#include "HUD/TimingOverlay.hpp"
 +#include "HUD/PlayJudgeIndicator.hpp"
+ #include "Movie/FullScreenMovie.hpp"
  #include "MusicGame/GameStatus.hpp"
  #include "MusicGame/ViewStatus.hpp"
- #include "MusicGame/Scroll/HighwayScroll.hpp"
-@@ -41,7 +44,17 @@ namespace MusicGame::Graphics
+@@ -42,7 +45,17 @@ namespace MusicGame::Graphics
  
  		// TODO: separate into single class
  		const Mesh m_bgBillboardMesh;
@@ -7718,7 +7973,7 @@ index b80dc86f10f748ce9c40ffc049b1a4605c0c8f3b..1b48b9a0d37df0395b3f80b51b704c1d
  		const Mat4x4 m_bgTransform;
  		std::array<Array<Texture>, 2> m_layerFrameTextures;
  		const Mat4x4 m_layerTransform;
-@@ -54,14 +67,19 @@ namespace MusicGame::Graphics
+@@ -56,17 +69,22 @@ namespace MusicGame::Graphics
  
  		std::shared_ptr<noco::Canvas> m_hudCanvas;
  		ScoreAnimator m_scoreAnimator;
@@ -7731,6 +7986,9 @@ index b80dc86f10f748ce9c40ffc049b1a4605c0c8f3b..1b48b9a0d37df0395b3f80b51b704c1d
  		MoviePanel m_moviePanel;
 +		TimingOverlay m_timingOverlay;
 +		PlayJudgeIndicator m_playJudgeIndicator;
+ 		FullScreenMovie m_fullScreenMovie;
+ 		const Mat4x4 m_fullScreenMovieTransform;
+ 		const kson::KshMovieInfo m_movieInfo;
  
  		const PlayOption m_playOption;
 +		const bool m_layerTilt;
@@ -7738,7 +7996,25 @@ index b80dc86f10f748ce9c40ffc049b1a4605c0c8f3b..1b48b9a0d37df0395b3f80b51b704c1d
  
  		const double m_layerFrameOriginTimeSec;
  
-@@ -82,6 +100,11 @@ namespace MusicGame::Graphics
+@@ -85,12 +103,29 @@ namespace MusicGame::Graphics
+ 
+ 		void prepareMovie(double globalOffsetSec);
+ 
++#if KSM_ENABLE_DIAGNOSTICS
++		Optional<double> movieStartTimeSecForDiagnostics() const
++		{
++			if (m_fullScreenMovie.isEnabled())
++				return m_fullScreenMovie.startTimeSecForDiagnostics();
++			if (m_moviePanel.isEnabled())
++				return m_moviePanel.startTimeSecForDiagnostics();
++			return none;
++		}
++#endif
++
++
+ 		void update(const GameStatus& gameStatus, const ViewStatus& viewStatus, const kson::TimingCache& timingCache);
+ 
+ 		void draw(const kson::ChartData& chartData, const std::array<HashSet<kson::Pulse>, kson::kNumLaserLanesSZ>& laserCurvedPulses, const kson::TimingCache& timingCache, const GameStatus& gameStatus, const ViewStatus& viewStatus, const Scroll::HighwayScrollContext& highwayScrollContext, Duration bgmDuration) const;
  
  		[[nodiscard]]
  		bool hasMovie() const;
@@ -8163,7 +8439,7 @@ index 286e0623b33a5ee76d19fa1d28deb50be2b47e22..4aa9eee53f50a564b2c7aeb665ba3bce
  	};
  }
 diff --git a/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.cpp b/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.cpp
-index a450a993fc26c5b6ff5d72621c8dc20f81f0c14d..425a9e8b208c7c358f76b74a2d9b44f947302dd4 100644
+index 68f1cb4935fe7f5d316f8f01ed56da336b3f5059..4b45beb24baf2bd1220c8af830114918139996d8 100644
 --- a/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.cpp
 @@ -1,5 +1,8 @@
@@ -8173,21 +8449,10 @@ index a450a993fc26c5b6ff5d72621c8dc20f81f0c14d..425a9e8b208c7c358f76b74a2d9b44f9
  #include "MusicGame/Graphics/GraphicsDefines.hpp"
 +#include "Vertical/VerticalModConfig.hpp"
 +#include "Vertical/VerticalHUDLayout.hpp"
+ #include "MusicGame/Graphics/Movie/MovieUtils.hpp"
  
- #ifdef _WIN32
- #include <mfapi.h>
-@@ -80,9 +83,7 @@ namespace MusicGame::Graphics
- 	}
- 
- 	MoviePanel::MoviePanel(const FilePath& moviePath, double movieOffsetSec, double playbackSpeed, bool enabled)
--		: m_movieOffsetSec(movieOffsetSec)
--		, m_playbackSpeed(playbackSpeed)
--		, m_enabled(enabled)
-+		: m_movieOffsetSec(movieOffsetSec), m_playbackSpeed(playbackSpeed), m_enabled(enabled)
- 	{
- 		if (!m_enabled)
- 		{
-@@ -202,15 +203,22 @@ namespace MusicGame::Graphics
+ namespace MusicGame::Graphics
+@@ -107,15 +110,22 @@ namespace MusicGame::Graphics
  			return;
  		}
  
@@ -8214,6 +8479,25 @@ index a450a993fc26c5b6ff5d72621c8dc20f81f0c14d..425a9e8b208c7c358f76b74a2d9b44f9
  			const Vec2 frameCenter = basePos + Vec2{ targetSize.x / 2, targetSize.y / 2 };
  			const Vec2 framePos = frameCenter - frameSize / 2;
  			RectF{ framePos, frameSize }.draw(ColorF{ Palette::White, kFrameAlpha });
+diff --git a/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.hpp b/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.hpp
+index 6e2050d759bce6923e98fde2d6cc0804358e1278..0692598f7b700b564d49fbccbda04a9d8eb96e38 100644
+--- a/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.hpp
++++ b/kshootmania/src/MusicGame/Graphics/HUD/MoviePanel.hpp
+@@ -32,6 +32,14 @@ namespace MusicGame::Graphics
+ 
+ 		void prepare(double globalOffsetSec);
+ 
++#if KSM_ENABLE_DIAGNOSTICS
++		double startTimeSecForDiagnostics() const
++		{
++			return m_startTimeSec;
++		}
++#endif
++
++
+ 		void update(double currentTimeSec, bool isPaused);
+ 
+ 		void draw() const;
 diff --git a/kshootmania/src/MusicGame/Graphics/HUD/ScorePanel.cpp b/kshootmania/src/MusicGame/Graphics/HUD/ScorePanel.cpp
 index 993e451c3ae9365861c6169eb39a46230233f0e6..5057d54d49b9359b7c85031ad19a0a1d6ef99c34 100644
 --- a/kshootmania/src/MusicGame/Graphics/HUD/ScorePanel.cpp
@@ -8248,7 +8532,7 @@ index 993e451c3ae9365861c6169eb39a46230233f0e6..5057d54d49b9359b7c85031ad19a0a1d
  	}
  }
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.cpp b/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.cpp
-index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b4469de1e49 100644
+index b41cbece7aec576d322f46c370cca98f0e75c537..86840b2e4a94e5db5d95079cfd717871d8edc270 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.cpp
 @@ -1,7 +1,10 @@
@@ -8263,18 +8547,11 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  
  namespace MusicGame::Graphics
  {
-@@ -49,15 +52,13 @@ namespace MusicGame::Graphics
- 	}
- 
- 	Highway3DGraphics::Highway3DGraphics(const kson::ChartData& chartData, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses)
--		: m_shineEffectTexture(TextureAsset(kShineEffectTextureFilename))
--		, m_barLineTexture(TextureAsset(kBarLineTextureFilename))
--		, m_buttonNoteGraphics(chartData, fxChipKeySoundPulses)
--		, m_meshData(MeshData::Grid({ 0.0, 0.0, 0.0 }, kHighwayPlaneSizeWide, 1, 1, { 1.0f - kUVShrinkX, 1.0f - kUVShrinkY }, { kUVShrinkX / 2, kUVShrinkY / 2 }))
--		, m_mesh(m_meshData) // DynamicMesh::fill()で頂点データの配列サイズが動的に変更される訳ではないのでこの初期化は必須
-+		: m_buttonNoteGraphics(chartData, fxChipKeySoundPulses), m_shineEffectTexture(TextureAsset(kShineEffectTextureFilename)), m_barLineTexture(TextureAsset(kBarLineTextureFilename)), m_meshData(MeshData::Grid({ 0.0, 0.0, 0.0 }, kHighwayPlaneSizeWide, 1, 1, { 1.0f - kUVShrinkX, 1.0f - kUVShrinkY }, { kUVShrinkX / 2, kUVShrinkY / 2 })), m_mesh(m_meshData) // DynamicMesh::fill()で頂点データの配列サイズが動的に変更される訳ではないのでこの初期化は必須
-+		  ,
-+		  m_verticalMesh(MeshData::Grid(kHighwayPlaneSizeWide, 1, 2))
+@@ -56,10 +59,11 @@ namespace MusicGame::Graphics
+ 		, m_buttonNoteGraphics(chartData, fxChipKeySoundPulses)
+ 		, m_meshData(MeshData::Grid({ 0.0, 0.0, 0.0 }, kHighwayPlaneSizeWide, 1, 1, { 1.0f - kUVShrinkX, 1.0f - kUVShrinkY }, { kUVShrinkX / 2, kUVShrinkY / 2 }))
+ 		, m_mesh(m_meshData) // DynamicMesh::fill()で頂点データの配列サイズが動的に変更される訳ではないのでこの初期化は必須
++		, m_verticalMesh(MeshData::Grid(kHighwayPlaneSizeWide, 1, 2))
  	{
  	}
  
@@ -8283,7 +8560,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  	{
  		// メッシュの頂点座標を更新
  		// HSP版の該当箇所: https://github.com/kshootmania/ksm-v1/blob/d2811a09e2d75dad5cc152d7c4073897061addb7/src/scene/play/play_draw_frame.hsp#L779-L821
-@@ -78,11 +79,10 @@ namespace MusicGame::Graphics
+@@ -80,11 +84,10 @@ namespace MusicGame::Graphics
  			m_meshData.vertices[1].pos.z = m_meshData.vertices[0].pos.z;
  
  			m_meshData.vertices[2].pos.y = -scaledZoomBottom * 100 * Sin(kCameraToJdglineRadians) * kPlaneHeight / kPlaneHeightAboveJdgline // 手前の辺 上方向
@@ -8297,7 +8574,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  			m_meshData.vertices[3].pos.z = m_meshData.vertices[2].pos.z;
  		}
  		else
-@@ -113,6 +113,39 @@ namespace MusicGame::Graphics
+@@ -115,6 +118,39 @@ namespace MusicGame::Graphics
  		}
  
  		m_mesh.fill(m_meshData);
@@ -8337,7 +8614,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  	}
  
  	void Highway3DGraphics::draw2D(const kson::ChartData& chartData, const std::array<HashSet<kson::Pulse>, kson::kNumLaserLanesSZ>& laserCurvedPulses, const PlayOption& playOption, const kson::TimingCache& timingCache, const GameStatus& gameStatus, const ViewStatus& viewStatus, const Scroll::HighwayScrollContext& highwayScrollContext) const
-@@ -122,6 +155,7 @@ namespace MusicGame::Graphics
+@@ -124,6 +160,7 @@ namespace MusicGame::Graphics
  		{
  			const ScopedRenderTarget2D renderTarget(m_renderTexture.additiveTexture());
  			const ScopedRenderStates2D renderState(BlendState::Additive);
@@ -8345,7 +8622,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  
  			const bool isCenterSplitUsed = !MathUtils::AlmostEquals(viewStatus.camStatus.centerSplit, 0.0);
  			const double centerSplitShiftX = isCenterSplitUsed ? Camera::CenterSplitShiftX(viewStatus.camStatus.centerSplit) : 0.0;
-@@ -185,6 +219,7 @@ namespace MusicGame::Graphics
+@@ -205,6 +242,7 @@ namespace MusicGame::Graphics
  			}
  		}
  
@@ -8353,7 +8630,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  		// BT/FXノーツの描画
  		m_buttonNoteGraphics.draw(chartData, gameStatus, viewStatus, playOption, highwayScrollContext, m_renderTexture);
  
-@@ -200,7 +235,7 @@ namespace MusicGame::Graphics
+@@ -220,7 +258,7 @@ namespace MusicGame::Graphics
  		// レンダーテクスチャを3D空間上へ描画
  		const double radians = Math::ToRadians(viewStatus.camStatus.rotationDeg + viewStatus.camStatus.rotationDegHighway) + viewStatus.tiltRadians;
  		const double shiftX = viewStatus.camStatus.shiftX;
@@ -8364,7 +8641,7 @@ index 920bad05452a73b6e3149b665ecf07ae89eba910..229299f22de97e63e5778a540dec4b44
  	}
  }
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.hpp b/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.hpp
-index 5573b1d25cc26c1afd8c165de01d39bdb298e658..77c14a136818af40a552818967da819edc455129 100644
+index 0d30927c1bde10dc4448281e555efcd8e1cde943..b81e4c482a7568a7453ca73056de5f5093f63283 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.hpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/Highway3DGraphics.hpp
 @@ -7,6 +7,7 @@
@@ -8375,7 +8652,7 @@ index 5573b1d25cc26c1afd8c165de01d39bdb298e658..77c14a136818af40a552818967da819e
  
  namespace MusicGame::Graphics
  {
-@@ -25,13 +26,39 @@ namespace MusicGame::Graphics
+@@ -26,13 +27,39 @@ namespace MusicGame::Graphics
  
  		MeshData m_meshData;
  		DynamicMesh m_mesh;
@@ -8417,10 +8694,10 @@ index 5573b1d25cc26c1afd8c165de01d39bdb298e658..77c14a136818af40a552818967da819e
  		void draw2D(const kson::ChartData& chartData, const std::array<HashSet<kson::Pulse>, kson::kNumLaserLanesSZ>& laserCurvedPulses, const PlayOption& playOption, const kson::TimingCache& timingCache, const GameStatus& gameStatus, const ViewStatus& viewStatus, const Scroll::HighwayScrollContext& highwayScrollContext) const;
  
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.cpp b/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.cpp
-index 2620ef42b35dcbcb4909cd2417a56029154949a2..7a3bb8cde1a4c62f1a85c2d1082e2a925fd21c54 100644
+index 1b248c771749c0c8a7458daab8a20ab65f4c79bb..104c181154233473a0ebbdf13d293cf9dca062f1 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.cpp
-@@ -1,5 +1,8 @@
+@@ -1,6 +1,10 @@
 -﻿#include "HighwayRenderTexture.hpp"
 +﻿#include "Graphics/GameRenderContext.hpp"
 +#include "MusicGame/Graphics/ViewportGeometry.hpp"
@@ -8428,9 +8705,11 @@ index 2620ef42b35dcbcb4909cd2417a56029154949a2..7a3bb8cde1a4c62f1a85c2d1082e2a92
  #include "MusicGame/Graphics/GraphicsDefines.hpp"
 +#include "Vertical/VerticalLaneGeometry.hpp"
  #include "MusicGame/Camera/CameraMath.hpp"
++#include <cmath>
  
  namespace MusicGame::Graphics
-@@ -19,7 +22,20 @@ namespace MusicGame::Graphics
+ {
+@@ -20,7 +24,20 @@ namespace MusicGame::Graphics
  			{
  				const ScopedRenderTarget2D renderTarget(texture);
  				const ScopedRenderStates2D samplerState(SamplerState::ClampNearest);
@@ -8452,95 +8731,145 @@ index 2620ef42b35dcbcb4909cd2417a56029154949a2..7a3bb8cde1a4c62f1a85c2d1082e2a92
  			}
  
  			return texture;
-@@ -27,10 +43,7 @@ namespace MusicGame::Graphics
+@@ -34,9 +51,27 @@ namespace MusicGame::Graphics
+ 				return;
+ 			}
+ 
+-			constexpr double halfWidth = kHighwayTextureSize.x / 2;
+-			baseTexture(kHighwayTextureOffsetX, y, halfWidth, height).draw(kHighwayTextureOffsetX - centerSplitShiftX, y); // 左側
+-			baseTexture(kHighwayTextureOffsetX + halfWidth, y, halfWidth, height).draw(kHighwayTextureOffsetX + halfWidth + centerSplitShiftX, y); // 右側
++			if (MathUtils::AlmostEquals(ViewportGeometry::RailScale(), 1.0))
++			{
++				constexpr double halfWidth = kHighwayTextureSize.x / 2;
++				baseTexture(kHighwayTextureOffsetX, y, halfWidth, height).draw(kHighwayTextureOffsetX - centerSplitShiftX, y);
++				baseTexture(kHighwayTextureOffsetX + halfWidth, y, halfWidth, height).draw(kHighwayTextureOffsetX + halfWidth + centerSplitShiftX, y);
++				return;
++			}
++			// Keep the button core fixed and stretch only the configured laser rails.
++			// Both normal and wiped regions use the same horizontal mapping.
++			const auto drawPart = [&](double from, double to, double split)
++			{
++				const double left = ViewportGeometry::RailX(from), right = ViewportGeometry::RailX(to);
++				baseTexture(kHighwayTextureOffsetX + from, y, to - from, height)
++					.resized(right - left, height)
++					.draw(kHighwayTextureOffsetX + left + split, y);
++			};
++			const double left = ViewportGeometry::CoreLeft(), right = kHighwayTextureSize.x - left;
++			drawPart(0, left, -centerSplitShiftX);
++			drawPart(left, kHighwayTextureSize.x / 2, -centerSplitShiftX);
++			drawPart(kHighwayTextureSize.x / 2, right, centerSplitShiftX);
++			drawPart(right, kHighwayTextureSize.x, centerSplitShiftX);
+ 		}
+ 	}
+ 
+@@ -53,23 +88,28 @@ namespace MusicGame::Graphics
+ 		};
+ 	}
+ 
+-	void DrawInHighwayWipeRegion(const TextureRegion& region, const Vec2& position, const HighwayWipeRegion& wipeRegion, const ColorF& color)
++	Optional<HighwayWipeSlice> CalcHighwayWipeSlice(double y, double height, const HighwayWipeRegion& wipeRegion)
+ 	{
+-		const double top = position.y;
+-		const double bottom = position.y + region.size.y;
+-		const double clippedTop = Max<double>(top, wipeRegion.wipeY);
+-		const double clippedBottom = Min<double>(bottom, wipeRegion.wipeY + wipeRegion.wipeHeight);
++		if (!std::isfinite(y) || !std::isfinite(height) || height <= 0.0 || wipeRegion.wipeHeight <= 0)
++			return none;
++		const double clippedTop = Max<double>(y, wipeRegion.wipeY);
++		const double clippedBottom = Min<double>(y + height, wipeRegion.wipeY + wipeRegion.wipeHeight);
+ 		if (clippedTop >= clippedBottom)
+-		{
+-			return;
+-		}
++			return none;
++		return HighwayWipeSlice{ clippedTop, clippedBottom - clippedTop, (clippedTop - y) / height, (clippedBottom - y) / height };
++	}
+ 
++	void DrawInHighwayWipeRegion(const TextureRegion& region, const Vec2& position, const HighwayWipeRegion& wipeRegion, const ColorF& color)
++	{
++		const auto slice = CalcHighwayWipeSlice(position.y, region.size.y, wipeRegion);
++		if (!slice)
++			return;
+ 		const double uvHeight = region.uvRect.bottom - region.uvRect.top;
+ 		TextureRegion clippedRegion = region;
+-		clippedRegion.uvRect.top = static_cast<float>(region.uvRect.top + uvHeight * (clippedTop - top) / region.size.y);
+-		clippedRegion.uvRect.bottom = static_cast<float>(region.uvRect.top + uvHeight * (clippedBottom - top) / region.size.y);
+-		clippedRegion.size.y = static_cast<float>(clippedBottom - clippedTop);
+-		clippedRegion.draw(Vec2{ position.x, clippedTop }, color);
++		clippedRegion.uvRect.top = static_cast<float>(region.uvRect.top + uvHeight * slice->sourceTopRate);
++		clippedRegion.uvRect.bottom = static_cast<float>(region.uvRect.top + uvHeight * slice->sourceBottomRate);
++		clippedRegion.size.y = static_cast<float>(slice->height);
++		clippedRegion.draw(Vec2{ position.x, slice->y }, color);
  	}
  
  	HighwayRenderTexture::HighwayRenderTexture()
--		: m_additiveTexture(kHighwayTextureSizeWide)
--		, m_invMultiplyTexture(kHighwayTextureSizeWide)
--		, m_additiveBaseTexture(CreateBaseTexture(kTextureColumnMain, Palette::Black))
--		, m_invMultiplyBaseTexture(CreateBaseTexture(kTextureColumnSub, Palette::Black))
-+		: m_additiveTexture(kHighwayTextureSizeWide), m_invMultiplyTexture(kHighwayTextureSizeWide), m_additiveBaseTexture(CreateBaseTexture(kTextureColumnMain, Palette::Black)), m_invMultiplyBaseTexture(CreateBaseTexture(kTextureColumnSub, Palette::Black))
+@@ -109,7 +149,7 @@ namespace MusicGame::Graphics
  	{
- 	}
+ 		const HighwayWipeRegion region = CalcHighwayWipeRegion(highwayWipe);
  
-@@ -59,34 +72,33 @@ namespace MusicGame::Graphics
- 
- 	void HighwayRenderTexture::drawBaseTexture(double centerSplit) const
- 	{
--		if (MathUtils::AlmostEquals(centerSplit, 0.0)) [[likely]]
-+		if (MathUtils::AlmostEquals(centerSplit, 0.0) && MathUtils::AlmostEquals(ViewportGeometry::RailScale(), 1.0))
+-		if (MathUtils::AlmostEquals(centerSplit, 0.0) && region.wipeHeight == 0) [[likely]]
++		if (MathUtils::AlmostEquals(centerSplit, 0.0) && MathUtils::AlmostEquals(ViewportGeometry::RailScale(), 1.0) && region.wipeHeight == 0) [[likely]]
  		{
--			// center_splitが0の場合は一発で描画
+ 			// center_splitとhighway_wipeが0の場合は一発で描画
  			Shader::Copy(m_additiveBaseTexture, m_additiveTexture);
- 			Shader::Copy(m_invMultiplyBaseTexture, m_invMultiplyTexture);
- 			return;
- 		}
--
--		const double centerSplitShiftX = Camera::CenterSplitShiftX(centerSplit);
--		constexpr double xOffset = (kHighwayTextureSizeWide.x - kHighwayTextureSize.x) / 2;
--		constexpr SizeF halfHighwayTextureSize{ kHighwayTextureSize.x / 2, kHighwayTextureSize.y };
--
--		const ScopedRenderStates2D samplerState{ SamplerState::ClampNearest };
--
--		// center_splitが指定されている場合は左右別々に描画
--
--		m_additiveTexture.clear(Palette::Black);
-+		const double shift = Camera::CenterSplitShiftX(centerSplit);
-+		const double offset = kHighwayTextureOffsetX;
-+		const ScopedRenderStates2D sampler{ SamplerState::ClampNearest };
-+		const auto drawParts = [&](const RenderTexture& source, const RenderTexture& target)
- 		{
--			const ScopedRenderTarget2D renderTarget(m_additiveTexture);
--			m_additiveBaseTexture(xOffset, 0, halfHighwayTextureSize).draw(xOffset - centerSplitShiftX, 0); // 左側
--			m_additiveBaseTexture(xOffset + halfHighwayTextureSize.x, 0, halfHighwayTextureSize).draw(xOffset + halfHighwayTextureSize.x + centerSplitShiftX, 0); // 右側
--		}
--
--		m_invMultiplyTexture.clear(Palette::Black);
--		{
--			const ScopedRenderTarget2D renderTarget(m_invMultiplyTexture);
--			m_invMultiplyBaseTexture(xOffset, 0, halfHighwayTextureSize).draw(xOffset - centerSplitShiftX, 0); // 左側
--			m_invMultiplyBaseTexture(xOffset + halfHighwayTextureSize.x, 0, halfHighwayTextureSize).draw(xOffset + halfHighwayTextureSize.x + centerSplitShiftX, 0); // 右側
--		}
-+			const ScopedRenderTarget2D renderTarget{ target.clear(Palette::Black) };
-+			const auto part = [&](double from, double to, double split)
-+			{
-+				const double left = ViewportGeometry::RailX(from), right = ViewportGeometry::RailX(to);
-+				source(offset + from, 0, to - from, kHighwayTextureSize.y)
-+					.resized(right - left, kHighwayTextureSize.y)
-+					.draw(offset + left + split, 0);
-+			};
-+			// Fixed center lane, independently stretched rails, including both blend columns.
-+			const double left = ViewportGeometry::CoreLeft(), right = 256 - left;
-+			part(0, left, -shift);
-+			part(left, 128, -shift);
-+			part(128, right, shift);
-+			part(right, 256, shift);
-+		};
-+		drawParts(m_additiveBaseTexture, m_additiveTexture);
-+		drawParts(m_invMultiplyBaseTexture, m_invMultiplyTexture);
- 	}
+diff --git a/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.hpp b/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.hpp
+index 9795f730068a0612bbab469c8617115a597a9474..5d8e35cbe8145291eb0ec0e964907f31d8690180 100644
+--- a/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.hpp
++++ b/kshootmania/src/MusicGame/Graphics/Highway/HighwayRenderTexture.hpp
+@@ -17,6 +17,17 @@ namespace MusicGame::Graphics
+ 	/// @brief highway_wipeの値から描画範囲を取得
+ 	HighwayWipeRegion CalcHighwayWipeRegion(double highwayWipe);
+ 
++	struct HighwayWipeSlice
++	{
++		double y = 0.0;
++		double height = 0.0;
++		double sourceTopRate = 0.0;
++		double sourceBottomRate = 0.0;
++	};
++
++	// The caller supplies the final lane-texture span, after presentation scaling.
++	Optional<HighwayWipeSlice> CalcHighwayWipeSlice(double y, double height, const HighwayWipeRegion& wipeRegion);
++
+ 	/// @brief テクスチャ領域のうち、レーン消失の範囲に入っている部分のみ描画
+ 	/// @param region 描画するテクスチャ領域
+ 	/// @param position 描画位置(左上)
+@@ -43,6 +54,6 @@ namespace MusicGame::Graphics
+ 
+ 		const RenderTexture& invMultiplyTexture() const;
+ 
+-		void drawBaseTexture(double centerSplit, double highwayWipe) const;
++		void drawBaseTexture(double centerSplit, double highwayWipe = 0.0) const;
+ 	};
  }
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.cpp b/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.cpp
-index 45b09230d9e84378fc4ef498777f2b5439650c21..d163812b9a4583d2c462b7435b7c46c30eba38f0 100644
+index 6b3621c17cc86c06cb18eb252cdb4ab3e88c27a6..6bf50f7d4b2cfc90e789531afef63a55d6a3bc87 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.cpp
-@@ -1,5 +1,8 @@
+@@ -1,4 +1,7 @@
 -﻿#include "KeyBeamGraphics.hpp"
 +﻿#include "Graphics/GameRenderContext.hpp"
 +#include "KeyBeamGraphics.hpp"
 +#include "Common/SkinPreset.hpp"
- #include "MusicGame/Graphics/GraphicsDefines.hpp"
 +#include "Vertical/VerticalLaneGeometry.hpp"
+ #include "MusicGame/Graphics/GraphicsDefines.hpp"
  #include "MusicGame/Camera/CameraMath.hpp"
  
- namespace MusicGame::Graphics
-@@ -17,13 +20,18 @@ namespace MusicGame::Graphics
+@@ -18,19 +21,25 @@ namespace MusicGame::Graphics
+ 
+ 		Texture CreateWipeMaskTexture(StringView filename)
+ 		{
+-			const FilePath filePath = FileSystem::PathAppend(FsUtils::GetResourcePath(U"imgs"), filename);
+-			return FileSystem::Exists(filePath) ? Texture{ filePath } : Texture{};
++			const FilePath filePath = SkinPreset::ResolveMask(filename, kBTKeyBeamTextureSize);
++			return !filePath.isEmpty() ? Texture{ filePath } : Texture{};
+ 		}
  	}
  
  	KeyBeamGraphics::KeyBeamGraphics()
--		: m_beamTexture(TextureAsset(kKeyBeamTextureFilename))
-+		: m_beamTexture(TextureAsset(kKeyBeamTextureFilename)), m_perfectBeamTexture(TextureAsset(U"judge_p.gif"))
+ 		: m_beamTexture(TextureAsset(kKeyBeamTextureFilename))
++		, m_perfectBeamTexture(TextureAsset(U"judge_p.gif"))
+ 		, m_beamWipeMaskTexture(CreateWipeMaskTexture(kKeyBeamWipeMaskTextureFilename))
  	{
  	}
  
@@ -8550,66 +8879,99 @@ index 45b09230d9e84378fc4ef498777f2b5439650c21..d163812b9a4583d2c462b7435b7c46c3
 +		if (settings.keyBeamOpacityPercent == 0)
 +			return;
 +		const double lengthScale = settings.keyBeamLengthPercent / 100.0;
- 		const ScopedRenderTarget2D renderTarget(target.additiveTexture());
 +		const Transformer2D layout{ Mat3x2::Scale(GameRender::VerticalEnabled() ? Vertical::kButtonWidthScale : 1.0, 1.0, Vec2{ static_cast<double>(kHighwayTextureWideCenterX), 0 }) };
  		const ScopedRenderStates2D renderState(BlendState::Additive);
  
- 		for (std::size_t i = 0; i < kson::kNumBTLanesSZ + kson::kNumFXLanesSZ; ++i)
-@@ -51,12 +59,23 @@ namespace MusicGame::Graphics
- 				alpha = 1.0 - (sec - kKeyBeamFullWidthSec) / (kKeyBeamEndSec - kKeyBeamFullWidthSec);
- 			}
+ 		// レーン消失の範囲ではビームの背面が暗くならないため、invMultiply側へマスクを描画
+@@ -68,9 +77,14 @@ namespace MusicGame::Graphics
+ 					alpha = 1.0 - (sec - kKeyBeamFullWidthSec) / (kKeyBeamEndSec - kKeyBeamFullWidthSec);
+ 				}
  
--			const TextureRegion beamTextureRegion = m_beamTexture(
--				kBTKeyBeamTextureSize.x * (static_cast<double>(static_cast<int32>(laneStatus.keyBeamType)) + 0.5 - widthRate / 2),
-+			const auto displayType = SkinPreset::DisplayBeam(laneStatus.keyBeamType, SkinPreset::Current().keyBeamMode);
-+			if (!displayType)
-+				continue;
-+			const bool perfect = *displayType == Judgment::KeyBeamType::kPerfectCritical;
-+			const Texture& texture = perfect ? m_perfectBeamTexture : m_beamTexture;
-+			const int32 column = perfect ? 0 : static_cast<int32>(*displayType);
-+			const TextureRegion beamTextureRegion = texture(
-+				kBTKeyBeamTextureSize.x * (static_cast<double>(column) + 0.5 - widthRate / 2),
- 				0,
- 				kBTKeyBeamTextureSize.x * widthRate,
- 				kBTKeyBeamTextureSize.y);
+-				// マスクの画像はビームの種類によらず1列のみ
+-				const int32 textureColumn = isWipeMask ? 0 : static_cast<int32>(laneStatus.keyBeamType);
+-				const TextureRegion beamTextureRegion = (isWipeMask ? m_beamWipeMaskTexture : m_beamTexture)(
++				const auto displayType = SkinPreset::DisplayBeam(laneStatus.keyBeamType, settings.keyBeamMode);
++				if (!displayType)
++					continue;
++				const bool perfect = *displayType == Judgment::KeyBeamType::kPerfectCritical;
++				// The wipe mask has one column, including P-CRITICAL display modes.
++				const int32 textureColumn = (isWipeMask || perfect) ? 0 : static_cast<int32>(*displayType);
++				const Texture& texture = isWipeMask ? m_beamWipeMaskTexture : perfect ? m_perfectBeamTexture : m_beamTexture;
++				const TextureRegion beamTextureRegion = texture(
+ 					kBTKeyBeamTextureSize.x * (static_cast<double>(textureColumn) + 0.5 - widthRate / 2),
+ 					0,
+ 					kBTKeyBeamTextureSize.x * widthRate,
+@@ -78,10 +92,16 @@ namespace MusicGame::Graphics
  
-+			alpha *= settings.keyBeamOpacityPercent / 100.0;
-+			// Keep each existing animated beam's foot, including the FX offset.
-+			const double footY = kKeyBeamPositionOffset.y + kBTKeyBeamTextureSize.y +
-+								 (isBT ? 0.0 : kFXKeyBeamTextureSize.y * (0.5 - widthRate / 2));
-+			const Transformer2D length{ Mat3x2::Scale(1.0, lengthScale, Vec2{ 0, footY }) };
- 			const double dLaneIdx = static_cast<double>(laneIdx);
+ 				const double dLaneIdx = static_cast<double>(laneIdx);
  
- 			if (isBT)
+-				const TextureRegion region = isBT ? beamTextureRegion : beamTextureRegion.resized(kFXKeyBeamTextureSize.x * widthRate, kFXKeyBeamTextureSize.y);
+-				const Vec2 position = isBT
++				TextureRegion region = isBT ? beamTextureRegion : beamTextureRegion.resized(kFXKeyBeamTextureSize.x * widthRate, kFXKeyBeamTextureSize.y);
++				Vec2 position = isBT
+ 					? kKeyBeamPositionOffset + Vec2::Right(centerSplitShiftX) + kBTLanePositionDiff * (dLaneIdx + 0.5 - widthRate / 2)
+ 					: kKeyBeamPositionOffset + Vec2::Right(centerSplitShiftX) + kFXLanePositionDiff * dLaneIdx + kFXKeyBeamTextureSize * (0.5 - widthRate / 2);
++				// Scale in lane-texture coordinates before clipping, so the authored wipe
++				// boundary stays fixed even when the beam length changes.
++				const auto span = ScaleKeyBeamSpan(position.y, region.size.y, lengthScale);
++				position.y = span.y;
++				region = region.resized(region.size.x, span.height);
++				alpha *= settings.keyBeamOpacityPercent / 100.0;
+ 				if (isWipeMask)
+ 				{
+ 					DrawInHighwayWipeRegion(region, position, wipeRegion, ColorF{ 1.0, alpha });
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.hpp b/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.hpp
-index 1857839a1351b7bc885c64acb8ea230d1f4b8cfe..66f606e0f732c66f8d7a520bc18525789e166bd8 100644
+index 7ef56c8cfa448af742dd1721ccf66a5e30c6a4e8..d563773bf29615c5a6e9ff976df0402870833fe7 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.hpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/KeyBeamGraphics.hpp
-@@ -9,6 +9,7 @@ namespace MusicGame::Graphics
+@@ -5,10 +5,24 @@
+ 
+ namespace MusicGame::Graphics
+ {
++	struct KeyBeamSpan
++	{
++		double y = 0.0;
++		double height = 0.0;
++	};
++
++	// Preserve the current animated foot, including the original FX offset.
++	inline KeyBeamSpan ScaleKeyBeamSpan(double y, double height, double lengthScale)
++	{
++		const double scaledHeight = height * lengthScale;
++		return { y + height - scaledHeight, scaledHeight };
++	}
++
+ 	class KeyBeamGraphics
  	{
  	private:
  		const Texture m_beamTexture;
 +		const Texture m_perfectBeamTexture;
  
- 	public:
- 		KeyBeamGraphics();
+ 		// レーン消失の範囲で使用するマスク(画像が無い場合は空)
+ 		const Texture m_beamWipeMaskTexture;
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/Note/ButtonNoteGraphics.cpp b/kshootmania/src/MusicGame/Graphics/Highway/Note/ButtonNoteGraphics.cpp
-index a81d0d8374339d2d6273e99d2cc264534338630f..404731815f554a9d3636ed9dac8bf71c0669e5b7 100644
+index ae7bfdfba9f27fff5b62f6a76ef99f30a30c368f..d9673e5d839b596fdeda461b54db2780012308f3 100644
 --- a/kshootmania/src/MusicGame/Graphics/Highway/Note/ButtonNoteGraphics.cpp
 +++ b/kshootmania/src/MusicGame/Graphics/Highway/Note/ButtonNoteGraphics.cpp
-@@ -1,6 +1,9 @@
+@@ -1,4 +1,8 @@
 -﻿#include "ButtonNoteGraphics.hpp"
 +﻿#include "Graphics/GameRenderContext.hpp"
 +#include "MusicGame/Graphics/ViewportGeometry.hpp"
 +#include "ButtonNoteGraphics.hpp"
++#include "Common/SkinPreset.hpp"
++#include "Vertical/VerticalLaneGeometry.hpp"
  #include "NoteGraphicsUtils.hpp"
  #include "MusicGame/Graphics/GraphicsDefines.hpp"
-+#include "Vertical/VerticalLaneGeometry.hpp"
  #include "MusicGame/Camera/CameraMath.hpp"
- #include "Graphics/ImageUtils.hpp"
+@@ -48,14 +52,9 @@ namespace MusicGame::Graphics
+ 			return (MathUtils::WrappedFmod(currentTimeSec, 0.1) < 0.05) ? kLongNoteSourceYPressed1 : kLongNoteSourceYPressed2;
+ 		}
  
-@@ -30,7 +33,7 @@ namespace MusicGame::Graphics
- 
+-		bool ImageExists(StringView filename)
+-		{
+-			return FileSystem::Exists(FileSystem::PathAppend(FsUtils::GetResourcePath(U"imgs"), filename));
+-		}
+-
  		Texture CreateLongNoteStartTexture(StringView filename)
  		{
 -			const Image source{ FileSystem::PathAppend(FsUtils::GetResourcePath(U"imgs"), filename) };
@@ -8617,103 +8979,59 @@ index a81d0d8374339d2d6273e99d2cc264534338630f..404731815f554a9d3636ed9dac8bf71c
  			return Texture{ ImageUtils::ReplaceBlackWithTransparent(source.clipped(0, static_cast<int32>(kLongNoteStartTextureY), source.width(), kLongNoteStartTextureHeight)) };
  		}
  
-@@ -71,6 +74,7 @@ namespace MusicGame::Graphics
+@@ -63,18 +62,14 @@ namespace MusicGame::Graphics
+ 		// (画像の黒い部分にはマスクがかからないよう透過にする)
+ 		Texture CreateLongNoteWipeMaskTexture(StringView filename, bool isStartTexture)
+ 		{
+-			if (!ImageExists(filename))
+-			{
++			const FilePath path = SkinPreset::ResolveMask(filename, Size{ kFXNoteWidth, 11 });
++			if (path.isEmpty())
+ 				return Texture{};
+-			}
+-
+-			if (isStartTexture)
+-			{
+-				return CreateLongNoteStartTexture(filename);
+-			}
+-
+-			const Image source{ FileSystem::PathAppend(FsUtils::GetResourcePath(U"imgs"), filename) };
+-			return Texture{ ImageUtils::ReplaceBlackWithTransparent(source) };
++			const Image source{ path };
++			const Image mask = isStartTexture
++				? source.clipped(0, static_cast<int32>(kLongNoteStartTextureY), source.width(), kLongNoteStartTextureHeight)
++				: source;
++			return Texture{ ImageUtils::ReplaceBlackWithTransparent(mask) };
+ 		}
+ 
+ 		template <std::size_t N>
+@@ -114,6 +109,7 @@ namespace MusicGame::Graphics
  	void ButtonNoteGraphics::drawChipNotesCommon(const kson::ChartData& chartData, const GameStatus& gameStatus, const ViewStatus& viewStatus, const PlayOption& playOption, const Scroll::HighwayScrollContext& highwayScrollContext, const HighwayRenderTexture& target, bool isBT) const
  	{
- 		const ScopedRenderTarget2D renderTarget(target.additiveTexture());
-+		const Transformer2D layout{ Mat3x2::Scale(GameRender::VerticalEnabled() ? Vertical::kButtonWidthScale : 1.0, 1.0, Vec2{ static_cast<double>(kHighwayTextureWideCenterX), 0 }) };
  		const ScopedRenderStates2D samplerState(SamplerState::ClampNearest);
++		const Transformer2D layout{ Mat3x2::Scale(GameRender::VerticalEnabled() ? Vertical::kButtonWidthScale : 1.0, 1.0, Vec2{ static_cast<double>(kHighwayTextureWideCenterX), 0 }) };
  
  		const std::size_t numLanes = isBT ? kson::kNumBTLanesSZ : kson::kNumFXLanesSZ;
-@@ -110,11 +114,12 @@ namespace MusicGame::Graphics
  
- 				const double yRate = static_cast<double>(kHighwayTextureSize.y - positionStartY) / kHighwayTextureSize.y;
- 				const int32 height = NoteGraphicsUtils::ChipNoteHeight(yRate);
--				const TiledTexture& sourceTexture = isBT ? m_chipBTNoteTexture : hasKeySound ? m_chipFXSENoteTexture : m_chipFXNoteTexture;
--				const Vec2 position = offsetPosition + Vec2::Right(centerSplitShiftX) + Vec2::Down(positionStartY - height / 2);
-+				const TiledTexture& sourceTexture = isBT ? m_chipBTNoteTexture : hasKeySound ? m_chipFXSENoteTexture
-+																							 : m_chipFXNoteTexture;
-+				const Vec2 position = offsetPosition + Vec2::Right(centerSplitShiftX) + Vec2::Down(ViewportGeometry::NoteTop(positionStartY - height / 2, height));
- 				const int32 colorIndex = isBT ? NoteGraphicsUtils::CalcChipNoteColorIndex(y, chartData.beat, highwayScrollContext.timingCache(), playOption.noteSkin) : 0;
- 				sourceTexture(0, colorIndex)
--					.resized(isBT ? 40 : 82, height)
-+					.resized(isBT ? 40 : 82, height * ViewportGeometry::NoteScale())
- 					.draw(position);
- 			}
- 		}
-@@ -145,6 +150,7 @@ namespace MusicGame::Graphics
- 		for (int32 i = 0; i < numColumns; ++i)
- 		{
- 			const ScopedRenderTarget2D renderTarget((i == 0) ? target.additiveTexture() : target.invMultiplyTexture());
-+			const Transformer2D layout{ Mat3x2::Scale(GameRender::VerticalEnabled() ? Vertical::kButtonWidthScale : 1.0, 1.0, Vec2{ static_cast<double>(kHighwayTextureWideCenterX), 0 }) };
- 			const ScopedRenderStates2D blendState((i == 0) ? (isBT ? BlendState::Additive : BlendState::Default2D) : BlendState::Subtractive);
- 
- 			for (std::size_t laneIdx = 0; laneIdx < numLanes; ++laneIdx)
-@@ -178,11 +184,6 @@ namespace MusicGame::Graphics
- 						continue;
- 					}
- 
--					if (note.length <= 0)
--					{
--						// ここではロングノーツ以外は描画しない
--						continue;
--					}
- 
- 					const int32 height = positionStartY - positionEndY;
- 					if (height == 0)
-@@ -225,8 +226,8 @@ namespace MusicGame::Graphics
- 
- 					// 始点テクスチャの描画
- 					const int32 startTextureY = height >= 0
--						? positionStartY - kLongNoteStartTextureHeight
--						: positionStartY;
-+													? positionStartY - kLongNoteStartTextureHeight
-+													: positionStartY;
- 					const Vec2 startPosition = offsetPosition + Vec2::Right(centerSplitShiftX) + Vec2::Down(startTextureY);
- 					const Texture& startTexture = isBT ? m_longBTNoteStartTexture : m_longFXNoteStartTexture;
- 					startTexture(width * i, 0, width, kLongNoteStartTextureHeight)
-@@ -248,27 +249,21 @@ namespace MusicGame::Graphics
- 
- 	ButtonNoteGraphics::ButtonNoteGraphics(const kson::ChartData& chartData, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses)
- 		: m_chipBTNoteTexture(NoteGraphicsUtils::ApplyAlphaToNoteTexture(TextureAsset(kChipBTNoteTextureFilename),
--			{
--				.column = 9 * kNumTextureColumnsMainSub,
--				.sourceSize = { 40, 14 },
--			}))
--		, m_longBTNoteTexture(TextureAsset(kLongBTNoteTextureFilename))
--		, m_longBTNoteStartTexture(CreateLongNoteStartTexture(kLongBTNoteTextureFilename))
--		, m_chipFXNoteTexture(NoteGraphicsUtils::ApplyAlphaToNoteTexture(TextureAsset(kChipFXNoteTextureFilename),
--			{
--				.column = kNumTextureColumnsMainSub,
--				.sourceSize = { 82, 14 },
--			}))
--		, m_chipFXSENoteTexture(NoteGraphicsUtils::ApplyAlphaToNoteTexture(TextureAsset(kChipFXSENoteTextureFilename),
--			{
--				.column = kNumTextureColumnsMainSub,
--				.sourceSize = { 82, 14 },
--			}))
--		, m_longFXNoteTexture(TextureAsset(kLongFXNoteTextureFilename))
--		, m_longFXNoteStartTexture(CreateLongNoteStartTexture(kLongFXNoteTextureFilename))
--		, m_fxChipKeySoundPulses(fxChipKeySoundPulses)
--		, m_btMaxNoteLengths(MaxNoteLengths(chartData.note.bt))
--		, m_fxMaxNoteLengths(MaxNoteLengths(chartData.note.fx))
-+																		 {
-+																			 .column = 9 * kNumTextureColumnsMainSub,
-+																			 .sourceSize = { 40, 14 },
-+																		 })),
-+		  m_longBTNoteTexture(TextureAsset(kLongBTNoteTextureFilename)), m_longBTNoteStartTexture(CreateLongNoteStartTexture(kLongBTNoteTextureFilename)), m_chipFXNoteTexture(NoteGraphicsUtils::ApplyAlphaToNoteTexture(TextureAsset(kChipFXNoteTextureFilename),
-+																																																						  {
-+																																																							  .column = kNumTextureColumnsMainSub,
-+																																																							  .sourceSize = { 82, 14 },
-+																																																						  })),
-+		  m_chipFXSENoteTexture(NoteGraphicsUtils::ApplyAlphaToNoteTexture(TextureAsset(kChipFXSENoteTextureFilename),
-+																		   {
-+																			   .column = kNumTextureColumnsMainSub,
-+																			   .sourceSize = { 82, 14 },
-+																		   })),
-+		  m_longFXNoteTexture(TextureAsset(kLongFXNoteTextureFilename)), m_longFXNoteStartTexture(CreateLongNoteStartTexture(kLongFXNoteTextureFilename)), m_fxChipKeySoundPulses(fxChipKeySoundPulses), m_btMaxNoteLengths(MaxNoteLengths(chartData.note.bt)), m_fxMaxNoteLengths(MaxNoteLengths(chartData.note.fx))
+@@ -169,9 +165,9 @@ namespace MusicGame::Graphics
+ 					const double yRate = static_cast<double>(kHighwayTextureSize.y - positionStartY) / kHighwayTextureSize.y;
+ 					const int32 height = NoteGraphicsUtils::ChipNoteHeight(yRate);
+ 					const TiledTexture& sourceTexture = isBT ? m_chipBTNoteTexture : hasKeySound ? m_chipFXSENoteTexture : m_chipFXNoteTexture;
+-					const Vec2 position = offsetPosition + Vec2::Right(centerSplitShiftX) + Vec2::Down(positionStartY - height / 2);
++					const Vec2 position = offsetPosition + Vec2::Right(centerSplitShiftX) + Vec2::Down(ViewportGeometry::NoteTop(positionStartY - height / 2, height));
+ 					const int32 colorIndex = isBT ? NoteGraphicsUtils::CalcChipNoteColorIndex(y, chartData.beat, highwayScrollContext.timingCache(), playOption.noteSkin) : 0;
+-					const TextureRegion region = sourceTexture(0, colorIndex).resized(isBT ? kBTNoteWidth : kFXNoteWidth, height);
++					const TextureRegion region = sourceTexture(0, colorIndex).resized(isBT ? kBTNoteWidth : kFXNoteWidth, height * ViewportGeometry::NoteScale());
+ 					if (isWipeMask)
+ 					{
+ 						DrawInHighwayWipeRegion(region, position, wipeRegion);
+@@ -198,6 +194,7 @@ namespace MusicGame::Graphics
+ 	void ButtonNoteGraphics::drawLongNotesCommon(const kson::ChartData& chartData, const GameStatus& gameStatus, const ViewStatus& viewStatus, const Scroll::HighwayScrollContext& highwayScrollContext, const HighwayRenderTexture& target, bool isBT) const
  	{
- 	}
+ 		const ScopedRenderStates2D samplerState(SamplerState::ClampNearest);
++		const Transformer2D layout{ Mat3x2::Scale(GameRender::VerticalEnabled() ? Vertical::kButtonWidthScale : 1.0, 1.0, Vec2{ static_cast<double>(kHighwayTextureWideCenterX), 0 }) };
+ 
+ 		const std::size_t numLanes = isBT ? kson::kNumBTLanesSZ : kson::kNumFXLanesSZ;
  
 diff --git a/kshootmania/src/MusicGame/Graphics/Highway/Note/LaserNoteGraphics.cpp b/kshootmania/src/MusicGame/Graphics/Highway/Note/LaserNoteGraphics.cpp
 index d75419eee46619d679ab99f3d9e98932c166d060..ce0ef34dd62aec7409f2e2e15a9596ec1e20e665 100644
@@ -10028,6 +10346,75 @@ index f04b9a9ad1e33ab71c54cb777df13798d360a052..4f0478992c2fc0a75b6b13f957e528d5
 +		void draw3D(const GameStatus& gameStatus, const ViewStatus& viewStatus, const BasicCamera3D& camera, Float3 displayAnchor = Float3{ 0, 0, 0 }) const;
  	};
  }
+diff --git a/kshootmania/src/MusicGame/Graphics/Movie/FullScreenMovie.hpp b/kshootmania/src/MusicGame/Graphics/Movie/FullScreenMovie.hpp
+index 63df7b50aa5526aad911970279926e27aeb4f930..39a9cb343ef4bae385c64c73882563b1ece7a74a 100644
+--- a/kshootmania/src/MusicGame/Graphics/Movie/FullScreenMovie.hpp
++++ b/kshootmania/src/MusicGame/Graphics/Movie/FullScreenMovie.hpp
+@@ -34,6 +34,14 @@ namespace MusicGame::Graphics
+ 
+ 		void prepare(double globalOffsetSec);
+ 
++#if KSM_ENABLE_DIAGNOSTICS
++		double startTimeSecForDiagnostics() const
++		{
++			return m_startTimeSec;
++		}
++#endif
++
++
+ 		void update(double currentTimeSec, bool isPaused);
+ 
+ 		[[nodiscard]]
+diff --git a/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.cpp b/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.cpp
+index 6553ff1c52650ae363ddedc0a6ab6919b69207f0..28a2338d31bd9faf32dab14e5985662d8aa4ea3f 100644
+--- a/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.cpp
++++ b/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.cpp
+@@ -77,6 +77,27 @@ namespace MusicGame::Graphics::MovieUtils
+ #endif
+ 	}
+ 
++	Mat4x4 FullScreenTransform(const BasicCamera3D& camera, const kson::KshMovieInfo& movieInfo, Size movieSize, const Float3& layerPosition)
++	{
++		if (movieSize.y <= 0)
++		{
++			return Mat4x4::Identity();
++		}
++
++		// レイヤーアニメーションと同じ奥行きでの画面の高さ
++		const Vec3 eyePosition = camera.getEyePosition();
++		const Vec3 forward = (camera.getFocusPosition() - eyePosition).normalized();
++		const Vec3 right = Vec3::Up().cross(forward).normalized();
++		const Vec3 up = forward.cross(right);
++		const double distance = (Vec3{ layerPosition } - eyePosition).dot(forward);
++		const double screenHeight = 2.0 * distance * Math::Tan(camera.getVerticalFOV() / 2);
++
++		const Vec3 position = eyePosition + forward * distance + right * (movieInfo.x * screenHeight) - up * (movieInfo.y * screenHeight);
++		const double height = screenHeight * movieInfo.scale;
++		const double width = height * movieSize.x / movieSize.y;
++		return camera.billboard(Float3{ position }, Float2{ static_cast<float>(width), static_cast<float>(height) });
++	}
++
+ 	Optional<FilePath> LoadWithFallback(const FilePath& moviePath, const std::function<bool(const FilePath&)>& fnLoad)
+ 	{
+ 		if (FileSystem::Exists(moviePath) && fnLoad(moviePath))
+diff --git a/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.hpp b/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.hpp
+index 3af776ad91fc4051f06468b233d58f60654f55e2..dca8c9673c3f03c2010e26026c0d89507a4bd2c0 100644
+--- a/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.hpp
++++ b/kshootmania/src/MusicGame/Graphics/Movie/MovieUtils.hpp
+@@ -1,8 +1,13 @@
+ ﻿#pragma once
+ #include <Siv3D.hpp>
++#include "kson/ChartData.hpp"
+ 
+ namespace MusicGame::Graphics::MovieUtils
+ {
++	/// @brief 画面の高さを基準に、動画の縦横比と譜面の位置・倍率を保つ
++	[[nodiscard]]
++	Mat4x4 FullScreenTransform(const BasicCamera3D& camera, const kson::KshMovieInfo& movieInfo, Size movieSize, const Float3& layerPosition);
++
+ 	/// @brief 動画ファイルの読み込み
+ 	/// @param moviePath 動画ファイルのパス
+ 	/// @param fnLoad パスを受け取って読み込みを行い、成功したかを返す関数
 diff --git a/kshootmania/src/MusicGame/Judgment/ButtonLaneJudgment.cpp b/kshootmania/src/MusicGame/Judgment/ButtonLaneJudgment.cpp
 index e8ddbacb65fd585b57a8c7e61be6be5eba937cc2..e5893b51a997887b713580dd27cbbc8f8ba09694 100644
 --- a/kshootmania/src/MusicGame/Judgment/ButtonLaneJudgment.cpp
@@ -10307,7 +10694,7 @@ index 8a7a179a8fe4df58cdef98c32e89b5b0c6ca2505..a380a82e588b71c647d0db6c9aad42aa
  
  	namespace TimingWindow
 diff --git a/kshootmania/src/MusicGame/Judgment/JudgmentHandler.cpp b/kshootmania/src/MusicGame/Judgment/JudgmentHandler.cpp
-index 9e4032e81abb5558ddb2fe94bd56f14fdb90aa9a..db418bea07bd1a9345c44129e6096a46af8b5ec1 100644
+index 5b808de4485ed80710626985eecd6fa474d6566f..9979e5750d692c0bb572024634d9b08d926f7fa1 100644
 --- a/kshootmania/src/MusicGame/Judgment/JudgmentHandler.cpp
 +++ b/kshootmania/src/MusicGame/Judgment/JudgmentHandler.cpp
 @@ -1,4 +1,5 @@
@@ -10320,7 +10707,7 @@ index 9e4032e81abb5558ddb2fe94bd56f14fdb90aa9a..db418bea07bd1a9345c44129e6096a46
 @@ -99,16 +100,28 @@ namespace MusicGame::Judgment
  	}
  
- 	JudgmentHandler::JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
+ 	JudgmentHandler::JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
 -		: m_playOption(playOption)
 -		, m_totalCombo(TotalCombo(btLaneJudgments, fxLaneJudgments, laserLaneJudgments))
 -		, m_scoringStatus(
@@ -10329,14 +10716,14 @@ index 9e4032e81abb5558ddb2fe94bd56f14fdb90aa9a..db418bea07bd1a9345c44129e6096a46
 -			playOption.gaugeType,
 -			courseContinuation,
 -			gameMode)
--		, m_camPatternMain(chartData)
+-		, m_camPatternMain(chartData, invertCamPattern)
 +		: m_playOption(playOption), m_totalCombo(TotalCombo(btLaneJudgments, fxLaneJudgments, laserLaneJudgments)), m_exMaximum(ChartExMaximum(chartData)), m_scoringStatus(
 +																																								TotalGaugeValue(btLaneJudgments, fxLaneJudgments, laserLaneJudgments, kScoreValueCritical, kScoreValueCritical),
 +																																								GaugeValueMax(chartData.gauge.total, btLaneJudgments, fxLaneJudgments, laserLaneJudgments),
 +																																								playOption.gaugeType,
 +																																								courseContinuation,
 +																																								gameMode, playOption.effectiveApsEnabled()),
-+		  m_camPatternMain(chartData)
++		  m_camPatternMain(chartData, invertCamPattern)
  	{
 +		if (playOption.effectiveBtJudgmentPlayMode() != JudgmentPlayMode::kOff &&
 +			playOption.effectiveFxJudgmentPlayMode() != JudgmentPlayMode::kOff &&
@@ -10487,7 +10874,7 @@ index 9e4032e81abb5558ddb2fe94bd56f14fdb90aa9a..db418bea07bd1a9345c44129e6096a46
  			.gaugePercentage = m_scoringStatus.gaugePercentage(m_playOption.gaugeType),
  			.gaugePercentageForGrade = m_scoringStatus.gaugePercentageForGrade(),
 diff --git a/kshootmania/src/MusicGame/Judgment/JudgmentHandler.hpp b/kshootmania/src/MusicGame/Judgment/JudgmentHandler.hpp
-index f16e31da2c37a8e02476e9d07f117454d7194ccf..940d8adb605b1f96427a6ff77fe956efec06de66 100644
+index a0b0440baffd27f5c415fce0d7354528f02f9660..a2bf7957d5bc0afca83cd5a62b183cd63dbf7663 100644
 --- a/kshootmania/src/MusicGame/Judgment/JudgmentHandler.hpp
 +++ b/kshootmania/src/MusicGame/Judgment/JudgmentHandler.hpp
 @@ -16,11 +16,16 @@ namespace MusicGame::Judgment
@@ -10518,7 +10905,16 @@ index f16e31da2c37a8e02476e9d07f117454d7194ccf..940d8adb605b1f96427a6ff77fe956ef
  
  		// 前回ViewStatus反映時のコンボ数(100コンボ毎のアニメーションの検知に使用)
  		int32 m_prevDisplayCombo = 0;
-@@ -77,8 +80,22 @@ namespace MusicGame::Judgment
+@@ -48,7 +51,7 @@ namespace MusicGame::Judgment
+ 		/// @param courseContinuation コース継続情報(コースモード時に使用)
+ 		/// @param gameMode ゲームモード
+ 		/// @param invertCamPattern カスタム視点パターンの方向なしの発動の値を左右反転するか
+-		JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern);
++		JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern = false);
+ 
+ 		/// @brief チップノーツ判定時に呼び出される
+ 		/// @param result 判定結果
+@@ -78,8 +81,23 @@ namespace MusicGame::Judgment
  		void applyToViewStatus(ViewStatus& viewStatusRef, double currentTimeSec, kson::Pulse currentPulse);
  
  		/// @brief プレイ終了のために判定処理をロック
@@ -10531,6 +10927,7 @@ index f16e31da2c37a8e02476e9d07f117454d7194ccf..940d8adb605b1f96427a6ff77fe956ef
 +		}
 +		void resetSettingsLoop()
 +		{
++			m_camPatternMain.reset();
 +			m_timingFeedback.clear();
 +			m_detailedStats = {};
 +			m_inputTiming = {};
@@ -10542,7 +10939,7 @@ index f16e31da2c37a8e02476e9d07f117454d7194ccf..940d8adb605b1f96427a6ff77fe956ef
  		bool isFinished() const;
  
 diff --git a/kshootmania/src/MusicGame/Judgment/JudgmentMain.cpp b/kshootmania/src/MusicGame/Judgment/JudgmentMain.cpp
-index 67f914364e7da742c5cac140943eb5f1a9deb52b..454bfdaf6dee79aa766d19bdaeea7b654601288b 100644
+index 8e15f3f399c80031e41a9d04d1b1057b1353535c..711013e4eee4e5470cbf94001d237a014c189a0f 100644
 --- a/kshootmania/src/MusicGame/Judgment/JudgmentMain.cpp
 +++ b/kshootmania/src/MusicGame/Judgment/JudgmentMain.cpp
 @@ -1,28 +1,47 @@
@@ -10554,7 +10951,7 @@ index 67f914364e7da742c5cac140943eb5f1a9deb52b..454bfdaf6dee79aa766d19bdaeea7b65
  namespace MusicGame::Judgment
  {
  
- 	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
+ 	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
 -		: m_playOption(playOption)
 -		, m_btLaneJudgments{
 -			ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_A, chartData.note.bt[0], fxChipKeySoundPulses[0], chartData.beat, timingCache),
@@ -10567,14 +10964,14 @@ index 67f914364e7da742c5cac140943eb5f1a9deb52b..454bfdaf6dee79aa766d19bdaeea7b65
 -		, m_laserLaneJudgments{
 -			LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 0, chartData.note.laser[0], chartData.beat, timingCache),
 -			LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 1, chartData.note.laser[1], chartData.beat, timingCache) }
--		, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode)
+-		, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode, invertCamPattern)
 +		: m_playOption(playOption), m_previewChipSequence(chartData, timingCache, playOption.skinPreview), m_btLaneJudgments{
 +			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_A, chartData.note.bt[0], fxChipKeySoundPulses[0], chartData.beat, timingCache, playOption.skinPreview),
 +			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_B, chartData.note.bt[1], fxChipKeySoundPulses[1], chartData.beat, timingCache, playOption.skinPreview),
 +			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_C, chartData.note.bt[2], fxChipKeySoundPulses[2], chartData.beat, timingCache, playOption.skinPreview),
 +			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_D, chartData.note.bt[3], fxChipKeySoundPulses[3], chartData.beat, timingCache, playOption.skinPreview)
 +		  },
-+		  m_fxLaneJudgments{ ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_L, chartData.note.fx[0], fxChipKeySoundPulses[4], chartData.beat, timingCache, playOption.skinPreview), ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_R, chartData.note.fx[1], fxChipKeySoundPulses[5], chartData.beat, timingCache, playOption.skinPreview) }, m_laserLaneJudgments{ LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 0, chartData.note.laser[0], chartData.beat, timingCache), LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 1, chartData.note.laser[1], chartData.beat, timingCache) }, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode)
++		  m_fxLaneJudgments{ ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_L, chartData.note.fx[0], fxChipKeySoundPulses[4], chartData.beat, timingCache, playOption.skinPreview), ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_R, chartData.note.fx[1], fxChipKeySoundPulses[5], chartData.beat, timingCache, playOption.skinPreview) }, m_laserLaneJudgments{ LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 0, chartData.note.laser[0], chartData.beat, timingCache), LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 1, chartData.note.laser[1], chartData.beat, timingCache) }, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode, invertCamPattern)
  	{
  	}
  
@@ -10642,14 +11039,14 @@ index 67f914364e7da742c5cac140943eb5f1a9deb52b..454bfdaf6dee79aa766d19bdaeea7b65
  	{
  		m_judgmentHandler.addTimingAdjustOffset(offsetSec);
  	}
-+	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
-+		: JudgmentMain(chartData, timingCache, MakeFXChipKeySoundPulses(chartData.audio.keySound.fx.chipEvent, nullptr), playOption, courseContinuation, gameMode)
++	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
++		: JudgmentMain(chartData, timingCache, MakeFXChipKeySoundPulses(chartData.audio.keySound.fx.chipEvent, nullptr), playOption, courseContinuation, gameMode, invertCamPattern)
 +	{
 +	}
 +
  }
 diff --git a/kshootmania/src/MusicGame/Judgment/JudgmentMain.hpp b/kshootmania/src/MusicGame/Judgment/JudgmentMain.hpp
-index af630fe654facf7517499d5f66ae90fab7fb5274..1dbab2cd2965f1e2e7b530260e71ddea79a56cdb 100644
+index f72630aad3a5bde68e770b04e40a71701197ba71..a2c38e4f0764bbb680b6b8a489298919baaaf27a 100644
 --- a/kshootmania/src/MusicGame/Judgment/JudgmentMain.hpp
 +++ b/kshootmania/src/MusicGame/Judgment/JudgmentMain.hpp
 @@ -7,11 +7,67 @@
@@ -10720,13 +11117,18 @@ index af630fe654facf7517499d5f66ae90fab7fb5274..1dbab2cd2965f1e2e7b530260e71ddea
  		BTLaneJudgments m_btLaneJudgments;
  		FXLaneJudgments m_fxLaneJudgments;
  		LaserLaneJudgments m_laserLaneJudgments;
-@@ -20,12 +76,25 @@ namespace MusicGame::Judgment
- 
- 	public:
+@@ -23,16 +79,25 @@ namespace MusicGame::Judgment
+ 		/// @param chartData 譜面データ
+ 		/// @param timingCache タイミングキャッシュ
  		/// @param fxChipKeySoundPulses キー音付きFXチップノーツのpulse(配置後のレーン基準)
-+		explicit JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode);
+-		/// @param playOption プレイオプション
+-		/// @param courseContinuation コース継続情報(コースモード時に使用)
+-		/// @param gameMode ゲームモード
+-		/// @param invertCamPattern カスタム視点パターンの方向なしの発動の値を左右反転するか
+-		explicit JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern);
++		explicit JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern = false);
 +
- 		explicit JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode);
++		explicit JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern = false);
  
  		void update(const kson::ChartData& chartData, GameStatus& gameStatusRef, ViewStatus& viewStatusRef);
  
@@ -11065,7 +11467,7 @@ index ea1416baf7e194534b1f6e2fdfd739c53873d57e..32b0d6fb6dd7117c7ec4e5422cd546c4
  		void onChipOrLaserSlamJudgment(Judgment::JudgmentResult result);
  
 diff --git a/kshootmania/src/MusicGame/PlayOption.hpp b/kshootmania/src/MusicGame/PlayOption.hpp
-index af04bd8e819146433202bb171587bd156461f77d..c216954d47ee5f1f05089bdb35c32476d2cfd682 100644
+index 93061c45704fc31e4b26602281f4ec28018c87dc..cdbf6eeb2132e4ce61c17a924a299f8560535a92 100644
 --- a/kshootmania/src/MusicGame/PlayOption.hpp
 +++ b/kshootmania/src/MusicGame/PlayOption.hpp
 @@ -1,4 +1,6 @@
@@ -11109,7 +11511,7 @@ index af04bd8e819146433202bb171587bd156461f77d..c216954d47ee5f1f05089bdb35c32476
  		Array<HispeedType> availableHispeedTypes = { HispeedType::OMod };
  
  		HispeedSetting hispeedSetting = HispeedSetting{ .type = HispeedType::OMod, .value = 500 };
-@@ -90,7 +107,7 @@ namespace MusicGame
+@@ -92,7 +109,7 @@ namespace MusicGame
  		// visualOffsetを考慮したglobalOffsetを取得
  		int32 effectiveGlobalOffsetMs() const
  		{
@@ -11118,7 +11520,7 @@ index af04bd8e819146433202bb171587bd156461f77d..c216954d47ee5f1f05089bdb35c32476
  		}
  
  		// visualOffsetを考慮したinputDelayを取得(オートプレイ時は判定調整なし)
-@@ -102,20 +119,20 @@ namespace MusicGame
+@@ -104,20 +121,20 @@ namespace MusicGame
  			}
  			else
  			{
@@ -11142,7 +11544,7 @@ index af04bd8e819146433202bb171587bd156461f77d..c216954d47ee5f1f05089bdb35c32476
  		}
  
  		bool isAssist() const
-@@ -126,9 +143,15 @@ namespace MusicGame
+@@ -128,9 +145,15 @@ namespace MusicGame
  		}
  
  		// スコアを保存すべきかどうか
@@ -11689,7 +12091,7 @@ index c27d84db6348fac3e34d1041d2c0ed0a326556df..d0ee58d75d8f1a71402854198fed3ed0
  	// 注意: これらの列挙子の値はNocoUI側のvalueArrowIndexにも使用されるので順番を入れ替えないこと
  	enum ArrowType
 diff --git a/kshootmania/src/Scenes/Option/OptionScene.cpp b/kshootmania/src/Scenes/Option/OptionScene.cpp
-index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbee8e7d614 100644
+index 1f738176c05dab9b725b22da448137924c93a447..2b171d57529149fe6e07186fc7f10526e1529169 100644
 --- a/kshootmania/src/Scenes/Option/OptionScene.cpp
 +++ b/kshootmania/src/Scenes/Option/OptionScene.cpp
 @@ -1,10 +1,20 @@
@@ -11723,7 +12125,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  	}
  
  	std::shared_ptr<noco::Canvas> LoadOptionSceneCanvas()
-@@ -54,42 +64,65 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
+@@ -57,42 +67,65 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
  		availableLanguageStrPairs.emplace_back(language, language);
  	}
  
@@ -11820,7 +12222,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  					CreateInfo::Enum(I18n::Get(I18n::Option::ItemVsync), ConfigIni::Key::kVsync, Array<StrPair>{
  						StrPair{ U"0;120", I18n::Get(I18n::Option::VsyncOffWithFps, 120) },
  						StrPair{ U"0;144", I18n::Get(I18n::Option::VsyncOffWithFps, 144) },
-@@ -137,14 +170,18 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
+@@ -141,14 +174,18 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
  							ksmaudio::SetMasterVolume(volume / 100.0);
  						}),
  #ifdef _WIN32
@@ -11844,7 +12246,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  					}),
  					CreateInfo::Enum(I18n::Get(I18n::Option::ItemAutoPlaySE), ConfigIni::Key::kAutoPlaySE, Array<StringView>{
  						I18n::Get(I18n::Option::Off),
-@@ -316,6 +353,16 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
+@@ -320,6 +357,16 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
  						I18n::Get(I18n::Option::Off),
  						I18n::Get(I18n::Option::On),
  					}),
@@ -11861,7 +12263,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  				},
  			},
  		}),
-@@ -323,16 +370,85 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
+@@ -327,16 +374,85 @@ std::unique_ptr<std::array<OptionMenu, OptionScene::kOptionMenuTypeEnumCount>> O
  	});
  }
  
@@ -11950,7 +12352,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  	// フェード中はクリックやホバーが効かないようヒットテスト無効
  	const noco::HitTestEnabledYN hitTestEnabled{ !isFadingIn() && !isFadingOut() && InputUtils::IsUIMouseInputEnabled() };
  
-@@ -386,6 +502,13 @@ void OptionScene::update()
+@@ -390,6 +506,13 @@ void OptionScene::update()
  			}
  			else
  			{
@@ -11964,7 +12366,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  				m_currentOptionMenuIdx = none;
  			}
  		}
-@@ -467,12 +590,134 @@ void OptionScene::update()
+@@ -471,12 +594,134 @@ void OptionScene::update()
  	m_topMenu.updateUI(m_canvas.get());
  	m_keyConfigMenu.updateUI(m_canvas.get());
  	m_canvas->update(hitTestEnabled);
@@ -12099,7 +12501,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  }
  
  Co::Task<void> OptionScene::fadeIn()
-@@ -483,10 +728,11 @@ Co::Task<void> OptionScene::fadeIn()
+@@ -487,10 +732,11 @@ Co::Task<void> OptionScene::fadeIn()
  Co::Task<void> OptionScene::fadeOut()
  {
  	const auto canvasUpdateRunner = Co::UpdaterTask([this]
@@ -12115,7 +12517,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  
  	m_bgmStream.setFadeOut(kFadeDuration);
  	co_await Co::ScreenFadeOut(kFadeDuration);
-@@ -494,7 +740,12 @@ Co::Task<void> OptionScene::fadeOut()
+@@ -498,7 +744,12 @@ Co::Task<void> OptionScene::fadeOut()
  
  void OptionScene::exitScene()
  {
@@ -12129,7 +12531,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  
  	// Vsync設定を反映("0;120"または"1"の形式)
  	const Array<String> vsyncParts = String{ ConfigIni::GetString(ConfigIni::Key::kVsync, U"0;300") }.split(U';');
-@@ -507,10 +758,23 @@ void OptionScene::exitScene()
+@@ -511,10 +762,23 @@ void OptionScene::exitScene()
  	Addon::GetAddon<FrameRateLimit>(FrameRateLimit::kAddonName)->setTargetFPS(frameRateLimit);
  
  	// 画面サイズ反映
@@ -12155,7 +12557,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  }
  
  void OptionScene::refreshOptionMenusForLanguageChange()
-@@ -565,11 +829,12 @@ void OptionScene::createSettingItemNodes()
+@@ -569,11 +833,12 @@ void OptionScene::createSettingItemNodes()
  		}
  
  		m_settingItemNodes.push_back(containerNode->addSubCanvasNodeAsChild(
@@ -12169,7 +12571,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  				{ U"valueArrowIndex", params.valueArrowIndex },
  				{ U"valueLeftArrowVisible", params.valueLeftArrowVisible },
  				{ U"valueRightArrowVisible", params.valueRightArrowVisible },
-@@ -659,6 +924,7 @@ void OptionScene::refreshSettingItemParams()
+@@ -663,6 +928,7 @@ void OptionScene::refreshSettingItemParams()
  			{ U"name", params.name },
  			{ U"value", params.value },
  			{ U"selected", params.selected },
@@ -12177,7 +12579,7 @@ index 681abc2e4814e267bcf79d098983bc3e489dec87..19403b07ab04e5b4e21391aac346ffbe
  			{ U"valueArrowIndex", params.valueArrowIndex },
  			{ U"valueLeftArrowVisible", params.valueLeftArrowVisible },
  			{ U"valueRightArrowVisible", params.valueRightArrowVisible },
-@@ -727,3 +993,70 @@ void OptionScene::updateSettingMenuScroll()
+@@ -731,3 +997,70 @@ void OptionScene::updateSettingMenuScroll()
  	}
  	containerNode->setScrollOffset(Vec2{ 0.0, scrollY });
  }
@@ -12312,7 +12714,7 @@ index ab50865cc24439d8befa06da894634a8ccbfb90f..319df2030b3633eb76325e927a0fb9df
  	virtual void update() override;
  
 diff --git a/kshootmania/src/Scenes/Play/PlayScene.cpp b/kshootmania/src/Scenes/Play/PlayScene.cpp
-index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81e6cb4855 100644
+index 13ac7195a7fcf0171986bc5551184e993e3c393a..1c32a097ce5e7a6b52c2c7cd02ea2435803d6595 100644
 --- a/kshootmania/src/Scenes/Play/PlayScene.cpp
 +++ b/kshootmania/src/Scenes/Play/PlayScene.cpp
 @@ -1,4 +1,5 @@
@@ -12322,7 +12724,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  #include "Input/InputUtils.hpp"
  #include "Scenes/Select/SelectScene.hpp"
  #include "Scenes/PlayPrepare/PlayPrepareScene.hpp"
-@@ -53,14 +54,13 @@ namespace
+@@ -57,14 +58,13 @@ namespace
  		const Optional<CoursePlayState>& courseState,
  		const Optional<MusicGame::TestPlayOption>& testPlayOption)
  	{
@@ -12340,7 +12742,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  				.turnMode = RuntimeConfig::GetTurnMode(),
  				.playbackSpeed = RuntimeConfig::GetPlaybackSpeed(),
  				.btJudgmentPlayMode = RuntimeConfig::GetJudgmentPlayModeBT(),
-@@ -78,7 +78,8 @@ namespace
+@@ -82,7 +82,8 @@ namespace
  					return noteSkinStr == U"note" ? NoteSkinType::kNote : NoteSkinType::kDefault;
  				}(),
  				.autoSyncMode = static_cast<AutoSyncMode>(ConfigIni::GetInt(ConfigIni::Key::kAutoSync, static_cast<int32>(AutoSyncMode::kOff))),
@@ -12350,7 +12752,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  				.availableHispeedTypes = LoadAvailableHispeedTypesFromConfigIni(),
  				.hispeedSetting = LoadHispeedSettingFromConfigIni(),
  				.movieEnabled = ConfigIni::GetInt(ConfigIni::Key::kBGMovie, static_cast<int32>(MovieMode::kOn)) == static_cast<int32>(MovieMode::kOn),
-@@ -113,14 +114,10 @@ namespace
+@@ -118,14 +119,10 @@ namespace
  }
  
  PlayScene::PlayScene(FilePathView chartFilePath, MusicGame::IsAutoPlayYN isAutoPlay, const Optional<CoursePlayState>& courseState, const Optional<MusicGame::TestPlayOption>& testPlayOption, const Optional<SelectSceneSearchParams>& selectSearchParams)
@@ -12368,7 +12770,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	m_gameMain.start();
  
  	// Playシーンではウィンドウのフォーカスが外れていてもミュートしない
-@@ -132,6 +129,7 @@ PlayScene::PlayScene(FilePathView chartFilePath, MusicGame::IsAutoPlayYN isAutoP
+@@ -137,6 +134,7 @@ PlayScene::PlayScene(FilePathView chartFilePath, MusicGame::IsAutoPlayYN isAutoP
  
  PlayScene::~PlayScene()
  {
@@ -12376,7 +12778,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	m_gameMain.terminate();
  
  	KeyConfig::SetRightClickAsBackSuppressed(false);
-@@ -139,6 +137,7 @@ PlayScene::~PlayScene()
+@@ -144,6 +142,7 @@ PlayScene::~PlayScene()
  
  void PlayScene::update()
  {
@@ -12384,7 +12786,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	// マウスカーソル非表示設定
  	if (ConfigIni::GetInt(ConfigIni::Key::kHideMouseCursor, ConfigIni::Value::HideMouseCursor::kPlayOnly) != ConfigIni::Value::HideMouseCursor::kOff)
  	{
-@@ -154,6 +153,7 @@ void PlayScene::update()
+@@ -159,6 +158,7 @@ void PlayScene::update()
  
  	if (startFadeOut)
  	{
@@ -12392,7 +12794,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  		// 譜面終了時にリザルト画面に遷移
  		m_fadeOutDuration = kPlayFinishFadeOutDuration;
  
-@@ -165,14 +165,16 @@ void PlayScene::update()
+@@ -170,14 +170,16 @@ void PlayScene::update()
  		else if (m_testPlayOption.has_value())
  		{
  			// テストプレイ(-fromなし、手動)の場合はリザルト画面へ
@@ -12412,7 +12814,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  		}
  		else if (m_isAutoPlay)
  		{
-@@ -192,26 +194,32 @@ void PlayScene::update()
+@@ -197,26 +199,32 @@ void PlayScene::update()
  			else
  			{
  				// 次の曲がない場合は選曲画面へ
@@ -12449,7 +12851,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	if (!KeyConfig::Down(kButtonBack))
  	{
  		return;
-@@ -234,35 +242,43 @@ void PlayScene::processBackButtonInput()
+@@ -239,35 +247,43 @@ void PlayScene::processBackButtonInput()
  	else if (m_testPlayOption.has_value())
  	{
  		// テストプレイ(-fromなし、手動)の場合はリザルト画面へ
@@ -12500,7 +12902,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	m_commonOverlay.update(noco::HitTestEnabledYN::No);
  
  	// フェードアウト中もゲームの更新は継続
-@@ -274,6 +290,7 @@ void PlayScene::updateFadeOut()
+@@ -279,6 +295,7 @@ void PlayScene::updateFadeOut()
  
  void PlayScene::draw() const
  {
@@ -12508,7 +12910,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	m_gameMain.draw();
  	m_commonOverlay.draw();
  }
-@@ -385,6 +402,7 @@ namespace
+@@ -390,6 +407,7 @@ namespace
  
  void PlayScene::showAutoSyncSaveDialog()
  {
@@ -12516,7 +12918,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	const int32 offsetMs = m_gameMain.timingAdjustOffsetMs();
  	if (offsetMs == 0 || m_isAutoPlay || m_testPlayOption.has_value())
  	{
-@@ -397,6 +415,7 @@ void PlayScene::showAutoSyncSaveDialog()
+@@ -402,6 +420,7 @@ void PlayScene::showAutoSyncSaveDialog()
  	const String offsetStr = U"{:+}"_fmt(offsetMs);
  	const String message = I18n::Get(I18n::Play::AutoSyncSaveConfirm, offsetStr, currentOffset, newOffset);
  
@@ -12524,7 +12926,7 @@ index e1686ceaf6b11ab4e5860ccb9197ddbcf38c2198..ee082fbb1d36738db034ec3e91895d81
  	const auto result = MessageBoxUtils::ShowYesNo(message, MessageBoxStyle::Question);
  	if (result == MessageBoxResult::OK)
  	{
-@@ -414,14 +433,22 @@ void PlayScene::showAutoSyncSaveDialog()
+@@ -419,14 +438,22 @@ void PlayScene::showAutoSyncSaveDialog()
  
  Co::Task<void> PlayScene::fadeOut()
  {
@@ -14184,7 +14586,7 @@ index b548311c2eb94bb2cbd5f59d1b5830068ca8a959..e9936a7524921e705215325c209bdd1b
 +#endif
  }
 diff --git a/kshootmania/src/Scenes/Select/SelectMenu.cpp b/kshootmania/src/Scenes/Select/SelectMenu.cpp
-index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4ac0fe37d2 100644
+index adf5f7a3df15dfbe05fe78282b1a1e2a198dd0c9..c2fc7d2de26526317dfd0e992d40b2529a0356d9 100644
 --- a/kshootmania/src/Scenes/Select/SelectMenu.cpp
 +++ b/kshootmania/src/Scenes/Select/SelectMenu.cpp
 @@ -1,4 +1,6 @@
@@ -14363,7 +14765,8 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
 -	if (m_folderState.sortMode == SelectFolderState::SortMode::kLevel)
 +	bool failed = false;
 +	try
-+	{
+ 	{
+-		result = openDirectoryWithLevelSort(directoryPath, checkFileChanges);
 +		if (m_folderState.sortMode == SelectFolderState::SortMode::kLevel)
 +		{
 +			result = openDirectoryWithLevelSort(directoryPath, checkFileChanges);
@@ -14372,18 +14775,17 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
 +		{
 +			result = openDirectoryWithNameSort(directoryPath, checkFileChanges);
 +		}
-+	}
+ 	}
+-	else
 +	catch (const std::bad_alloc&) { throw; }
 +	catch (const std::exception& error)
  	{
--		result = openDirectoryWithLevelSort(directoryPath, checkFileChanges);
+-		result = openDirectoryWithNameSort(directoryPath, checkFileChanges);
 +		m_directoryLoadErrorPending = SongLoadDiagnostics::Write(U"open directory", directoryPath, error);
 +		failed = true;
- 	}
--	else
++	}
 +	catch (const Error& error)
- 	{
--		result = openDirectoryWithNameSort(directoryPath, checkFileChanges);
++	{
 +		m_directoryLoadErrorPending = SongLoadDiagnostics::Write(U"open directory", directoryPath, error.what());
 +		failed = true;
  	}
@@ -14532,7 +14934,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  	}
  }
  
-@@ -1044,6 +1112,25 @@ void SelectMenu::restoreSavedFolder(StringView savedDirectory, int32 cursor, int
+@@ -1056,6 +1124,25 @@ void SelectMenu::restoreSavedFolder(StringView savedDirectory, int32 cursor, int
  		openDirectory(U"", PlaySeYN::No);
  	}
  
@@ -14558,7 +14960,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  	resetSongInfoTextDisplayTimer();
  	refreshContentCanvasParams();
  	refreshSongPreview();
-@@ -1058,7 +1145,7 @@ void SelectMenu::openFolderAfterLoading(const Array<FilePath>& directoryPaths, C
+@@ -1070,7 +1157,7 @@ void SelectMenu::openFolderAfterLoading(const Array<FilePath>& directoryPaths, C
  	}
  
  	SelectMenuCacheDb::Loader loader{ directoryPaths.filter([](FilePathView path) { return FileSystem::IsDirectory(path); }), checkFileChanges.getBool() };
@@ -14567,7 +14969,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  	if (loader.isFinished())
  	{
  		fnOpenFolder();
-@@ -1092,6 +1179,12 @@ SelectMenu::~SelectMenu()
+@@ -1104,6 +1191,12 @@ SelectMenu::~SelectMenu()
  
  void SelectMenu::update(SongPreviewOnlyYN songPreviewOnly)
  {
@@ -14580,7 +14982,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  	if (songPreviewOnly)
  	{
  		// 楽曲プレビューのみ更新
-@@ -1146,6 +1239,13 @@ void SelectMenu::update(SongPreviewOnlyYN songPreviewOnly)
+@@ -1158,6 +1251,13 @@ void SelectMenu::update(SongPreviewOnlyYN songPreviewOnly)
  			playShakeUpTween();
  		}
  		refreshContentCanvasParams();
@@ -14594,7 +14996,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  		refreshSongPreview();
  	}
  
-@@ -1998,9 +2098,9 @@ bool SelectMenu::openAllFolderWithNameSort(CheckFileChangesYN checkFileChanges)
+@@ -2058,9 +2158,9 @@ bool SelectMenu::openAllFolderWithNameSort(CheckFileChangesYN checkFileChanges)
  	}
  
  	allSongEntries.sort_by([](const SelectCachedSongEntry& a, const SelectCachedSongEntry& b)
@@ -14607,7 +15009,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  
  	// 曲の項目を追加
  	for (const auto& entry : allSongEntries)
-@@ -2166,9 +2266,9 @@ bool SelectMenu::openFavoriteFolderWithNameSort(FilePathView specialPath)
+@@ -2226,9 +2326,9 @@ bool SelectMenu::openFavoriteFolderWithNameSort(FilePathView specialPath)
  
  	// 名前(小文字変換)の昇順でソート
  	favoriteSongInfos.sort_by([](const FavoriteSongInfo& a, const FavoriteSongInfo& b)
@@ -14620,7 +15022,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  
  	// 項目を追加
  	for (const auto& favoriteSongInfo : favoriteSongInfos)
-@@ -2427,14 +2527,17 @@ Array<FilePath> SelectMenu::getSortedFolderPaths() const
+@@ -2487,14 +2587,17 @@ Array<FilePath> SelectMenu::getSortedFolderPaths() const
  	Array<FilePath> normalDirectories;
  	for (const auto& path : searchPaths)
  	{
@@ -14643,7 +15045,7 @@ index 4e9f8b98ee81ae1af65abf726a0713863e7e0aa1..cd21cc89aa97377904e22f5c7f082e4a
  	// ソート済みの通常ディレクトリを追加
  	folderPaths.append(normalDirectories);
 diff --git a/kshootmania/src/Scenes/Select/SelectMenu.hpp b/kshootmania/src/Scenes/Select/SelectMenu.hpp
-index da11d88d24ef8f6f2420ee35936fd1add6567104..6712f664f0e2977fe876e0c28f49ba656c4fab65 100644
+index 678172c93eb5f95a72d28b5358a3ec05ce75b932..13acac171005b69bec795db62ee5f3c159274cff 100644
 --- a/kshootmania/src/Scenes/Select/SelectMenu.hpp
 +++ b/kshootmania/src/Scenes/Select/SelectMenu.hpp
 @@ -1,6 +1,7 @@
@@ -14654,7 +15056,7 @@ index da11d88d24ef8f6f2420ee35936fd1add6567104..6712f664f0e2977fe876e0c28f49ba65
  #include "SelectHighScoreCache.hpp"
  #include "UI/ArrayWithLinearMenu.hpp"
  #include "SelectDifficultyMenu.hpp"
-@@ -70,6 +71,8 @@ private:
+@@ -78,6 +79,8 @@ private:
  
  	SelectFolderState m_folderState;
  
@@ -14663,7 +15065,7 @@ index da11d88d24ef8f6f2420ee35936fd1add6567104..6712f664f0e2977fe876e0c28f49ba65
  	bool m_searchActive = false;
  
  	String m_searchQuery;
-@@ -142,6 +145,10 @@ private:
+@@ -163,6 +166,10 @@ private:
  
  	void refreshContentCanvasParams();
  
@@ -14675,7 +15077,7 @@ index da11d88d24ef8f6f2420ee35936fd1add6567104..6712f664f0e2977fe876e0c28f49ba65
  	void refreshTranslitFadeRates();
  
 diff --git a/kshootmania/src/Scenes/Select/SelectMenuCacheDb.cpp b/kshootmania/src/Scenes/Select/SelectMenuCacheDb.cpp
-index b78e42719cc25be821c7ff4798ba07cc21542a41..cfee775ed3474a3a23ac47287846dd6b4ee8f9f4 100644
+index b78e42719cc25be821c7ff4798ba07cc21542a41..da46c76c3e5cc68445bbab4f2a7bb01aca257e1a 100644
 --- a/kshootmania/src/Scenes/Select/SelectMenuCacheDb.cpp
 +++ b/kshootmania/src/Scenes/Select/SelectMenuCacheDb.cpp
 @@ -1,4 +1,6 @@
@@ -14708,7 +15110,7 @@ index b78e42719cc25be821c7ff4798ba07cc21542a41..cfee775ed3474a3a23ac47287846dd6b
  	{
  		const FilePath songsParentPath = FileSystem::ParentPath(FsUtils::SongsDirectoryPath());
 -		return FileSystem::PathAppend(FileSystem::PathAppend(songsParentPath, U"cache"), U"songs_index");
-+		return FileSystem::PathAppend(FileSystem::PathAppend(FileSystem::PathAppend(songsParentPath, U"cache"), U"songs_index"), U"v5-ksm220");
++		return FileSystem::PathAppend(FileSystem::PathAppend(FileSystem::PathAppend(songsParentPath, U"cache"), U"songs_index"), U"v5-ksm230");
  	}
  
  	FilePath CacheDirectoryPath(FilePathView directoryPath)
@@ -14925,7 +15327,7 @@ index b78e42719cc25be821c7ff4798ba07cc21542a41..cfee775ed3474a3a23ac47287846dd6b
  		{
  			return m_phase == Phase::kFinished;
 diff --git a/kshootmania/src/Scenes/Select/SelectScene.cpp b/kshootmania/src/Scenes/Select/SelectScene.cpp
-index ab99676ba85153da1fbe427e70b4f5671aad6d5f..87abf573476e24a7b32bba3e7ea5172965a30aea 100644
+index f793860312b557cbba91dd18c807d17924d0daf7..b5e3df3f1b708e0665e025ad55cbe366ade905a8 100644
 --- a/kshootmania/src/Scenes/Select/SelectScene.cpp
 +++ b/kshootmania/src/Scenes/Select/SelectScene.cpp
 @@ -1,4 +1,6 @@

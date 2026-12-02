@@ -221,6 +221,7 @@ JudgeSettingOverlay::JudgeSettingOverlay()
 	info.assistTickMode = static_cast<AssistTickMode>(Clamp(ConfigIni::GetInt(ConfigIni::Key::kAssistTick), 0, 2));
 	info.playOption.judgeSetting = m_session;
 	info.playOption.movieEnabled = false;
+	info.playOption.bgBrightness = Clamp(ConfigIni::GetInt(ConfigIni::Key::kBGBrightness, 100), 0, 100) / 100.0;
 	info.playOption.autoSyncMode = AutoSyncMode::kOff;
 	info.playOption.globalOffsetMs = ConfigIni::GetInt(ConfigIni::Key::kGlobalOffset);
 	info.playOption.audioProcDelayMs = ConfigIni::GetInt(ConfigIni::Key::kAudioProcDelay);

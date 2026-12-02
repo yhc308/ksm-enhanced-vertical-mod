@@ -1,0 +1,119 @@
+# KSM 2.3.0 migration and native compatibility
+
+This document describes the 2.3.0 integration and its verification boundaries. Source integration is not, by itself, evidence that every rendering, audio, or performance condition has passed. Measured results belong in the verification section below.
+
+## Baselines and isolation
+
+- Previous upstream: KSM 2.2.0, `63d6546808fe3afad4469f3e4d12ca85145650d8`.
+- New upstream: KSM 2.3.0, `5f654dd8f087adc3acdf326ce9b2158a073a3f7d`.
+- Previous mod source: `74251c100bf7f8b98d6d9285107469e065c5ef76`.
+- Integration branch: `feature/ksm-2.3.0`, in the separate `ksm-enhanced-vertical-230` worktree.
+- Existing 2.1.0 and 2.2.0 development folders, installed games, user records, and published packages are separate baselines. They are not migration test targets.
+
+The project policy remains [UPSTREAM_UPDATE_POLICY.md](UPSTREAM_UPDATE_POLICY.md). Source integration, remote publication, and release publication are separate operations.
+
+## Compatibility principle
+
+**Authored upstream 2.3.0 behavior takes priority.** Native horizontal KSM 2.3.0 is the reference for chart semantics. The vertical layout preserves those semantics within its existing geometry and HUD arrangement; it does not replace authored effects with a stationary or simplified scene merely to retain the old appearance.
+
+Independent highway and judgment-line rotation may intentionally separate the line and highway on screen. Explicit `rotation_deg_jdgline` events must work. The timing projection must not introduce an extra judgment-line rotation just to force visual alignment. Judgment clocks, user offsets, and score meaning are not adjusted to compensate for authored camera effects.
+
+## Upstream features and mod integration
+
+| Upstream behavior | Integration requirement and implementation |
+|---|---|
+| Independent highway, judgment-line, and background-layer rotations | Keep separate camera fields through parsing, camera evaluation, and drawing. Vertical arrival fitting uses its shared reference transform; actual lane and judgment-line drawing retain their independent authored transforms. |
+| `highway_wipe` | Keep the native sign convention, texture partition, and masked note/beam behavior. Apply mod note thickness and beam length before intersecting the displayed span with the wipe interval. A shorter beam must not move the wipe boundary. |
+| Custom camera definitions, timed events, and slam events | Use the upstream parser and `CamPatternCustom` evaluator. Preserve event duration, scale, overlapping timed events, direction flipping, and `slam_shake` semantics. Propagate the laser-inversion arrangement to judgment handling. |
+| Spin count and half-spin angle | Preserve the new authored count/angle parameters. They affect the highway according to the native pattern; they do not automatically multiply the independent judgment-line oscillation or background spin. |
+| Legacy zoom compatibility | Keep pre-167 zoom relaxation in the camera system, add custom pattern values in authored units, and apply the native legacy conversion at the highway geometry boundary. Avoid scaling camera values before custom patterns are added. |
+| Full-screen and panel movies | Preserve panel/behind-layer/in-front-of-layer placement, loop, offset, opacity, blend mode, scale, and screen-height-based X/Y placement. Retain the native asynchronous frame reader and buffered texture updates. |
+| Movie/background composition | Draw background, behind-layer movie, layer, front-of-layer movie, then master background dimming before the lane/HUD. The existing mod BG1/BG2 controls remain separate from the upstream master background brightness. |
+| Native folder-search and parser changes | Retain upstream selection and parser behavior alongside the mod's Unicode/path handling and additional score metadata. The 2.3.0 selection cache uses its own versioned location, so an older cache is not silently reused. |
+| IR chart identity | Preserve native 2.3.0 filtering. Direct movie/layer cosmetic parameters are excluded; highway/judgment-line effects, wipe, custom camera invocations, and `#define_cam` definitions remain relevant to identity. No blanket removal of all `#define` lines is reintroduced. |
+
+## Intentional details
+
+### Layer rotation and mod background effects
+
+`rotationDegLayer` is an explicitly authored rotation. `spinDegForLayer` is the native spin/half-spin animation contribution. They are separate values.
+
+The existing layer spin switch applies to the native spin contribution, and the layer tilt switch applies to tilt. Neither suppresses explicit `rotationDegLayer`. The mod's depth-animation switch controls its added warp; disabling that warp does not disable authored camera events.
+
+Movie tilt/spin follows the movie's own rotation flags. An explicit background-layer rotation does not automatically rotate the movie. Full-screen movies use their authored screen-height coordinates and aspect ratio in both layouts; the mod background depth warp is not applied to video frames.
+
+### Movie enablement and pre-start time
+
+Panel and full-screen movies retain the native enablement conditions. Full-screen background placement also follows the native background-visibility setting. Movie availability participates in the native pre-start choice: 4.4 seconds when a movie is present, otherwise 3.4 seconds. This choice is used by the mod's progress presentation as well as the game lifecycle; it is not an input-offset correction.
+
+### Skin masks
+
+The new key-beam masks are functional stencil data. A valid user mask can be used, but missing, unreadable, or undersized masks fall back to a valid base mask. The Yellow missing-image diagnostic must not become mask data and change which pixels are visible. Mask resolution is cached at resource refresh rather than rescanning the filesystem every frame.
+
+Existing skins can omit the new masks. Ordinary image selection and missing-image behavior remain separate from this functional-mask rule.
+
+### Repeating judgment-setting charts
+
+The mod's repeating judgment-setting mode rewinds the chart without reconstructing every game object. It therefore explicitly resets mutable camera-pattern invocation state at loop restart.
+
+`CamPatternMain::reset()` forwards to spin, half-spin, swing, and custom patterns. It clears previous slam invocations and per-loop duplicate-invocation tracking. Chart definitions, timed event schedules, cached definition lengths, and inversion settings remain intact. This allows the same slam to trigger on the next loop without replaying a stale invocation merely because the old timestamp is reached again. Ordinary forward playback keeps the native behavior.
+
+### Record compatibility
+
+The migration keeps the mod's EX/APS behavior and original/additional score-file compatibility. IR identity and local score storage are different concerns: the native IR hash exclusions do not authorize rewriting existing score files or discarding the EX theoretical maximum. Actual record preservation must be verified with isolated file fixtures and installer tests.
+
+### Preview movie timeline
+
+The viewport replaces its graphics object when playback restarts or skin resources reload. That replacement must call `prepareMovie()` before its first update, just as ordinary gameplay does. Without preparation, a nonzero authored movie offset and effective user offset are lost in the replacement renderer. The migration restores this preparation step; it does not change the audio clock or user offset.
+
+Diagnostic-only read access records the real stored movie start time through start, graphics reload, and preview reset. The authored regression uses `vo=-1250` and an effective global offset of `+125ms`, so the independently expected start is `1.125s`. Both full-screen and panel movies use this check. Diagnostic overrides require the isolated fixture marker and never alter a user's saved configuration.
+
+## Verification coverage added
+
+These are test targets and their intended evidence, not a claim that every target has already passed:
+
+- `tests/TestMigration230Camera.cpp`: parse real KSH text, evaluate independent camera axes and custom patterns, test inversion/direction, native spin parameters, loop reset/retrigger, and raw legacy zoom before geometry conversion.
+- `tests/TestMigration230Graphics.cpp`: project the movie transform at five horizontal/vertical resolutions, three video aspect ratios, and three scales; compare against independently specified screen-space placement.
+- `tests/TestMigration230Highway.cpp`: native wipe partitions, scaled key-beam and note intersections, and functional skin-mask fallback/cache behavior.
+- `tests/TestMigration230Records.cpp`: invoke public `IRHash::Calculate` on actual Unicode-path files; check cosmetic exclusions, gameplay/camera inclusion, BOM handling, and KSON/canonical-KSH agreement.
+- `tests/TestMigration230Select.cpp`: exercise real folder search, Unicode favorites, query narrowing/broadening, and EX maximum retention through the menu API. Actual Ctrl+F/dialog input and five-language scrolling remain separate UI coverage.
+- `tests/PrepareMigration230Fixtures.py`, `tests/Migration230RenderFixture.hpp`, and `tests/RunSilent230.py`: authored chart/movie fixtures for isolated rendered-scene checks, including actual `GameMain` and viewport-preview paths.
+- Existing EX, APS, settings, skin, Unicode/path, audio-mock, and installation preservation tests remain required where applicable.
+
+The unit tests do not seed final camera values to simulate a successful parser or pattern evaluation. Geometry calculations and rendered screenshots cover different layers of the implementation. A matching formula alone does not demonstrate matching final pixels.
+
+## Installer boundary
+
+The installer and `compatibility/targets.json` still target KSM 2.2.0. **They are not a KSM 2.3.0 installer and must not be packaged or presented as one for this trial.** Changing the game source version does not change the installer contract. A separate 2.3.0 compatibility profile, payload, update/removal policy, and isolated preservation tests are required before a 2.3.0 installer can be distributed. No installer migration is claimed in this document.
+
+## Automated source checks
+
+`scripts/VerifyMigration230.py` checks the pinned upstream/libkson revisions, dependency patch integrity and application, game version/title, native new-image bytes, native source paths, and native test-case names. `.github/workflows/migration230.yml` runs those SDK-free checks on `feature/ksm-2.3.0`. The previous 2.2.0 workflow remains separate. Passing these checks does not mean the C++ tests, renderer, installer, or audio hardware have passed.
+
+## Silent validation and remaining limits
+
+Validation must remain silent and must not steal focus or overlay the user's active display. Diagnostic execution uses isolated resources and the established silent-host/mock-audio procedure. A failed mock initialization must not fall back to real WASAPI/ASIO output.
+
+- Mock audio does not measure physical WASAPI/TOPPING ASIO output latency, audible synchronization, device resets, or sound quality. The prior device-specific ASIO adjustment is retained behavior, not a newly measured universal latency value.
+- WARP or off-screen rendering can validate rendering paths and image content; it cannot establish hardware-GPU frame-time or OBS-load performance parity.
+- Movie decoder availability, WMV/MP4 fallback, frame readiness, looping, end-of-stream, and shutdown require actual integration results. A transform test alone does not validate decoding.
+- Synthetic authored fixtures do not establish compatibility with every community chart, font, skin, or movie codec.
+- No physical input-to-photon or input-to-audio latency result is implied by deterministic software tests.
+- Non-Windows builds and real-device playback require their own evidence.
+
+## Verification results
+
+Local Windows verification on 2026-12-02:
+
+- Ordinary Release build: `20261202-204007-311b5618`; diagnostics disabled. The normal EXE was built but was not launched against physical audio devices.
+- Silent render build: `20261202-203502-84a137ef`; private desktop, WARP, discard-only ASIO. The executable retained under `build/qa/` has the same verified SHA256 as its original build output.
+- Catch2: 91 cases, 92,787 assertions, zero failures/errors. Existing original tests and new migration tests ran together.
+- Standalone rolling-window/timer tests: 40,013 / 16 assertions passed. Python regression tests: 24 passed. Audio-mock scenarios: 11 passed (earlier integration build; audio sources were unchanged by the subsequent preview movie fix).
+- Four rendered suites passed: 14 authored cases in each layout, real gameplay and viewport captures, plus baseline brightness50 in each layout. Total: 60 PNGs, with hashes and actual camera/movie state recorded.
+- Both panel and full-screen movie start times remained 1.125 seconds through ordinary start and actual preview start/reload/reset for the nonzero-offset regression.
+- Master-brightness pixel comparison confirms background dimming and unchanged opaque score glyphs; see `reference/migration230-20261202/brightness-comparison.json`.
+- Static source checks retain 306 upstream game source paths, all 50 native test case names, and the four new native image bytes. Style checks pass for 83 added mod C++ files.
+
+Run `scripts/Build.ps1 -Configuration Release -Diagnostics`, `scripts/BuildUnitTests.ps1`, `scripts/RunAudioTests.ps1`, `scripts/RunHeadlessTests.cmd`, `scripts/VerifyMigration230.py`, and `tests/RunSilent230.py` with the verified official updater, discard-only mock and private host. The render runner accepts `--width`, `--height`, `--brightness`, and `--case` and records build hashes and actual runtime state.
+
+Machine-readable evidence and the Korean sample gallery are under `reference/migration230-20261202/` (local generated artifacts, excluded from source commits). The silent tests do not establish pristine-upstream pixel parity, hardware performance, physical audio latency, or installer compatibility. No remote push or release was performed.

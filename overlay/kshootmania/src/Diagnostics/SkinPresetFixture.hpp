@@ -11,6 +11,18 @@
 
 namespace SkinFixture
 {
+#if KSM_ENABLE_DIAGNOSTICS
+	inline Optional<FilePath>& Migration230PreviewChart()
+	{
+		static Optional<FilePath> path;
+		return path;
+	}
+	inline Optional<int32>& Migration230PreviewGlobalOffsetMs()
+	{
+		static Optional<int32> offset;
+		return offset;
+	}
+#endif
 	inline bool Requested()
 	{
 		const auto& args = ModDiagnostics::Arguments();

@@ -2,6 +2,7 @@
 #include "DiagnosticArguments.hpp"
 #if KSM_ENABLE_DIAGNOSTICS
 #include "AudioTimingFixture.hpp"
+#include "../../../tests/Migration230RenderFixture.hpp"
 #include "AudioEndGameFixture.hpp"
 #include "ApsVideoFixture.hpp"
 #include "TimingHudFixture.hpp"
@@ -147,6 +148,20 @@ namespace DiagnosticRunner
 
 	bool RunAfterInputInitialization()
 	{
+		if (ModDiagnostics::Arguments().contains(U"--migration-230-render-test"))
+		{
+			try
+			{
+				Migration230RenderFixture::Run();
+			}
+			catch (const Error& error)
+			{
+				TextWriter{ FsUtils::GetResourcePath(U"migration230-failure.txt") }.writeln(error);
+			}
+			Vertical::OptionsPresentation::Reset();
+			ksmaudio::Terminate();
+			return true;
+		}
 		if (ModDiagnostics::Arguments().contains(U"--options-220-test"))
 		{
 			{

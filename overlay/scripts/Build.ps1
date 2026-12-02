@@ -19,7 +19,7 @@ try {
     if($LASTEXITCODE -ne 0){throw "MSBuild failed ($LASTEXITCODE); $output/build.log"}
     $exe=Join-Path $output 'ksm-enhanced-vertical.exe'
     if(-not(Test-Path -LiteralPath $exe)){throw 'Build did not produce the mod executable.'}
-    $state=[ordered]@{schemaVersion=1;buildId=$id;configuration=$Configuration;diagnostics=[bool]$Diagnostics;executable=$exe;sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash;sourceBase='vertical-asio-sync-skin';baseCommit='63d6546808fe3afad4469f3e4d12ca85145650d8'}
+    $state=[ordered]@{schemaVersion=1;buildId=$id;configuration=$Configuration;diagnostics=[bool]$Diagnostics;executable=$exe;sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash;sourceBase='vertical-asio-sync-skin';baseCommit='5f654dd8f087adc3acdf326ce9b2158a073a3f7d'}
     $temporary=Join-Path $root "build/latest-$id.tmp"
     $state|ConvertTo-Json|Set-Content -LiteralPath $temporary -Encoding UTF8
     Move-Item -LiteralPath $temporary -Destination (Join-Path $root 'build/latest.json') -Force

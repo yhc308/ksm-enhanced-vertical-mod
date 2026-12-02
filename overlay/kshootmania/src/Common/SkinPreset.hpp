@@ -72,6 +72,10 @@ namespace SkinPreset
 	void Activate(const Settings& settings);
 	bool Save(const Settings& settings);
 	FilePath Resolve(FilePathView logicalPath);
+	// Blend-control masks cannot use a solid Yellow diagnostic image. Prefer a
+	// valid selected mask, otherwise the original; absent/invalid originals give
+	// an empty path, preserving the upstream optional-mask behavior.
+	FilePath ResolveMask(FilePathView logicalPath, Size minimumSize);
 	Texture LoadTexture(FilePathView logicalPath, TextureDesc desc = TextureDesc::Unmipped);
 	void RegisterTextures();
 	inline constexpr double kVerticalLaserPercent = 100.0 * 8.0 / 11.0;

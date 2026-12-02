@@ -306,12 +306,23 @@ namespace
 	{
 		MusicGame::GameCreateInfo info;
 		info.chartFilePath = FsUtils::GetResourcePath(U"skin_preview/Preview_Piano.kson");
+#if KSM_ENABLE_DIAGNOSTICS
+		if (SkinFixture::Migration230PreviewChart())
+		{
+			if (!FileSystem::IsFile(FsUtils::GetResourcePath(U"migration230-fixture")))
+				throw Error{ U"Migration230 preview requires an isolated fixture" };
+			info.chartFilePath = *SkinFixture::Migration230PreviewChart();
+			info.playOption.diagnosticSession = true;
+			info.playOption.globalOffsetMs = SkinFixture::Migration230PreviewGlobalOffsetMs().value_or(0);
+		}
+#endif
 		if (!FileSystem::IsFile(info.chartFilePath))
 			throw Error{ I18n::Get(I18n::Mod::PreviewChartMissing, U"skin_preview/Preview_Piano.kson") };
 		info.playOption.skinPreview = true;
 		info.playOption.isAutoPlay = MusicGame::IsAutoPlayYN::Yes;
 		info.playOption.isAutoPlaySE = true;
-		info.playOption.movieEnabled = false;
+		info.playOption.movieEnabled = ConfigIni::GetInt(ConfigIni::Key::kBGMovie, static_cast<int32>(MovieMode::kOn)) == static_cast<int32>(MovieMode::kOn);
+		info.playOption.bgBrightness = Clamp(ConfigIni::GetInt(ConfigIni::Key::kBGBrightness, 100), 0, 100) / 100.0;
 		info.playOption.autoSyncMode = AutoSyncMode::kOff;
 		info.playOption.fastSlowMode = RuntimeConfig::LoadFastSlowModeFromConfigIni();
 		info.playOption.timingHud = RuntimeConfig::LoadTimingHudSettingsFromConfigIni();
@@ -366,6 +377,37 @@ SkinOverlay::~SkinOverlay()
 	if (!m_finished)
 		SkinPreset::Activate(m_original);
 }
+
+#if KSM_ENABLE_DIAGNOSTICS
+namespace
+{
+	void RequireMigration230PreviewFixture()
+	{
+		if (!SkinFixture::Migration230PreviewChart() || !FileSystem::IsFile(FsUtils::GetResourcePath(U"migration230-fixture")))
+			throw Error{ U"Migration230 preview diagnostics require an isolated fixture" };
+	}
+}
+
+Optional<double> SkinOverlay::movieStartTimeSecForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return m_game ? m_game->movieStartTimeSecForDiagnostics() : none;
+}
+
+void SkinOverlay::reloadPreviewForDiagnostics()
+{
+	RequireMigration230PreviewFixture();
+	if (m_game)
+		m_game->reloadPreviewGraphics();
+}
+
+void SkinOverlay::resetPreviewForDiagnostics(double chartTime)
+{
+	RequireMigration230PreviewFixture();
+	if (m_game)
+		m_game->resetPreview(chartTime);
+}
+#endif
 
 void SkinOverlay::changeSelection(int32 index)
 {
@@ -925,7 +967,7 @@ void SkinOverlay::updateFixture()
 				I18n::LoadLanguage(languages[language]);
 				for (const auto& entry : m_entries)
 					if (entry.folder == U"default")
-						SkinFixture::Check(entry.description == U"K-Shoot MANIA v2.2.0 default skin", U"skin description metadata stays English across language changes");
+						SkinFixture::Check(entry.description == U"K-Shoot MANIA v2.3.0 default skin", U"skin description metadata stays English across language changes");
 				for (const int32 field : { 1, 6, 7, 8 })
 				{
 					const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);

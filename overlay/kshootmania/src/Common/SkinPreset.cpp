@@ -11,6 +11,7 @@ namespace SkinPreset
 	{
 		Settings g_currentSettings;
 		HashTable<String, FilePath> g_resolvedImagePaths;
+		HashTable<String, FilePath> g_resolvedMaskPaths;
 		Array<String> g_registeredTextureNames;
 		template <class T>
 		T Read(const JSON& json, StringView key, const T& fallback)
@@ -170,6 +171,7 @@ namespace SkinPreset
 			settings.folder = U"default";
 		g_currentSettings = settings;
 		g_resolvedImagePaths.clear();
+		g_resolvedMaskPaths.clear();
 		noco::Asset::SetTextureLoader([](FilePathView path, noco::MipmapEnabledYN mip)
 									  {
 										  String normalized{ path };
@@ -210,6 +212,30 @@ namespace SkinPreset
 		return path;
 	}
 
+	FilePath ResolveMask(FilePathView logicalPath, Size minimumSize)
+	{
+		const String name = GetLogicalImagePath(logicalPath);
+		const String key = name + U":" + Format(minimumSize.x, U"x", minimumSize.y);
+		if (const auto it = g_resolvedMaskPaths.find(key); it != g_resolvedMaskPaths.end())
+			return it->second;
+		const auto base = FileSystem::PathAppend(GetBaseImageDirectory(), name);
+		const auto selected = g_currentSettings.folder == U"default" ? base : FileSystem::PathAppend(GetUserSkinDirectory(), g_currentSettings.folder + U"/" + name);
+		const auto usable = [minimumSize](FilePathView path)
+		{
+			if (!FileSystem::IsFile(path))
+				return false;
+			const Image image{ path };
+			return !image.isEmpty() && image.width() >= minimumSize.x && image.height() >= minimumSize.y;
+		};
+		FilePath path;
+		if (usable(selected))
+			path = selected;
+		else if (selected != base && usable(base))
+			path = base;
+		g_resolvedMaskPaths[key] = path;
+		return path;
+	}
+
 	Texture LoadTexture(FilePathView logicalPath, TextureDesc desc)
 	{
 		return Texture{ Resolve(logicalPath), desc };
@@ -217,6 +243,7 @@ namespace SkinPreset
 
 	void RegisterTextures()
 	{
+		g_resolvedMaskPaths.clear();
 		for (const auto& key : g_registeredTextureNames)
 			TextureAsset::Unregister(key);
 		g_registeredTextureNames.clear();
@@ -254,6 +281,7 @@ namespace SkinPreset
 		if (!imagesChanged)
 			return; // Numeric edits never re-register textures or disturb playback.
 		g_resolvedImagePaths.clear();
+		g_resolvedMaskPaths.clear();
 		noco::Asset::UnloadAllTextures();
 		RegisterTextures();
 	}

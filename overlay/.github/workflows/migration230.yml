@@ -1,0 +1,27 @@
+name: KSM 2.3.0 migration source checks
+on:
+  push:
+    branches: [feature/ksm-2.3.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python scripts/ApplyDependencyPatches.py
+      - run: python scripts/VerifyMigration230.py
+      - run: python -m unittest discover -s tests -p 'test_preview_trace_rules.py'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ksm230-source-contracts
+          path: build/migration230-source-checks.json
+          if-no-files-found: ignore
