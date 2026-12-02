@@ -15,6 +15,12 @@ namespace SkinPreset
 		Bottom,
 		Both
 	};
+	// Vertical movie presentation only; native movie visibility remains separate.
+	enum class MovieLayout
+	{
+		LaneReference = 0,
+		FillScreen = 1
+	};
 	enum class KeyBeamMode
 	{
 		Off,
@@ -59,6 +65,9 @@ namespace SkinPreset
 		IndicatorPortrait indicatorPortrait = IndicatorPortrait::Bottom;
 		bool indicatorLandscape = true;
 		KeyBeamMode keyBeamMode = KeyBeamMode::Normal;
+		MovieLayout movieLayout = MovieLayout::LaneReference;
+		// Local to the viewport preview; never changes config.ini backgroundmovie.
+		bool previewMovieEnabled = true;
 		void sanitize();
 		bool operator==(const Settings&) const = default;
 	};

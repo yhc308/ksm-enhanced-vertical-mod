@@ -27,10 +27,6 @@ namespace
 	{
 		return Portrait() ? Vertical::MenuContent::Rect().y - 10 * PortraitScale() : 0;
 	}
-	double PreviewTop()
-	{
-		return Portrait() ? 174 * PortraitScale() + ContentOffset() + 56 * Unit() : 216 * Unit();
-	}
 	RectF PresetPanel()
 	{
 		const double u = Unit(), left = Scene::Width() * 2.0 / 3.0;
@@ -76,7 +72,13 @@ namespace
 			row = 3;
 			break;
 		case 6:
+			row = 6;
+			break;
+		case 15:
 			row = 4;
+			break;
+		case 16:
+			row = 5;
 			break;
 		case 4:
 			col = 1;
@@ -104,6 +106,11 @@ namespace
 		}
 		return { 24 * u + col * (width + 16 * u), (Portrait() ? 84 * PortraitScale() : 76 * u) + row * (Portrait() ? 28 : 22) * u + ContentOffset(), width, (Portrait() ? 26 : 20) * u };
 	}
+	double PreviewTop()
+	{
+		const double original = Portrait() ? 174 * PortraitScale() + ContentOffset() + 56 * Unit() : 216 * Unit();
+		return Max(original, SettingRect(6).bottomY() + 10 * Unit());
+	}
 	RectF PolicyRect()
 	{
 		return SettingRect(1);
@@ -115,12 +122,13 @@ namespace
 	}
 	RectF OptionsRect()
 	{
-		const auto a = SettingRect(1), b = SettingRect(13);
-		return { a.x - 4 * Unit(), a.y - 3 * Unit(), b.br().x - a.x + 8 * Unit(), b.br().y - a.y + 6 * Unit() };
+		const auto a = SettingRect(1), b = SettingRect(13), c = SettingRect(6);
+		return { a.x - 4 * Unit(), a.y - 3 * Unit(), b.br().x - a.x + 8 * Unit(), Max(b.bottomY(), c.bottomY()) - a.y + 6 * Unit() };
 	}
 	constexpr std::array<int32, 7> NumericFields{ 2, 3, 4, 11, 5, 12, 13 };
-	constexpr std::array<int32, 12> OptionOrder{ 1, 7, 9, 2, 3, 6, 4, 11, 5, 8, 12, 13 };
-	constexpr std::array<int32, 15> FocusOrder{ 0, 1, 7, 9, 2, 3, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
+	constexpr std::array<int32, 6> ChoiceFields{ 1, 6, 7, 8, 15, 16 };
+	constexpr std::array<int32, 14> OptionOrder{ 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13 };
+	constexpr std::array<int32, 17> FocusOrder{ 0, 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
 	bool IsOptionField(int32 field)
 	{
 		return std::find(OptionOrder.begin(), OptionOrder.end(), field) != OptionOrder.end();
@@ -235,6 +243,10 @@ namespace
 				return { String{ I18n::Get(I18n::Mod::DepthLabel) }, String{ I18n::Get(I18n::Mod::NotImplemented) }, 0, 0 };
 			return { String{ I18n::Get(I18n::Mod::DepthLabel) }, depth ? U"On" : U"Off", static_cast<int32>(depth), 1 };
 		}
+		if (field == 15)
+			return { String{ I18n::Get(I18n::Mod::MovieLayoutLabel) }, String{ I18n::Get(settings.movieLayout == SkinPreset::MovieLayout::LaneReference ? I18n::Mod::MovieLayoutLaneReference : I18n::Mod::MovieLayoutFillScreen) }, static_cast<int32>(settings.movieLayout), 1 };
+		if (field == 16)
+			return { String{ I18n::Get(I18n::Mod::PreviewMovieLabel) }, String{ I18n::Get(settings.previewMovieEnabled ? I18n::Mod::PreviewMovieShow : I18n::Mod::PreviewMovieHide) }, static_cast<int32>(settings.previewMovieEnabled), 1 };
 		return { String{ I18n::Get(I18n::Mod::KeyBeamLabel) }, BeamText(settings.keyBeamMode), static_cast<int32>(settings.keyBeamMode) - 1, 4 };
 	}
 	bool ChoiceArrowEnabled(const ChoiceInfo& choice, bool right)
@@ -407,6 +419,36 @@ void SkinOverlay::resetPreviewForDiagnostics(double chartTime)
 	if (m_game)
 		m_game->resetPreview(chartTime);
 }
+void SkinOverlay::adjustValueForDiagnostics(int32 field, int32 delta)
+{
+	RequireMigration230PreviewFixture();
+	adjustValue(field, delta);
+}
+bool SkinOverlay::dirtyForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return dirty();
+}
+void SkinOverlay::closeForDiagnostics(bool save)
+{
+	RequireMigration230PreviewFixture();
+	close(save);
+}
+double SkinOverlay::previewTimeForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return m_game ? m_game->previewTime() : 0.0;
+}
+double SkinOverlay::layerEpochForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return m_game ? m_game->layerEpochForDiagnostics() : 0.0;
+}
+double SkinOverlay::moviePreStartOffsetForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return m_game ? m_game->moviePreStartOffsetForDiagnostics() : 0.0;
+}
 #endif
 
 void SkinOverlay::changeSelection(int32 index)
@@ -447,6 +489,17 @@ void SkinOverlay::adjustValue(int32 field, int32 delta)
 {
 	if (delta == 0 || (!Portrait() && (field == 7 || field == 9)))
 		return;
+	if (field == 15 || field == 16)
+	{
+		const auto previous = m_draft;
+		if (field == 15)
+			m_draft.movieLayout = static_cast<SkinPreset::MovieLayout>(Clamp(static_cast<int32>(m_draft.movieLayout) + delta, 0, 1));
+		else
+			m_draft.previewMovieEnabled = Clamp(static_cast<int32>(m_draft.previewMovieEnabled) + delta, 0, 1) != 0;
+		if (m_draft != previous)
+			refreshSkin(); // Rebuild video resources, preserving the preview clock.
+		return;
+	}
 	if (field == 1)
 	{
 		const auto value = delta > 0 ? SkinPreset::MissingMode::Error : SkinPreset::MissingMode::Default;
@@ -863,7 +916,7 @@ void SkinOverlay::update()
 			}
 		}
 	}
-	for (const int32 field : { 1, 6, 7, 8 })
+	for (const int32 field : ChoiceFields)
 	{
 		const auto hit = ChoiceRow(field);
 		const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
@@ -968,7 +1021,7 @@ void SkinOverlay::updateFixture()
 				for (const auto& entry : m_entries)
 					if (entry.folder == U"default")
 						SkinFixture::Check(entry.description == U"K-Shoot MANIA v2.3.0 default skin", U"skin description metadata stays English across language changes");
-				for (const int32 field : { 1, 6, 7, 8 })
+				for (const int32 field : ChoiceFields)
 				{
 					const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
 					const auto row = ChoiceRow(field);
@@ -980,11 +1033,11 @@ void SkinOverlay::updateFixture()
 					if (field == 9)
 						continue;
 					const auto layout = SettingLayout(field);
-					const auto& reference = SettingLayout(field == 1 || field == 2 || field == 3 || field == 6 || field == 7 ? 1 : 4);
+					const auto& reference = SettingLayout(field == 1 || field == 2 || field == 3 || field == 6 || field == 7 || field == 15 || field == 16 ? 1 : 4);
 					SkinFixture::Check(layout.colon.x == reference.colon.x && layout.label.rightX() < layout.colon.x && layout.value.x > layout.colon.rightX(), U"column colon and independent title/value regions align");
 					SkinFixture::Check(layout.value.rightX() < AdjustRect(field, false).x, U"values cannot overlap button pair");
 				}
-				for (const int32 field : { 1, 6, 7, 8 })
+				for (const int32 field : ChoiceFields)
 				{
 					const auto choice = Choice(field, m_draft, m_depthDraft.backgroundDepthEnabled);
 					for (const bool right : { false, true })
@@ -1036,9 +1089,9 @@ void SkinOverlay::updateFixture()
 			I18n::LoadLanguage(originalLanguage);
 			SkinFixture::Check(TabFocus(0, false) == 1 && TabFocus(1, false) == 14 && TabFocus(14, false) == 10 && TabFocus(10, false) == 0, U"Tab cycles list-options-help-back");
 			SkinFixture::Check(TabFocus(5, false) == 14 && TabFocus(8, true) == 0 && TabFocus(10, true) == 14, U"Tab treats all options as one region and resets on entry");
-			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == 6 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
+			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == 15 && StepFocus(15, 1) == 16 && StepFocus(16, 1) == 6 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
 			SkinFixture::Check(SettingRect(6).x == PolicyRect().x && SettingRect(8).x > SettingRect(6).x, U"two-column option order");
-			SkinFixture::Check(SettingRect(5).br().y < PreviewTop() && OptionsRect().y >= Vertical::MenuContent::Rect().y, U"option grid stays above preview inside letterbox");
+			SkinFixture::Check(OptionsRect().bottomY() < PreviewTop() && OptionsRect().y >= Vertical::MenuContent::Rect().y, U"option grid stays above preview inside letterbox");
 			{
 				Vertical::DiagnosticInputReplay::Session replay;
 				const int32 oldType = ConfigIni::GetInt(ConfigIni::Key::kLaserInputType);
@@ -1098,7 +1151,7 @@ void SkinOverlay::updateFixture()
 			const auto& columnOrder = OptionOrder;
 			for (size_t i = 0; i + 1 < columnOrder.size(); ++i)
 				SkinFixture::Check(StepOptionFocus(columnOrder[i], 1) == columnOrder[i + 1] && StepOptionFocus(columnOrder[i + 1], -1) == columnOrder[i], U"up/down follows left column then right column");
-			for (const int32 field : { 1, 6, 7, 8 })
+			for (const int32 field : ChoiceFields)
 			{
 				if (field == 7 && !Portrait())
 				{
@@ -1415,7 +1468,7 @@ void SkinOverlay::draw() const
 			AdjustSymbol(rect, button == 1);
 		}
 	}
-	for (const int32 field : { 1, 6, 7, 8 })
+	for (const int32 field : ChoiceFields)
 	{
 		const auto rect = ChoiceRow(field);
 		if (m_focus == field)

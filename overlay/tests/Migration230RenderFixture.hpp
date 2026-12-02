@@ -28,14 +28,20 @@ namespace Migration230RenderFixture
 			throw Error{ U"Migration230 refuses physical audio: discard-only mock required" };
 		struct Restore
 		{
+			SkinPreset::Settings settings = SkinPreset::Current();
 			~Restore()
 			{
+				SkinPreset::Activate(settings);
 				GaugePresentation::FixtureStep().reset();
 				GaugePresentation::FixtureChartTime().reset();
 				SkinFixture::Migration230PreviewChart().reset();
 				SkinFixture::Migration230PreviewGlobalOffsetMs().reset();
 			}
 		} restore;
+		auto captureSettings = SkinPreset::Current();
+		captureSettings.movieLayout = SkinPreset::MovieLayout::FillScreen;
+		captureSettings.previewMovieEnabled = true;
+		SkinPreset::Activate(captureSettings); // Preserve the original migration capture baseline.
 		GaugePresentation::FixtureStep() = 1.0 / 60.0;
 		TextWriter report{ FsUtils::GetResourcePath(U"migration230-render.txt") };
 		const auto check = [&](bool ok, const String& label)
@@ -59,6 +65,7 @@ namespace Migration230RenderFixture
 		metadata[U"height"] = size.y;
 		metadata[U"vertical"] = GameRender::VerticalEnabled();
 		metadata[U"bgBrightness"] = ConfigIni::GetInt(ConfigIni::Key::kBGBrightness, 100);
+		metadata[U"movieLayout"] = U"FillScreen";
 		int count = 0;
 		for (const auto& item : manifest[U"cases"].arrayView())
 		{

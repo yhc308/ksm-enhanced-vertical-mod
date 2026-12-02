@@ -42,6 +42,16 @@ The existing layer spin switch applies to the native spin contribution, and the 
 
 Movie tilt/spin follows the movie's own rotation flags. An explicit background-layer rotation does not automatically rotate the movie. Full-screen movies use their authored screen-height coordinates and aspect ratio in both layouts; the mod background depth warp is not applied to video frames.
 
+### Vertical movie layout
+
+The vertical **Lane reference** layout maps the two endpoints of the neutral highway's far/top edge from the fixed default horizontal camera to the fixed default portrait camera. Their projected width determines one uniform scale; their midpoint determines translation. The reference uses the modern neutral highway mesh, including its visible-width UV correction. It does not use the judgment line as an alignment target, and it does not follow live chart zoom, tilt, spin, or user camera-layout changes.
+
+For a screen point `p`, the mapping is `portraitFarCenter + scale * (p - horizontalFarCenter)`. Applying this after the chart's X/Y/scale preserves the video's aspect and its composition relative to the far edge. At 720×1280, the neutral scale is approximately `0.47568833`: an unscaled video is about `608.88` pixels high, centered at approximately `(360, 592.66)`. Both far-edge endpoints align at Y=`448`; these are geometry-derived values, not a chart-specific timing correction.
+
+For authored movie tilt/spin, the native billboard is rotated around the original world-Z pivot first, then its projected image receives the same similarity. The camera-coordinate conversion preserves depth while applying `x'=a*x+b*z`, `y'=a*y+c*z`, `z'=z`; the constant conversion is prepared once. Merely moving a portrait rotation pivot would not preserve the native perspective and orbit. At 720×1280 the correctly mapped native movie pivot is near Y=`569.86`, rather than the portrait layer's Y=`448` pivot. Only the movie uses this conversion; lane, judgment-line, and background-layer pivots are unchanged.
+
+**Fill screen** uses the identity layout, retaining the native screen-height-based video size and offsets. Neither mode stretches aspect ratio or changes playback time. The extra mapping applies to the full-screen video image only; panel movies and horizontal mode retain their existing layout. Authored movie rotation flags and independent chart camera effects remain separate from this fixed reference placement.
+
 ### Movie enablement and pre-start time
 
 Panel and full-screen movies retain the native enablement conditions. Full-screen background placement also follows the native background-visibility setting. Movie availability participates in the native pre-start choice: 4.4 seconds when a movie is present, otherwise 3.4 seconds. This choice is used by the mod's progress presentation as well as the game lifecycle; it is not an input-offset correction.
@@ -117,3 +127,22 @@ Local Windows verification on 2026-12-02:
 Run `scripts/Build.ps1 -Configuration Release -Diagnostics`, `scripts/BuildUnitTests.ps1`, `scripts/RunAudioTests.ps1`, `scripts/RunHeadlessTests.cmd`, `scripts/VerifyMigration230.py`, and `tests/RunSilent230.py` with the verified official updater, discard-only mock and private host. The render runner accepts `--width`, `--height`, `--brightness`, and `--case` and records build hashes and actual runtime state.
 
 Machine-readable evidence and the Korean sample gallery are under `reference/migration230-20261202/` (local generated artifacts, excluded from source commits). The silent tests do not establish pristine-upstream pixel parity, hardware performance, physical audio latency, or installer compatibility. No remote push or release was performed.
+
+## Viewport movie preferences (2.3 trial)
+
+Viewport Custom adds two settings in all five supported UI languages:
+
+- **Portrait video: Lane aligned / Fill screen**. Lane aligned is the default for missing or invalid saved values. The setting affects full-screen portrait movies only; horizontal and panel movies retain native geometry.
+- **Preview video: Show / Hide**. Hide prevents the viewport from opening either movie decoder. It does not alter the native MOVIE switch or ordinary gameplay. Native MOVIE OFF always takes priority over preview Show.
+
+The native MOVIE ON/OFF remains in the song-select BT-C panel. No redundant opacity setting is added. These preferences are stored as optional `movieLayout` (`lane-reference` or `fill-screen`) and `previewMovieEnabled` fields in `skin_preset.json`; older settings load with Lane aligned and Show. The existing save, cancel, error recovery, and skin selection remain shared.
+
+A changed video preference replaces preview graphics at the current chart time with the authored movie offset prepared again. The audio/chart clock and background animation epoch are preserved. The preview remains a uniformly scaled full game view at fixed OMod450. Additional rows use the existing colon, centered-value, and button layout; the preview starts below the complete option grid.
+
+`tests/TestViewportMovieSettings.cpp` covers defaults, malformed/legacy fields and persisted combinations with the native switches. `tests/MovieOptionsFixture.hpp` invokes the real viewport handlers and decoder lifecycle in an owned silent runtime. `tests/RunSilent230.py --movie-options` exercises the behavior and captures; `--movie-options-ui-only` captures all five menu languages without repeating the lifecycle suite. `tests/PublishMovieOptionsSamples.py` publishes only hash-verified, same-build outputs. These are integration checks, not physical-button E2E or hardware performance measurements.
+
+### Viewport option verification build
+
+The ordinary Release build is `20261202-213617-2a2e652e` (diagnostics disabled); the silent diagnostic counterpart is `20261202-213253-026bf1cc`. Catch2 passed 100 cases / 93,393 assertions with zero failures or errors, and all 24 Python source regressions passed. The geometry comparison distinguishes float camera precision (less than 0.01 pixel from the independent double oracle) from actual far-edge correspondence (less than 0.00001 pixel).
+
+The two complete option integration runs at 720×1280 and 1280×720 passed. They exercise decoder shutdown/re-enable, native OFF priority, ordinary-play independence, save/cancel/reload, authored offsets, and chart/background/progress continuity. In this authored horizontal case, Lane aligned and Fill screen captures are byte-identical; this is a case-specific result, not universal pristine-upstream pixel parity. The full five-resolution/five-language sample matrix and machine-readable reports are published by the sample tool under `reference/movie-options-20261202/`. Audio is discarded and the private desktop is never shown. No physical GPU/audio/input claim or installer compatibility is implied.

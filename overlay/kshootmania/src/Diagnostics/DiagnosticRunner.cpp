@@ -3,6 +3,7 @@
 #if KSM_ENABLE_DIAGNOSTICS
 #include "AudioTimingFixture.hpp"
 #include "../../../tests/Migration230RenderFixture.hpp"
+#include "../../../tests/MovieOptionsFixture.hpp"
 #include "AudioEndGameFixture.hpp"
 #include "ApsVideoFixture.hpp"
 #include "TimingHudFixture.hpp"
@@ -148,6 +149,20 @@ namespace DiagnosticRunner
 
 	bool RunAfterInputInitialization()
 	{
+		if (ModDiagnostics::Arguments().contains(U"--movie-options-test"))
+		{
+			try
+			{
+				MovieOptionsFixture::Run();
+			}
+			catch (const Error& error)
+			{
+				TextWriter{ FsUtils::GetResourcePath(U"movie-options-failure.txt") }.writeln(error);
+			}
+			Vertical::OptionsPresentation::Reset();
+			ksmaudio::Terminate();
+			return true;
+		}
 		if (ModDiagnostics::Arguments().contains(U"--migration-230-render-test"))
 		{
 			try

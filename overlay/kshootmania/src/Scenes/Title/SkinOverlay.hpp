@@ -23,7 +23,7 @@ class SkinOverlay
 	mutable RenderTexture m_target;
 	int32 m_index = 0;
 	double m_scroll = 0;
-	int32 m_focus = 0; // 0 list, 1 policy, 2-5 numeric, 6 indicator, 7 depth, 8 beam, 9 details, 10 BACK, 11 slam, 12 length, 13 opacity, 14 help
+	int32 m_focus = 0; // 0 list, 1 policy, 2-5 numeric, 6 indicator, 7 depth, 8 beam, 9 details, 10 BACK, 11 slam, 12 length, 13 opacity, 14 help, 15 video layout, 16 preview video
 	bool m_keyboardRegion = false;
 	Vertical::ModConfig m_depthDraft = Vertical::ModConfig::Load();
 	const Vertical::ModConfig m_originalDepth = m_depthDraft;
@@ -67,6 +67,12 @@ public:
 	Optional<double> movieStartTimeSecForDiagnostics() const;
 	void reloadPreviewForDiagnostics();
 	void resetPreviewForDiagnostics(double chartTime);
+	void adjustValueForDiagnostics(int32 field, int32 delta);
+	bool dirtyForDiagnostics() const;
+	void closeForDiagnostics(bool save);
+	double previewTimeForDiagnostics() const;
+	double layerEpochForDiagnostics() const;
+	double moviePreStartOffsetForDiagnostics() const;
 #endif
 	bool finished() const
 	{

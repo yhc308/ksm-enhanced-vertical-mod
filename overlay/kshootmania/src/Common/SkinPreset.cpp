@@ -121,6 +121,8 @@ namespace SkinPreset
 			keyBeamOpacityPercent = 0;
 		}
 		indicatorPortrait = static_cast<IndicatorPortrait>(Clamp(static_cast<int32>(indicatorPortrait), 0, 2));
+		if (movieLayout != MovieLayout::LaneReference && movieLayout != MovieLayout::FillScreen)
+			movieLayout = MovieLayout::LaneReference;
 		keyBeamMode = static_cast<KeyBeamMode>(Clamp(static_cast<int32>(keyBeamMode), 0, 5));
 	}
 
@@ -161,6 +163,8 @@ namespace SkinPreset
 			settings.indicatorPortrait = static_cast<IndicatorPortrait>(Read<int32>(json, U"indicatorPortrait", 1));
 			settings.indicatorLandscape = Read<bool>(json, U"indicatorLandscape", true);
 			settings.keyBeamMode = static_cast<KeyBeamMode>(Read<int32>(json, U"keyBeamMode", 1));
+			settings.movieLayout = Read<String>(json, U"movieLayout", U"lane-reference") == U"fill-screen" ? MovieLayout::FillScreen : MovieLayout::LaneReference;
+			settings.previewMovieEnabled = Read<bool>(json, U"previewMovieEnabled", true);
 		}
 		settings.sanitize();
 		const auto entries = Discover();
@@ -303,6 +307,8 @@ namespace SkinPreset
 		json[U"indicatorPortrait"] = static_cast<int32>(clean.indicatorPortrait);
 		json[U"indicatorLandscape"] = clean.indicatorLandscape;
 		json[U"keyBeamMode"] = static_cast<int32>(clean.keyBeamMode);
+		json[U"movieLayout"] = clean.movieLayout == MovieLayout::FillScreen ? U"fill-screen" : U"lane-reference";
+		json[U"previewMovieEnabled"] = clean.previewMovieEnabled;
 		const auto path = GetSettingsFilePath(), temp = path + U".tmp";
 		if (!json.save(temp))
 			return false;

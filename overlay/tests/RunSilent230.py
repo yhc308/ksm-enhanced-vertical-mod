@@ -71,11 +71,49 @@ def image_check(runtime, manifest, selected, started_ns):
     return reports
 
 
+def movie_options_image_check(runtime, report, started_ns):
+    from PIL import Image, ImageChops, ImageStat
+    folder = runtime/'movie-options-captures'
+    names = report['imageNames']
+    expected = 6 if report['mode'] == 'localized-ui-only' else 13
+    assert len(names) == expected and len(set(names)) == expected
+    images = []
+    for name in names:
+        assert Path(name).name == name and name.endswith('.png')
+        path = folder/name
+        assert path.stat().st_mtime_ns >= started_ns, f'Stale movie option capture: {path}'
+        im = Image.open(path).convert('RGB')
+        assert min(ImageStat.Stat(im).stddev) > 8, f'Blank movie option capture: {path}'
+        assert im.size == (report['width'], report['height'])
+        images.append(dict(file=name,sha256=digest(path),width=im.width,height=im.height))
+    if report['mode'] == 'localized-ui-only':
+        report['layoutImageMeanAbsoluteDifferenceExcludingFps'] = None
+        return images
+    a = Image.open(folder/'ordinary-lane-reference.png').convert('RGB')
+    b = Image.open(folder/'ordinary-fill-screen.png').convert('RGB')
+    # Ignore the live FPS readout, not gameplay pixels. Vertical modes should
+    # differ visibly; horizontal mode retains its native movie geometry.
+    box = (0, 0, a.width, a.height-45)
+    difference = ImageStat.Stat(ImageChops.difference(a.crop(box), b.crop(box)))
+    delta = sum(difference.mean)/3
+    if report['vertical']:
+        assert delta > .5, 'Portrait video layouts must visibly differ'
+    else:
+        # Record the measured value; decoding is asynchronous, so geometry
+        # identity is asserted by the pure transform tests rather than forcing
+        # two independently decoded movie frames to be pixel-identical.
+        assert report.get('status') == 'PASS'
+    report['layoutImageMeanAbsoluteDifferenceExcludingFps'] = delta
+    return images
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--official-zip', type=Path, required=True)
     p.add_argument('--ffmpeg', type=Path, required=True)
     p.add_argument('--stage-only', action='store_true')
+    p.add_argument('--movie-options', action='store_true')
+    p.add_argument('--movie-options-ui-only', action='store_true')
     p.add_argument('--build-info', type=Path, default=ROOT/'build/latest.json')
     p.add_argument('--mock', type=Path)
     p.add_argument('--host', type=Path, default=QA/'SilentRuntimeHost.exe')
@@ -85,6 +123,7 @@ def main():
     p.add_argument('--case', action='append', default=[])
     p.add_argument('--timeout', type=int, default=600)
     a = p.parse_args()
+    a.movie_options = a.movie_options or a.movie_options_ui_only
     native = stage(a.official_zip)
     fixtures = owned(QA/'fixtures230')
     manifest = prepare(fixtures, a.ffmpeg)
@@ -100,8 +139,9 @@ def main():
     assert a.mock.resolve().is_relative_to(QA.resolve()), 'Require the isolated QA mock'
     assert a.host.is_file()
     selected = set(a.case)
+    assert not (a.movie_options and selected), 'Movie options runs a complete dedicated scenario'
     assert selected.issubset({c['name'] for c in manifest['cases']}), selected
-    runtime = owned(QA / ('render-' + str(a.width) + 'x' + str(a.height) + ('' if a.brightness == 100 else '-brightness' + str(a.brightness))))
+    runtime = owned(QA / (('movie-options-' if a.movie_options else 'render-') + str(a.width) + 'x' + str(a.height) + ('' if a.brightness == 100 else '-brightness' + str(a.brightness))))
     runtime.mkdir(parents=True, exist_ok=True)
     # Owned, repeatable fixture; mutable files are NEVER hard-linked to originals.
     for name in ('engine', 'assets', 'dll', 'imgs', 'lang', 'ui', 'se', 'shaders'):
@@ -129,11 +169,13 @@ def main():
     (runtime/'config.ini').write_text('[config]\n'+'\n'.join(f'{k}={v}' for k,v in values.items())+'\n',encoding='utf-8-sig')
     env = os.environ.copy()
     env['KSM_ASIO_TEST_MODE'] = ''  # Explicit manual discard callbacks, never real driver auto output.
-    flags = ['--silent-qa', '--migration-230-render-test']
+    flags = ['--silent-qa', '--movie-options-test' if a.movie_options else '--migration-230-render-test']
+    if a.movie_options_ui_only:
+        flags.append('--movie-options-ui-only')
     assert len(selected) <= 1, 'One case or all cases per diagnostic process'
     if selected:
         flags += ['--migration-230-case', next(iter(selected))]
-    for filename in ('migration230-render.json', 'migration230-render.txt', 'migration230-render-failure.txt', 'migration230-failure.txt', 'silent-qa-dialog.txt'):
+    for filename in ('migration230-render.json', 'migration230-render.txt', 'migration230-render-failure.txt', 'migration230-failure.txt', 'movie-options.json', 'movie-options.txt', 'movie-options-failure.txt', 'silent-qa-dialog.txt'):
         stale = runtime/filename
         if stale.is_file():
             stale.unlink()
@@ -143,17 +185,20 @@ def main():
     (runtime/'host.txt').write_bytes(process.stdout+process.stderr)
     errors = list(runtime.glob('*failure.txt')) + list(runtime.glob('silent-qa-dialog.txt'))
     assert process.returncode == 0 and not errors, [process.returncode, [str(e) for e in errors]]
-    report_file = runtime/'migration230-render.json'
+    report_file = runtime/('movie-options.json' if a.movie_options else 'migration230-render.json')
     assert report_file.stat().st_mtime_ns >= started_ns, 'Stale report cannot pass'
     report = json.loads(report_file.read_text(encoding='utf-8-sig'))
     assert report.get('status') == 'PASS'
-    assert report.get('bgBrightness') == a.brightness, 'Capture must use requested background brightness'
-    assert report['caseCount'] == (len(selected) or len(manifest['cases']))
+    if not a.movie_options:
+        assert report.get('bgBrightness') == a.brightness, 'Capture must use requested background brightness'
+        assert report['caseCount'] == (len(selected) or len(manifest['cases']))
     assert not any(runtime.rglob('*.ksc')), 'Synthetic capture must not persist player scores'
-    images = image_check(runtime,manifest,selected,started_ns)
+    images = movie_options_image_check(runtime,report,started_ns) if a.movie_options else image_check(runtime,manifest,selected,started_ns)
     result = dict(status='PASS',buildId=build['buildId'],exeSha256=digest(exe),fixture=str(runtime),
                   privateDesktop=True,audioSink='discard-only mock',renderer='WARP',bgBrightness=a.brightness,images=images,
                   physicalTimingOrPerformanceClaim=False,referenceClassification='mod, not pristine upstream')
+    if a.movie_options:
+        result['layoutImageMeanAbsoluteDifferenceExcludingFps'] = report['layoutImageMeanAbsoluteDifferenceExcludingFps']
     (runtime/'verification.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     print(json.dumps(result,indent=2))
 
