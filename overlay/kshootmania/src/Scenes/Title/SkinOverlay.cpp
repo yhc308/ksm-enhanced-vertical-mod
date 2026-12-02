@@ -9,6 +9,7 @@
 #include "MusicGame/Graphics/HUD/TimingOverlay.hpp"
 #include "Vertical/DiagnosticInputReplay.hpp"
 #include <span>
+#include <cmath>
 
 namespace
 {
@@ -58,7 +59,7 @@ namespace
 	}
 	RectF SettingRect(int32 field)
 	{
-		if (field == 15 && !Portrait())
+		if (field == 16 || (field == 15 && !Portrait()))
 			return RectF{ 0, 0, 0, 0 };
 		const double u = Unit(), width = (Scene::Width() * 2.0 / 3.0 - 64 * u) / 2;
 		int row = 0, col = 0;
@@ -78,10 +79,10 @@ namespace
 			row = Portrait() ? 6 : 5;
 			break;
 		case 15:
-			row = 4;
+			row = 5;
 			break;
-		case 16:
-			row = Portrait() ? 5 : 4;
+		case 17:
+			row = 4;
 			break;
 		case 4:
 			col = 1;
@@ -114,6 +115,21 @@ namespace
 		const double original = Portrait() ? 174 * PortraitScale() + ContentOffset() + 56 * Unit() : 216 * Unit();
 		return Max(original, SettingRect(6).bottomY() + 10 * Unit());
 	}
+	RectF PreviewRect(Size size)
+	{
+		const double u = Unit(), leftWidth = Scene::Width() * 2.0 / 3.0;
+		const double contentBottom = Portrait() ? Vertical::MenuContent::Rect().bottomY() : Scene::Height();
+		const double availableHeight = Max(1.0, contentBottom - PreviewTop() - 132 * u);
+		const double scale = 0.95 * Min((leftWidth - 48 * u) / size.x, availableHeight / size.y);
+		const Vec2 previewSize = Vec2{ size } * scale;
+		return { Vec2{ (leftWidth - previewSize.x) / 2.0, PreviewTop() }, previewSize };
+	}
+	RectF PreviewBgaControlRect(Size size)
+	{
+		const auto preview = PreviewRect(size);
+		const double u = Unit(), width = Min(170 * u, preview.w - 16 * u);
+		return { preview.rightX() - width - 8 * u, preview.y + 8 * u, width, 28 * u };
+	}
 	RectF PolicyRect()
 	{
 		return SettingRect(1);
@@ -128,23 +144,23 @@ namespace
 		const auto a = SettingRect(1), b = SettingRect(13), c = SettingRect(6);
 		return { a.x - 4 * Unit(), a.y - 3 * Unit(), b.br().x - a.x + 8 * Unit(), Max(b.bottomY(), c.bottomY()) - a.y + 6 * Unit() };
 	}
-	constexpr std::array<int32, 7> NumericFields{ 2, 3, 4, 11, 5, 12, 13 };
+	constexpr std::array<int32, 8> NumericFields{ 2, 3, 17, 4, 11, 5, 12, 13 };
 	std::span<const int32> ChoiceFields()
 	{
-		static constexpr std::array<int32, 6> portrait{ 1, 6, 7, 8, 15, 16 };
-		static constexpr std::array<int32, 5> landscape{ 1, 6, 7, 8, 16 };
+		static constexpr std::array<int32, 5> portrait{ 1, 6, 7, 8, 15 };
+		static constexpr std::array<int32, 4> landscape{ 1, 6, 7, 8 };
 		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
 	}
 	std::span<const int32> OptionOrder()
 	{
-		static constexpr std::array<int32, 14> portrait{ 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13 };
-		static constexpr std::array<int32, 13> landscape{ 1, 7, 9, 2, 3, 16, 6, 4, 11, 5, 8, 12, 13 };
+		static constexpr std::array<int32, 14> portrait{ 1, 7, 9, 2, 3, 17, 15, 6, 4, 11, 5, 8, 12, 13 };
+		static constexpr std::array<int32, 13> landscape{ 1, 7, 9, 2, 3, 17, 6, 4, 11, 5, 8, 12, 13 };
 		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
 	}
 	std::span<const int32> FocusOrder()
 	{
-		static constexpr std::array<int32, 17> portrait{ 0, 1, 7, 9, 2, 3, 15, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
-		static constexpr std::array<int32, 16> landscape{ 0, 1, 7, 9, 2, 3, 16, 6, 4, 11, 5, 8, 12, 13, 14, 10 };
+		static constexpr std::array<int32, 18> portrait{ 0, 1, 7, 9, 2, 3, 17, 15, 6, 4, 11, 5, 8, 12, 13, 16, 14, 10 };
+		static constexpr std::array<int32, 17> landscape{ 0, 1, 7, 9, 2, 3, 17, 6, 4, 11, 5, 8, 12, 13, 16, 14, 10 };
 		return Portrait() ? std::span<const int32>{ portrait } : std::span<const int32>{ landscape };
 	}
 	bool IsOptionField(int32 field)
@@ -172,11 +188,12 @@ namespace
 	}
 	int32 TabFocus(int32 focus, bool reverse)
 	{
-		const int32 group = focus == 0 ? 0 : focus == 14 ? 2
-										 : focus == 10	 ? 3
+		const int32 group = focus == 0 ? 0 : focus == 16 ? 2
+										 : focus == 14	 ? 3
+										 : focus == 10	 ? 4
 														 : 1;
-		const std::array<int32, 4> groups{ 0, 1, 14, 10 };
-		return groups[(group + (reverse ? 3 : 1)) % 4];
+		const std::array<int32, 5> groups{ 0, 1, 16, 14, 10 };
+		return groups[(group + (reverse ? 4 : 1)) % 5];
 	}
 	RectF SkinHelpRect()
 	{
@@ -226,6 +243,8 @@ namespace
 			return I18n::Get(I18n::Mod::KeyBeamLength, settings.keyBeamLengthPercent);
 		if (field == 13)
 			return I18n::Get(I18n::Mod::KeyBeamOpacity, settings.keyBeamOpacityPercent);
+		if (field == 17)
+			return I18n::Get(I18n::Mod::MovieOpacity, settings.movieOpacityPercent);
 		return I18n::Get(I18n::Mod::NoteHeight, settings.noteHeightPercent, settings.noteHeightPercent == 100 ? U" (Default)" : U"");
 	}
 	String IndicatorText(const SkinPreset::Settings& settings)
@@ -266,8 +285,6 @@ namespace
 		}
 		if (field == 15)
 			return { String{ I18n::Get(I18n::Mod::MovieLayoutLabel) }, String{ I18n::Get(settings.movieLayout == SkinPreset::MovieLayout::LaneReference ? I18n::Mod::MovieLayoutLaneReference : I18n::Mod::MovieLayoutFillScreen) }, static_cast<int32>(settings.movieLayout), 1 };
-		if (field == 16)
-			return { String{ I18n::Get(I18n::Mod::PreviewMovieLabel) }, String{ I18n::Get(settings.previewMovieEnabled ? I18n::Mod::PreviewMovieShow : I18n::Mod::PreviewMovieHide) }, static_cast<int32>(settings.previewMovieEnabled), 1 };
 		return { String{ I18n::Get(I18n::Mod::KeyBeamLabel) }, BeamText(settings.keyBeamMode), static_cast<int32>(settings.keyBeamMode) - 1, 4 };
 	}
 	bool ChoiceArrowEnabled(const ChoiceInfo& choice, bool right)
@@ -416,7 +433,7 @@ namespace
 {
 	void RequireMigration230PreviewFixture()
 	{
-		if (!SkinFixture::Migration230PreviewChart() || !FileSystem::IsFile(FsUtils::GetResourcePath(U"migration230-fixture")))
+		if ((!SkinFixture::Migration230PreviewChart() && !ModDiagnostics::Arguments().contains(U"--movie-options-test")) || !FileSystem::IsFile(FsUtils::GetResourcePath(U"migration230-fixture")))
 			throw Error{ U"Migration230 preview diagnostics require an isolated fixture" };
 	}
 }
@@ -444,6 +461,44 @@ bool SkinOverlay::optionVisibleForDiagnostics(int32 field) const
 {
 	RequireMigration230PreviewFixture();
 	return IsOptionField(field);
+}
+bool SkinOverlay::previewBgaCheckedForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return previewBgaChecked();
+}
+bool SkinOverlay::previewBgaTemporaryForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return previewBgaTemporary();
+}
+bool SkinOverlay::previewBgaBlinkingForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return previewBgaBlinking();
+}
+RectF SkinOverlay::previewFrameRectForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return PreviewRect(m_previewSize);
+}
+RectF SkinOverlay::previewBgaRectForDiagnostics() const
+{
+	RequireMigration230PreviewFixture();
+	return PreviewBgaControlRect(m_previewSize);
+}
+void SkinOverlay::setPreviewBgaTimeForDiagnostics(double now)
+{
+	RequireMigration230PreviewFixture();
+	if (!std::isfinite(now) || now < 0 || (m_previewBgaDiagnosticTime && now < *m_previewBgaDiagnosticTime))
+		throw Error{ U"Preview BGA diagnostic clock must advance monotonically" };
+	m_previewBgaDiagnosticTime = now;
+	syncPreviewBga();
+}
+void SkinOverlay::togglePreviewBgaForDiagnostics()
+{
+	RequireMigration230PreviewFixture();
+	setPreviewBga(!previewBgaChecked());
 }
 void SkinOverlay::adjustValueForDiagnostics(int32 field, int32 delta)
 {
@@ -487,26 +542,96 @@ void SkinOverlay::changeSelection(int32 index)
 	refreshSkin();
 }
 
+double SkinOverlay::previewBgaNow() const
+{
+#if KSM_ENABLE_DIAGNOSTICS
+	if (m_previewBgaDiagnosticTime)
+		return *m_previewBgaDiagnosticTime;
+#endif
+	return m_previewBgaClock.sF();
+}
+bool SkinOverlay::previewBgaTemporary() const
+{
+	return !m_draft.previewMovieEnabled && previewBgaNow() < m_previewBgaDeadline;
+}
+bool SkinOverlay::previewBgaChecked() const
+{
+	return m_draft.previewMovieEnabled || previewBgaTemporary();
+}
+bool SkinOverlay::previewBgaBlinking() const
+{
+	return previewBgaTemporary() && previewBgaNow() - m_previewBgaFeedbackStart < 1.5;
+}
+void SkinOverlay::requestPreviewBga()
+{
+	m_previewBgaFailedVisible.reset();
+	if (m_draft.previewMovieEnabled)
+		return;
+	const double now = previewBgaNow();
+	if (!previewBgaTemporary())
+		m_previewBgaFeedbackStart = now;
+	m_previewBgaDeadline = now + 5.0;
+}
+bool SkinOverlay::syncPreviewBga()
+{
+	const bool visible = previewBgaChecked();
+	if (!m_game || (m_previewBgaAppliedVisible && *m_previewBgaAppliedVisible == visible))
+		return true;
+	if (m_previewBgaFailedVisible && *m_previewBgaFailedVisible == visible)
+		return false; // Retry only after an explicit user interaction, never each frame.
+	try
+	{
+		m_game->setPreviewMovieVisible(visible);
+		m_previewBgaAppliedVisible = visible;
+		m_previewBgaFailedVisible.reset();
+		return true;
+	}
+	catch (const Error& error)
+	{
+		m_previewBgaDeadline = -1.0;
+		m_previewBgaFailedVisible = visible;
+		m_error = error.what();
+		return false;
+	}
+}
+void SkinOverlay::setPreviewBga(bool visible)
+{
+	m_previewBgaFailedVisible.reset();
+	const bool previous = m_draft.previewMovieEnabled;
+	m_previewBgaDeadline = -1.0;
+	m_draft.previewMovieEnabled = visible;
+	SkinPreset::Activate(m_draft);
+	if (!syncPreviewBga())
+	{
+		m_draft.previewMovieEnabled = previous;
+		SkinPreset::Activate(m_draft);
+	}
+}
 void SkinOverlay::refreshSkin()
 {
+	m_previewBgaFailedVisible.reset();
 	const auto previous = SkinPreset::Current();
 	try
 	{
 		const GameRender::Scope renderScope{ m_previewContext };
 		SkinPreset::Activate(m_draft);
+		const bool visible = previewBgaChecked();
 		if (m_game)
-			m_game->reloadPreviewGraphics();
+			m_game->reloadPreviewGraphics(visible);
 		else
 		{
 			m_game = std::make_unique<MusicGame::GameMain>(PreviewInfo());
 			m_game->start();
+			m_game->setPreviewMovieVisible(visible);
 		}
+		m_previewBgaAppliedVisible = visible;
 		m_error.clear();
 	}
 	catch (const Error& error)
 	{
 		SkinPreset::Activate(previous);
 		m_draft = previous;
+		m_previewBgaDeadline = -1.0;
 		m_error = error.what();
 	}
 }
@@ -515,15 +640,28 @@ void SkinOverlay::adjustValue(int32 field, int32 delta)
 {
 	if (delta == 0 || (!Portrait() && (field == 7 || field == 9 || field == 15)))
 		return;
-	if (field == 15 || field == 16)
+	if (field == 16)
 	{
-		const auto previous = m_draft;
-		if (field == 15)
-			m_draft.movieLayout = static_cast<SkinPreset::MovieLayout>(Clamp(static_cast<int32>(m_draft.movieLayout) + delta, 0, 1));
+		setPreviewBga(delta > 0);
+		return;
+	}
+	if (field == 15)
+	{
+		const auto previous = m_draft.movieLayout;
+		m_draft.movieLayout = static_cast<SkinPreset::MovieLayout>(Clamp(static_cast<int32>(m_draft.movieLayout) + delta, 0, 1));
+		requestPreviewBga(); // Even an endpoint input refreshes the preview timeout.
+		if (m_draft.movieLayout != previous)
+			refreshSkin();
 		else
-			m_draft.previewMovieEnabled = Clamp(static_cast<int32>(m_draft.previewMovieEnabled) + delta, 0, 1) != 0;
-		if (m_draft != previous)
-			refreshSkin(); // Rebuild video resources, preserving the preview clock.
+			syncPreviewBga();
+		return;
+	}
+	if (field == 17)
+	{
+		m_draft.movieOpacityPercent = Clamp(m_draft.movieOpacityPercent + delta * 10, 0, 100);
+		requestPreviewBga();
+		SkinPreset::Activate(m_draft);
+		syncPreviewBga();
 		return;
 	}
 	if (field == 1)
@@ -800,7 +938,7 @@ void SkinOverlay::openSkinHelp()
 void SkinOverlay::closeSkinHelp()
 {
 	m_skinHelp = false;
-	m_focus = !Portrait() && m_helpReturnFocus == 15 ? 16 : m_helpReturnFocus;
+	m_focus = !Portrait() && m_helpReturnFocus == 15 ? 17 : m_helpReturnFocus;
 	m_back.setBackButtonFocused(m_focus == 10);
 	m_entryGate = {};
 	m_entryClock.restart();
@@ -809,7 +947,8 @@ void SkinOverlay::closeSkinHelp()
 void SkinOverlay::update()
 {
 	if (!Portrait() && m_focus == 15)
-		m_focus = 16;
+		m_focus = 17;
+	syncPreviewBga();
 	m_back.setModScreenLayout();
 	m_back.setBackButtonFocused(m_skinHelp || (m_focus == 10 && !m_skinHelp && !m_confirm && !m_depthDialog));
 	const bool helpBackClicked = m_back.update(noco::HitTestEnabledYN{ InputUtils::IsUIMouseInputEnabled() }, !m_skinHelp);
@@ -890,6 +1029,17 @@ void SkinOverlay::update()
 		requestClose();
 		return;
 	}
+	const auto previewBga = PreviewBgaControlRect(m_previewSize);
+	if (InputUtils::IsUIMouseInputEnabled() && previewBga.mouseOver())
+		m_focus = 16;
+	if (Click(previewBga))
+	{
+		m_focus = 16;
+		m_keyboardRegion = false;
+		m_mouseHeld = -1;
+		setPreviewBga(!previewBgaChecked());
+		return; // One click toggles only the checkbox, never an underlying setting.
+	}
 	if (KeyTab.down())
 	{
 		m_focus = TabFocus(m_focus, KeyShift.pressed());
@@ -908,6 +1058,26 @@ void SkinOverlay::update()
 		m_mouseHeld = -1;
 		return;
 	}
+	if (m_focus == 16)
+	{
+		m_mouseHeld = -1;
+		if (m_fieldNav.deltaCursor() != 0)
+		{
+			m_focus = m_fieldNav.deltaCursor() > 0 ? 14 : 13;
+			return;
+		}
+		if (KeyConfig::Down(kButtonStart))
+		{
+			setPreviewBga(!previewBgaChecked());
+			return;
+		}
+		if (const int32 delta = m_adjust.deltaCursor() + knobDelta; delta != 0)
+		{
+			setPreviewBga(delta > 0);
+			return;
+		}
+		// Without a keyboard action, allow pointer focus to leave the checkbox.
+	}
 	if (IsOptionField(m_focus) && m_fieldNav.deltaCursor() != 0)
 	{
 		const int32 next = StepOptionFocus(m_focus, m_fieldNav.deltaCursor());
@@ -924,6 +1094,11 @@ void SkinOverlay::update()
 		{
 			m_focus = field;
 			m_keyboardRegion = false;
+			if (field == 17 && !Click(AdjustRect(field, false)) && !Click(AdjustRect(field, true)))
+			{
+				requestPreviewBga();
+				syncPreviewBga();
+			}
 		}
 		if (InputUtils::IsUIMouseInputEnabled() && SettingRect(field).mouseOver() && Mouse::Wheel() != 0.0)
 		{
@@ -962,6 +1137,11 @@ void SkinOverlay::update()
 			m_focus = field;
 			m_keyboardRegion = false;
 			adjustValue(field, left ? -1 : 1);
+		}
+		else if (field == 15 && Click(hit))
+		{
+			requestPreviewBga(); // Selecting or clicking a clamped endpoint is still an interaction.
+			syncPreviewBga();
 		}
 		if (InputUtils::IsUIMouseInputEnabled() && hit.mouseOver() && Mouse::Wheel() != 0)
 		{
@@ -1061,7 +1241,7 @@ void SkinOverlay::updateFixture()
 					if (field == 9)
 						continue;
 					const auto layout = SettingLayout(field);
-					const auto& reference = SettingLayout(field == 1 || field == 2 || field == 3 || field == 6 || field == 7 || field == 15 || field == 16 ? 1 : 4);
+					const auto& reference = SettingLayout(field == 1 || field == 2 || field == 3 || field == 6 || field == 7 || field == 15 || field == 17 ? 1 : 4);
 					SkinFixture::Check(layout.colon.x == reference.colon.x && layout.label.rightX() < layout.colon.x && layout.value.x > layout.colon.rightX(), U"column colon and independent title/value regions align");
 					SkinFixture::Check(layout.value.rightX() < AdjustRect(field, false).x, U"values cannot overlap button pair");
 				}
@@ -1115,10 +1295,13 @@ void SkinOverlay::updateFixture()
 				}
 			}
 			I18n::LoadLanguage(originalLanguage);
-			SkinFixture::Check(TabFocus(0, false) == 1 && TabFocus(1, false) == 14 && TabFocus(14, false) == 10 && TabFocus(10, false) == 0, U"Tab cycles list-options-help-back");
-			SkinFixture::Check(TabFocus(5, false) == 14 && TabFocus(8, true) == 0 && TabFocus(10, true) == 14, U"Tab treats all options as one region and resets on entry");
-			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == (Portrait() ? 15 : 16) && (!Portrait() || StepFocus(15, 1) == 16) && StepFocus(16, 1) == 6 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
-			SkinFixture::Check(IsOptionField(15) == Portrait() && IsOptionField(16), U"portrait layout visibility matches active option navigation");
+			SkinFixture::Check(TabFocus(0, false) == 1 && TabFocus(1, false) == 16 && TabFocus(16, false) == 14 && TabFocus(14, false) == 10 && TabFocus(10, false) == 0, U"Tab cycles list-options-preview-help-back");
+			SkinFixture::Check(TabFocus(5, false) == 16 && TabFocus(8, true) == 0 && TabFocus(16, true) == 1 && TabFocus(10, true) == 14, U"Tab treats all options as one region and resets on entry");
+			SkinFixture::Check(StepFocus(1, 1) == 7 && StepFocus(7, 1) == 9 && StepFocus(3, 1) == 17 && StepFocus(17, 1) == (Portrait() ? 15 : 6) && (!Portrait() || StepFocus(15, 1) == 6) && StepFocus(13, 1) == 16 && StepFocus(16, 1) == 14 && StepFocus(0, -1) == 10, U"knob preserves individual targets including depth plus");
+			SkinFixture::Check(IsOptionField(15) == Portrait() && IsOptionField(17) && !IsOptionField(16), U"portrait layout visibility matches active option navigation");
+			const auto checkbox = PreviewBgaControlRect(m_previewSize), preview = PreviewRect(m_previewSize);
+			SkinFixture::Check(checkbox.w > 0 && checkbox.h > 0 && checkbox.x >= preview.x && checkbox.y >= preview.y && checkbox.rightX() <= preview.rightX() && checkbox.bottomY() <= preview.bottomY(), U"permanent preview checkbox stays inside the rendered preview");
+			SkinFixture::Check(!checkbox.intersects(OptionsRect()) && SettingRect(16).w == 0 && SettingRect(16).h == 0, U"preview checkbox does not retain a normal setting-row hitbox");
 			for (const auto order : { ChoiceFields(), OptionOrder(), FocusOrder() })
 				SkinFixture::Check((std::find(order.begin(), order.end(), 15) != order.end()) == Portrait(), U"portrait layout is excluded from every landscape input and draw order");
 			if (!Portrait())
@@ -1128,7 +1311,7 @@ void SkinOverlay::updateFixture()
 				adjustValue(15, -1);
 				SkinFixture::Check(m_draft == previous, U"hidden layout input preserves the saved portrait preference");
 				SkinFixture::Check(SettingRect(15).w == 0 && SettingRect(15).h == 0, U"hidden layout has no mouse target");
-				SkinFixture::Check(SettingRect(16).y == SettingRect(12).y && SettingRect(6).y == SettingRect(13).y, U"landscape preview BGA and indicator rows close the hidden layout gap");
+				SkinFixture::Check(SettingRect(17).y == SettingRect(12).y && SettingRect(6).y == SettingRect(13).y, U"landscape BGA opacity and indicator rows close the hidden layout gap");
 			}
 			SkinFixture::Check(SettingRect(6).x == PolicyRect().x && SettingRect(8).x > SettingRect(6).x, U"two-column option order");
 			SkinFixture::Check(OptionsRect().bottomY() < PreviewTop() && OptionsRect().y >= Vertical::MenuContent::Rect().y, U"option grid stays above preview inside letterbox");
@@ -1275,7 +1458,7 @@ void SkinOverlay::updateFixture()
 		}
 		if (once(112, 6.2))
 		{
-			m_focus = TabFocus(TabFocus(1, false), false);
+			m_focus = TabFocus(TabFocus(TabFocus(1, false), false), false);
 			m_keyboardRegion = true;
 			// Apply the real overlay focus on the next update before checking BACK.
 			return;
@@ -1532,14 +1715,31 @@ void SkinOverlay::draw() const
 		depthPlus.drawFrame(1 * u, Palette::White);
 	ModMenuStyle::Hover(depthPlus, Portrait() && !m_skinHelp && !m_confirm && !m_depthDialog);
 	AdjustSymbol(depthPlus, true);
-	const double contentBottom = Portrait() ? Vertical::MenuContent::Rect().br().y : Scene::Height();
-	const double availableHeight = Max(1.0, contentBottom - PreviewTop() - 132 * u);
-	const double scale = 0.95 * Min((leftWidth - 48 * u) / m_previewSize.x, availableHeight / m_previewSize.y);
-	const Vec2 previewSize = Vec2{ m_previewSize } * scale;
-	const Vec2 previewPos{ (leftWidth - previewSize.x) / 2.0, PreviewTop() };
+	const auto preview = PreviewRect(m_previewSize);
+	const Vec2 previewSize = preview.size, previewPos = preview.pos;
+	const double scale = preview.w / m_previewSize.x;
 	RectF{ previewPos, previewSize }.draw(Palette::Black).drawFrame(1 * u, ColorF{ 0.45 });
 	if (m_game)
 		m_target.scaled(scale).draw(previewPos);
+	const auto previewBga = PreviewBgaControlRect(m_previewSize);
+	previewBga.draw(ColorF{ 0.0, 0.7 });
+	if (previewBgaBlinking())
+	{
+		const double phase = (previewBgaNow() - m_previewBgaFeedbackStart) * Math::TwoPi * 2.0;
+		previewBga.draw(ColorF{ 1.0, 0.10 + 0.15 * (0.5 + 0.5 * std::cos(phase)) });
+	}
+	if (m_focus == 16)
+		previewBga.drawFrame(Max(1.0, u), Palette::White);
+	ModMenuStyle::Hover(previewBga, !m_skinHelp && !m_confirm && !m_depthDialog);
+	const RectF box{ previewBga.x + 6 * u, previewBga.center().y - 8 * u, 16 * u, 16 * u };
+	box.drawFrame(Max(1.0, u), Palette::White);
+	if (previewBgaChecked())
+	{
+		const Vec2 a{ box.x + 3 * u, box.y + 8 * u }, b{ box.x + 7 * u, box.y + 12 * u }, c{ box.x + 13 * u, box.y + 4 * u };
+		Line{ a, b }.draw(Max(1.0, 2 * u), Palette::White);
+		Line{ b, c }.draw(Max(1.0, 2 * u), Palette::White);
+	}
+	ModMenuStyle::Text(I18n::Get(I18n::Mod::PreviewMovieLabel), RectF{ box.rightX() + 6 * u, previewBga.y, previewBga.w - 34 * u, previewBga.h }, 17 * u);
 	Line{ leftWidth, Portrait() ? PresetPanel().y : 76 * u, leftWidth, Portrait() ? PresetPanel().br().y : Scene::Height() - 70 * u }.draw(1 * u, ColorF{ 1.0, 0.2 });
 	if (m_focus == 0)
 	{

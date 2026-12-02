@@ -2,9 +2,9 @@
   "upstream": "https://github.com/kshootmania/ksm-v2.git",
   "baseCommit": "5f654dd8f087adc3acdf326ce9b2158a073a3f7d",
   "initialImportCommit": "6cba303ddd96b49d33781f4b829b726cf72bb223",
-  "sourceBuildId": "20261202-230535-5d7e94bf",
+  "sourceBuildId": "20261202-233437-1cccf3f5",
   "mainPatch": "patches/ksm-v2.patch",
-  "mainPatchSha256": "26af0a062cb7befe41f1f9567325819ee8c01ec36ff64a99a40f346b4072d346",
+  "mainPatchSha256": "5e0234160634404641499bba02cf5007a7fc989443e7c261278b4ba68d32e48b",
   "overlayFiles": [
     {
       "path": ".clang-format",
@@ -76,7 +76,7 @@
     },
     {
       "path": "docs/MIGRATION_2.3.0.md",
-      "sha256": "5a734911b0d4d06968f6a7ec076678e1f4dd05514842c73b7186c24f6a85dfe1"
+      "sha256": "8049da8b62cad267a8136b8bc9c4df8c2384636ad145eef4171c63f01ded8128"
     },
     {
       "path": "docs/MIGRATION_2_2_0_RESEARCH.md",
@@ -559,8 +559,12 @@
       "sha256": "0674cd9e82dc993985b68d16b143d94440854fd38680ac261f70c56faa8ced76"
     },
     {
+      "path": "kshootmania/App/skin_preview/Preview_BGA.mp4",
+      "sha256": "c6fef02a6cfefd5a282d3c79761a64e0130295cfbfbc97a9a395efda8120a14d"
+    },
+    {
       "path": "kshootmania/App/skin_preview/Preview_Piano.kson",
-      "sha256": "9a1977fb54bf1c95abfc8587c5727e744b2ff503b539a647c1b4fd498ec2952d"
+      "sha256": "8da580b5c2da094b4601b41c6e054b2506793ec06832c0cfb49bf236c14a206e"
     },
     {
       "path": "kshootmania/App/skin_preview/Preview_Piano.mp3",
@@ -624,11 +628,11 @@
     },
     {
       "path": "kshootmania/src/Common/SkinPreset.cpp",
-      "sha256": "da75b34ce175b2444c47fa04c9d522a9033dbf746b8a8595f564ace4045461c0"
+      "sha256": "fe0605d170f43535c910738388bf044ee59964ad9f3f6bb664f6e1c7fb71b3c5"
     },
     {
       "path": "kshootmania/src/Common/SkinPreset.hpp",
-      "sha256": "6d9183903770e7602fcaf4cf80407288b5173f3f09e54c009be46c9d30d04410"
+      "sha256": "d167cd875da1eb2446ff34fc1fc1ef7ecc1d0ba8087ca1845b798aa0d8945c37"
     },
     {
       "path": "kshootmania/src/Common/SongLoadDiagnostics.hpp",
@@ -824,11 +828,11 @@
     },
     {
       "path": "kshootmania/src/Scenes/Title/SkinOverlay.cpp",
-      "sha256": "8cfea81457ccbd2a137e228289fe5689d150fc2b5cecfedbc36c567ed5bef329"
+      "sha256": "a0b4c4557de7a12cdebc162497e1563f135a420c6571d6e6e875967922c52d8a"
     },
     {
       "path": "kshootmania/src/Scenes/Title/SkinOverlay.hpp",
-      "sha256": "620a4f66f19f7731d825693454ea13bb38c18f07b9c3c8fe1972bcfa300da6f7"
+      "sha256": "d095a9f3b75efaff8de258994901922715ecffae1218d729d5f810d5469333c9"
     },
     {
       "path": "kshootmania/src/UI/ModMenuStyle.hpp",
@@ -1045,6 +1049,10 @@
     {
       "path": "scripts/GeneratePortraitComparisonSamples.ps1",
       "sha256": "80c68a5940192e7178c330da3f6001c36450e77d11b05d100f6df998f6c1a6cb"
+    },
+    {
+      "path": "scripts/GeneratePreviewBga.py",
+      "sha256": "689c49b0cb3e185b7ed90d97e56dbf2aaae72462f61a69894247a8b45c1ff581"
     },
     {
       "path": "scripts/GenerateRenderMovieFixture.py",
@@ -1352,7 +1360,7 @@
     },
     {
       "path": "tests/MovieOptionsFixture.hpp",
-      "sha256": "91a438c414e131c90f353292560e5f4ab0497812fd3bec81ec2a09a1f27665f0"
+      "sha256": "937a446acbae7e05432b43e67775804f6ed8a5d7ba12e07eef2bb62a56a75824"
     },
     {
       "path": "tests/NormalRuntimeSmoke.ps1",
@@ -1388,7 +1396,7 @@
     },
     {
       "path": "tests/PublishMovieOptionsSamples.py",
-      "sha256": "a69967ac28e1cd885fe6936ef8008acfe4689ecda32b194d273d76a4a9901e57"
+      "sha256": "48180cab04da6496a2b74292662f52c101ddf3b845abe4a2816306dfd656af30"
     },
     {
       "path": "tests/ResultBestScoreNativePixels.py",
@@ -1408,7 +1416,7 @@
     },
     {
       "path": "tests/RunSilent230.py",
-      "sha256": "0830706497b4416c7edcc6f494cd1308ee28207b2628efcba7f85033fd87befc"
+      "sha256": "9ad044eb9ad17e0d8eb5722244f5f449f5b6c6ec6f028558ede87ce5f9db8f95"
     },
     {
       "path": "tests/ScorePanelAlignmentVerifier.py",
@@ -1436,7 +1444,7 @@
     },
     {
       "path": "tests/TestMigration230Graphics.cpp",
-      "sha256": "4c4432f90e6b4f6cbaecce07bb5fb88ddee1695fce7b8b17a271486066499803"
+      "sha256": "5f8b02696f1990d2e0ad2e69edb06e9b65f562272ca2171946e145c967fa2bf9"
     },
     {
       "path": "tests/TestMigration230Highway.cpp",
@@ -1472,7 +1480,7 @@
     },
     {
       "path": "tests/TestViewportMovieSettings.cpp",
-      "sha256": "b7119355b7907a9bf2c0c768df42f51684d3edb79b63ee9c500a23b3c5edee91"
+      "sha256": "69ecd2ccb3fe1293370bd1c3674120834cdffc79dffec7c03bfc7efe3b3a915b"
     },
     {
       "path": "tests/UnicodePathTests.py",

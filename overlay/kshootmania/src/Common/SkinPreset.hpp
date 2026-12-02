@@ -66,8 +66,9 @@ namespace SkinPreset
 		bool indicatorLandscape = true;
 		KeyBeamMode keyBeamMode = KeyBeamMode::Normal;
 		MovieLayout movieLayout = MovieLayout::LaneReference;
+		int32 movieOpacityPercent = 100;
 		// Local to the viewport preview; never changes config.ini backgroundmovie.
-		bool previewMovieEnabled = true;
+		bool previewMovieEnabled = false;
 		void sanitize();
 		bool operator==(const Settings&) const = default;
 	};

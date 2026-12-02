@@ -254,3 +254,26 @@ TEST_CASE("Invalid lane-reference movie geometry is inert", "[Migration230][Movi
 	const auto invalid = LaneReferenceMovieTransform(camera, movie, { 640, 480 }, Float3{ 0, -41, 0 });
 	REQUIRE(invalid.rotated(-30_deg) == Mat4x4::Identity());
 }
+
+TEST_CASE("User movie opacity composes with authored alpha without overriding it", "[Migration230][Movie][Opacity]")
+{
+	using MusicGame::Graphics::MovieUtils::ApplyUserOpacity;
+	// A chart's 60% fade remains 60% at the default setting, and becomes
+	// 30% at user 50%. Native authored visibility is never replaced by 50%.
+	REQUIRE(ApplyUserOpacity(0.6, 100) == Approx(0.6));
+	REQUIRE(ApplyUserOpacity(0.6, 50) == Approx(0.3));
+	REQUIRE(ApplyUserOpacity(0.6, 0) == 0.0);
+	REQUIRE(ApplyUserOpacity(0.0, 100) == 0.0);
+	REQUIRE(ApplyUserOpacity(1.0, 100) == 1.0);
+	// The panel uses native alpha 1 for its video and black base. The same
+	// factor also scales its 96/255 frame alpha; no visible frame at zero.
+	REQUIRE(ApplyUserOpacity(1.0, 30) == Approx(0.3));
+	REQUIRE(ApplyUserOpacity(96.0 / 255.0, 30) == Approx(28.8 / 255.0));
+	REQUIRE(ApplyUserOpacity(96.0 / 255.0, 0) == 0.0);
+	REQUIRE(ApplyUserOpacity(-0.1, 50) == 0.0);
+	REQUIRE(ApplyUserOpacity(1.5, 50) == Approx(0.5));
+	REQUIRE(ApplyUserOpacity(0.6, -10) == 0.0);
+	REQUIRE(ApplyUserOpacity(0.6, 110) == Approx(0.6));
+	REQUIRE(ApplyUserOpacity(std::numeric_limits<double>::quiet_NaN(), 50) == 0.0);
+	REQUIRE(ApplyUserOpacity(std::numeric_limits<double>::infinity(), 50) == 0.0);
+}

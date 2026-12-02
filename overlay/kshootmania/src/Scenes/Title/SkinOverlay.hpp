@@ -23,8 +23,23 @@ class SkinOverlay
 	mutable RenderTexture m_target;
 	int32 m_index = 0;
 	double m_scroll = 0;
-	int32 m_focus = 0; // 0 list, 1 policy, 2-5 numeric, 6 indicator, 7 depth, 8 beam, 9 details, 10 BACK, 11 slam, 12 length, 13 opacity, 14 help, 15 portrait video layout, 16 preview BGA
+	int32 m_focus = 0; // 0 list, 1 policy, 2-5 numeric, 6 indicator, 7 depth, 8 beam, 9 details, 10 BACK, 11 slam, 12 length, 13 opacity, 14 help, 15 portrait video layout, 16 preview BGA checkbox, 17 BGA opacity
 	bool m_keyboardRegion = false;
+	Stopwatch m_previewBgaClock{ StartImmediately::Yes };
+	double m_previewBgaDeadline = -1.0;
+	double m_previewBgaFeedbackStart = -1.0;
+	Optional<bool> m_previewBgaAppliedVisible;
+	Optional<bool> m_previewBgaFailedVisible;
+#if KSM_ENABLE_DIAGNOSTICS
+	Optional<double> m_previewBgaDiagnosticTime;
+#endif
+	double previewBgaNow() const;
+	bool previewBgaTemporary() const;
+	bool previewBgaChecked() const;
+	bool previewBgaBlinking() const;
+	void requestPreviewBga();
+	bool syncPreviewBga();
+	void setPreviewBga(bool visible);
 	Vertical::ModConfig m_depthDraft = Vertical::ModConfig::Load();
 	const Vertical::ModConfig m_originalDepth = m_depthDraft;
 	bool m_depthDialog = false;
@@ -68,6 +83,13 @@ public:
 	void reloadPreviewForDiagnostics();
 	void resetPreviewForDiagnostics(double chartTime);
 	bool optionVisibleForDiagnostics(int32 field) const;
+	bool previewBgaCheckedForDiagnostics() const;
+	bool previewBgaTemporaryForDiagnostics() const;
+	bool previewBgaBlinkingForDiagnostics() const;
+	RectF previewFrameRectForDiagnostics() const;
+	RectF previewBgaRectForDiagnostics() const;
+	void setPreviewBgaTimeForDiagnostics(double now);
+	void togglePreviewBgaForDiagnostics();
 	void adjustValueForDiagnostics(int32 field, int32 delta);
 	bool dirtyForDiagnostics() const;
 	void closeForDiagnostics(bool save);

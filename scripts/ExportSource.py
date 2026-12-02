@@ -50,7 +50,12 @@ for i in range(0, len(parts) - 1, 2):
     status, name = parts[i:i+2]
     if name.startswith(("build/", "releases_QA/", "releases/", "test-runs/", "play-test/", "reference/", "imgs/", "tests/fixtures/", "kshootmania/App/songs/")):
         raise SystemExit("Private/external runtime path cannot be exported: " + name)
-    if Path(name).suffix.lower() in {".exe", ".dll", ".lib", ".pdb", ".obj", ".zip", ".ksc", ".psd", ".psb", ".mp4", ".log"}:
+    # The sole video source asset is generated from project-owned geometry by
+    # scripts/GeneratePreviewBga.py; never export arbitrary user/chart videos.
+    owned_preview_video = name == "kshootmania/App/skin_preview/Preview_BGA.mp4"
+    if owned_preview_video and sha(git(source, "show", ":" + name)) != "c6fef02a6cfefd5a282d3c79761a64e0130295cfbfbc97a9a395efda8120a14d":
+        raise SystemExit("Unexpected owned preview video: " + name)
+    if not owned_preview_video and Path(name).suffix.lower() in {".exe", ".dll", ".lib", ".pdb", ".obj", ".zip", ".ksc", ".psd", ".psb", ".mp4", ".log"}:
         raise SystemExit("Generated or private artifact cannot be exported: " + name)
     if status == "A":
         added.append(name)

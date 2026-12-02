@@ -114,6 +114,7 @@ namespace SkinPreset
 		slamThicknessPercent = (Clamp(slamThicknessPercent, 50, 200) + 2) / 5 * 5;
 		keyBeamLengthPercent = (Clamp(keyBeamLengthPercent, 25, 100) + 12) / 25 * 25;
 		keyBeamOpacityPercent = (Clamp(keyBeamOpacityPercent, 0, 100) + 5) / 10 * 10;
+		movieOpacityPercent = (Clamp(movieOpacityPercent, 0, 100) + 5) / 10 * 10;
 		keyBeamMode = static_cast<KeyBeamMode>(Clamp(static_cast<int32>(keyBeamMode), 0, 5));
 		if (keyBeamMode == KeyBeamMode::Off)
 		{
@@ -164,7 +165,8 @@ namespace SkinPreset
 			settings.indicatorLandscape = Read<bool>(json, U"indicatorLandscape", true);
 			settings.keyBeamMode = static_cast<KeyBeamMode>(Read<int32>(json, U"keyBeamMode", 1));
 			settings.movieLayout = Read<String>(json, U"movieLayout", U"lane-reference") == U"fill-screen" ? MovieLayout::FillScreen : MovieLayout::LaneReference;
-			settings.previewMovieEnabled = Read<bool>(json, U"previewMovieEnabled", true);
+			settings.movieOpacityPercent = Read<int32>(json, U"movieOpacityPercent", 100);
+			settings.previewMovieEnabled = Read<bool>(json, U"previewMovieEnabled", false);
 		}
 		settings.sanitize();
 		const auto entries = Discover();
@@ -308,6 +310,7 @@ namespace SkinPreset
 		json[U"indicatorLandscape"] = clean.indicatorLandscape;
 		json[U"keyBeamMode"] = static_cast<int32>(clean.keyBeamMode);
 		json[U"movieLayout"] = clean.movieLayout == MovieLayout::FillScreen ? U"fill-screen" : U"lane-reference";
+		json[U"movieOpacityPercent"] = clean.movieOpacityPercent;
 		json[U"previewMovieEnabled"] = clean.previewMovieEnabled;
 		const auto path = GetSettingsFilePath(), temp = path + U".tmp";
 		if (!json.save(temp))

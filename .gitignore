@@ -15,3 +15,6 @@ __pycache__/
 *.psd
 *.psb
 *.mp4
+
+# Generated project-owned silent preview video; no user movie assets.
+!/overlay/kshootmania/App/skin_preview/Preview_BGA.mp4

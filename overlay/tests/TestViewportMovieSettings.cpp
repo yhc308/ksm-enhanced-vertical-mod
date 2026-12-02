@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <utility>
 #include "Common/FsUtils.hpp"
 #include "Common/SkinPreset.hpp"
 #include "Ini/ConfigIni.hpp"
@@ -80,7 +81,8 @@ TEST_CASE("Video display settings default to lane alignment and sanitize unknown
 	using namespace SkinPreset;
 	const Settings defaults;
 	REQUIRE(defaults.movieLayout == MovieLayout::LaneReference);
-	REQUIRE(defaults.previewMovieEnabled);
+	REQUIRE_FALSE(defaults.previewMovieEnabled);
+	REQUIRE(defaults.movieOpacityPercent == 100);
 	for (const int invalid : { -1, 2, 1000 })
 	{
 		Settings value;
@@ -96,7 +98,7 @@ TEST_CASE("Video display settings default to lane alignment and sanitize unknown
 	REQUIRE(changed.movieLayout == MovieLayout::FillScreen);
 	REQUIRE_FALSE(static_cast<bool>(changed == defaults));
 	changed = defaults;
-	changed.previewMovieEnabled = false;
+	changed.previewMovieEnabled = true;
 	REQUIRE_FALSE(static_cast<bool>(changed == defaults));
 }
 
@@ -106,8 +108,8 @@ TEST_CASE("Legacy and malformed video fields load safely without changing the sa
 	MovieSettingsFixture fixture;
 	const std::string legacy = R"({"folder":"default","background1Brightness":37,"keyBeamMode":0})";
 	for (const auto& bytes : { legacy,
-		std::string{ R"({"folder":"default","movieLayout":123,"previewMovieEnabled":"hide"})" },
-		std::string{ R"({"folder":"default","movieLayout":"unknown","previewMovieEnabled":null})" } })
+		std::string{ R"({"folder":"default","movieLayout":123,"previewMovieEnabled":"hide","movieOpacityPercent":"dark"})" },
+		std::string{ R"({"folder":"default","movieLayout":"unknown","previewMovieEnabled":null,"movieOpacityPercent":null})" } })
 	{
 		fixture.write(bytes);
 		for (const int nativeMovie : { 0, 1 })
@@ -115,7 +117,8 @@ TEST_CASE("Legacy and malformed video fields load safely without changing the sa
 			ConfigIni::SetInt(ConfigIni::Key::kBGMovie, nativeMovie);
 			Initialize();
 			REQUIRE(Current().movieLayout == MovieLayout::LaneReference);
-			REQUIRE(Current().previewMovieEnabled);
+			REQUIRE_FALSE(Current().previewMovieEnabled);
+			REQUIRE(Current().movieOpacityPercent == 100);
 			REQUIRE(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == nativeMovie);
 			REQUIRE(fixture.read() == bytes); // Loading does not migrate the file in place.
 			if (bytes == legacy)
@@ -136,12 +139,14 @@ TEST_CASE("Video preset save and reload preserve both choices independently of n
 		for (const int nativeBackground : { 0, 1, 2 })
 			for (const auto layout : { MovieLayout::LaneReference, MovieLayout::FillScreen })
 				for (const bool showPreview : { false, true })
+					for (const int opacity : { 0, 50, 100 })
 				{
 					ConfigIni::SetInt(ConfigIni::Key::kBGMovie, nativeMovie);
 					ConfigIni::SetInt(ConfigIni::Key::kBGDisplayMode, nativeBackground);
 					Settings value;
 					value.movieLayout = layout;
 					value.previewMovieEnabled = showPreview;
+					value.movieOpacityPercent = opacity;
 					value.background1Brightness = 35;
 					value.background2Opacity = 65;
 					value.laserWidthPercent = kVerticalLaserPercent;
@@ -150,6 +155,7 @@ TEST_CASE("Video preset save and reload preserve both choices independently of n
 					const auto serialized = fixture.json();
 					REQUIRE(serialized[U"movieLayout"].getString() == (layout == MovieLayout::FillScreen ? U"fill-screen" : U"lane-reference"));
 					REQUIRE(serialized[U"previewMovieEnabled"].get<bool>() == showPreview);
+					REQUIRE(serialized[U"movieOpacityPercent"].get<int32>() == opacity);
 					Initialize();
 					REQUIRE(static_cast<bool>(Current() == value));
 					REQUIRE(ConfigIni::GetInt(ConfigIni::Key::kBGMovie) == nativeMovie);
@@ -161,4 +167,25 @@ TEST_CASE("Video preset save and reload preserve both choices independently of n
 	REQUIRE(fixture.json()[U"movieLayout"].getString() == U"lane-reference");
 	Initialize();
 	REQUIRE(Current().movieLayout == MovieLayout::LaneReference);
+}
+
+TEST_CASE("BGA opacity sanitizes bounds without enabling preview or changing legacy values", "[Skin][Movie][Settings]")
+{
+	using namespace SkinPreset;
+	MovieSettingsFixture fixture;
+	for (const auto [input, expected] : { std::pair{ -1000, 0 }, { -1, 0 }, { 0, 0 }, { 37, 40 }, { 94, 90 }, { 95, 100 }, { 100, 100 }, { 101, 100 }, { 1000, 100 } })
+	{
+		Settings value;
+		value.movieOpacityPercent = input;
+		value.sanitize();
+		REQUIRE(value.movieOpacityPercent == expected);
+		REQUIRE_FALSE(value.previewMovieEnabled);
+		fixture.write(std::string{ R"({"folder":"default","movieOpacityPercent":)" } + std::to_string(input) + "}");
+		Initialize();
+		REQUIRE(Current().movieOpacityPercent == expected);
+		REQUIRE_FALSE(Current().previewMovieEnabled);
+	}
+	Settings changed;
+	changed.movieOpacityPercent = 50;
+	REQUIRE_FALSE(static_cast<bool>(changed == Settings{}));
 }

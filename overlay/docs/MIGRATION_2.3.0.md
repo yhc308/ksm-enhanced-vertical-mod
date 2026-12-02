@@ -130,14 +130,19 @@ Machine-readable evidence and the Korean sample gallery are under `reference/mig
 
 ## Viewport movie preferences (2.3 trial)
 
-Viewport Custom adds two settings in all five supported UI languages:
+Viewport Custom provides these controls in all five supported UI languages:
 
-- **Portrait video: Lane aligned / Fill screen**. This row is visible and selectable only in portrait mode. Lane aligned is the default for missing or invalid saved values. Hiding the row in landscape preserves its stored choice; horizontal and panel movies retain native geometry.
-- **Preview BGA: Show / Hide**. Hide prevents the viewport from opening either movie decoder. It does not alter the native MOVIE switch or ordinary gameplay. Native MOVIE OFF always takes priority over preview Show.
+- **BGA opacity: 0–100%, in steps of 10%**. Default 100%. The factor multiplies the chart-authored full-screen opacity, or the native panel composition alpha. It changes neither the decoder clock nor the gameplay clock; 0% hides drawing without stopping normal-play video timing.
+- **Portrait video: Lane aligned / Fill screen**. Visible and selectable only in portrait mode. Lane aligned is the default for missing or invalid saved values. Landscape and panel movies retain their native geometry.
+- **Preview BGA checkbox** in the preview corner. Missing preferences default to unchecked/hidden. Manually checking it keeps the preview enabled until unchecked. Native MOVIE OFF remains authoritative.
 
-The native MOVIE ON/OFF remains in the song-select BT-C panel. No redundant opacity setting is added. These preferences are stored as optional `movieLayout` (`lane-reference` or `fill-screen`) and `previewMovieEnabled` fields in `skin_preset.json`; older settings load with Lane aligned and Show. The existing save, cancel, error recovery, and skin selection remain shared.
+Interacting with BGA opacity or portrait video placement checks the preview temporarily. The checkbox container is gently highlighted for 1.5 seconds; video content does not flash. The temporary preview expires five seconds after the last relevant interaction. It is not written to the stored checkbox preference and does not create a settings change by itself. An explicit manual choice cancels the temporary timer. Modal settings/help dialogs continue to block underlying inputs.
 
-A changed video preference replaces preview graphics at the current chart time with the authored movie offset prepared again. The audio/chart clock and background animation epoch are preserved. The preview remains a uniformly scaled full game view at fixed OMod450. Additional rows use the existing colon, centered-value, and button layout; the preview starts below the complete option grid.
+The native MOVIE ON/OFF remains in the song-select BT-C panel. Optional `movieLayout`, `movieOpacityPercent`, and `previewMovieEnabled` fields in `skin_preset.json` preserve existing explicit preferences; absent values mean Lane aligned, 100%, and hidden. The normal save/cancel/error-recovery policy is retained.
+
+A changed video visibility or layout replaces preview graphics at the current chart time with the authored movie offset prepared again. Audio/chart time, background animation epoch, and progress timing are preserved. Opacity changes only alpha. The preview remains a uniformly scaled full game view at fixed OMod450. The checkbox shares the preview rectangle and the setting rows share their label/value/button layout.
+
+The ordinary internal `Preview_Piano.kson` now references `Preview_BGA.mp4` (6 seconds, 640×360, 30fps, no audio, looping). Its chart notes and piano audio remain unchanged. This geometric sample is authored by `scripts/GeneratePreviewBga.py` without external media; the checked-in video uses the project license. Python/Pillow/ffmpeg are only needed to regenerate it, never to play the game. Source export allows only this exact path and verified SHA256, not user videos. No ordinary song is changed.
 
 `tests/TestViewportMovieSettings.cpp` covers defaults, malformed/legacy fields and persisted combinations with the native switches. `tests/MovieOptionsFixture.hpp` invokes the real viewport handlers and decoder lifecycle in an owned silent runtime. `tests/RunSilent230.py --movie-options` exercises the behavior and captures; `--movie-options-ui-only` captures all five menu languages without repeating the lifecycle suite. `tests/PublishMovieOptionsSamples.py` publishes only hash-verified, same-build outputs. These are integration checks, not physical-button E2E or hardware performance measurements.
 
@@ -152,3 +157,14 @@ The two complete option integration runs at 720×1280 and 1280×720 passed. They
 After preparing the owned 2.3 runtime, `플레이테스트.bat` starts `play-test/App/ksm-enhanced-vertical.exe` directly. It does not build, synchronize files, or touch another game installation. A missing prepared EXE is reported instead of launching another version. The local runtime uses a hash-verified normal Release, real BASS runtime libraries, fresh default settings and copies of the standard K-Shoot MANIA song collection. Scores and personal settings from older installations are not copied. Automated screen validation continues to use the separate silent mock runtime; the interactive launcher is left for the user to open.
 
 The Preview BGA label is translated in all five locales. In landscape, the portrait layout row is absent from rendering, mouse targets and navigation, while its stored choice is retained. The following rows move up so the hidden row does not leave an empty gap. These presentation changes do not alter movie geometry or decoding behavior.
+
+
+### Opt-in BGA preview controls verification
+
+The ordinary Release is `20261202-233437-1cccf3f5` (diagnostics disabled). The final silent capture build is `20261202-234022-12b3b462`. Its later changes affect only the capture fixture: one warm-up render followed by a normal system frame lets the font atlas upload after synthetic language switches. No game/decoder update occurs between opacity comparison draws. The 389 production game source files match the normal-build snapshot.
+
+Catch2 passed 102 cases / 93,830 assertions with zero failures/errors. Localization checks passed 4,722 checks, Python source regressions passed 24 tests, and patch/overlay verification passed 387 manifest entries plus 21 package tests. The unit link reported existing NocoUI debug-symbol PDB warnings; this does not constitute a clean debug-symbol verification. The normal Release rebuilt successfully.
+
+Full actual-handler integration at 1280×720 and 720×1280 verifies default hidden, checkbox state/highlight, expiry at 5 seconds, renewed expiry after later input (including clamped endpoints), manual override, save/cancel, native MOVIE OFF, and preserved clock/layer/movie-offset state. The ordinary internal piano chart is tested without a synthetic chart override, including a separate fresh-process check. Strict 0/50/100% pixel comparisons use unobstructed BGA regions, not active lane effects whose additive/clipped highlights are not a linear opacity oracle; opaque score glyphs remain unchanged.
+
+Generated evidence belongs under `reference/viewport-bga-controls-20261202/`. Test execution uses WARP and discard-only mock audio on a private desktop. It does not measure hardware performance, physical audio latency, or injected-key E2E. The normal build is synchronized to this trial's `play-test`; its configuration, songs, skins and records are checked byte-for-byte against the pre-sync snapshot. No 2.1/2.2 runtime or installer is changed.
