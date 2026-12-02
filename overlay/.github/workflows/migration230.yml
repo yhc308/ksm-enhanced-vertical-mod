@@ -1,7 +1,7 @@
 name: KSM 2.3.0 migration source checks
 on:
   push:
-    branches: [feature/ksm-2.3.0]
+    branches: [enhanced-vertical, feature/ksm-2.3.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,3 +25,31 @@ jobs:
           name: ksm230-source-contracts
           path: build/migration230-source-checks.json
           if-no-files-found: ignore
+
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - shell: pwsh
+        run: |
+          ./installer/Build.ps1 -TestEngine
+          python installer/tests/UpdateEngine.py
+          if ($LASTEXITCODE) { throw 'KSM 2.3 installer transaction tests failed' }
+          python installer/tests/CrossBaseJournal.py
+          if ($LASTEXITCODE) { throw 'Cross-base recovery boundary tests failed' }
+          python installer/tests/InstallerRefresh.py
+          if ($LASTEXITCODE) { throw 'Installer refresh tests failed' }
+          python installer/tests/OnlineUpdates.py
+          if ($LASTEXITCODE) { throw 'Online update tests failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ksm230-installer-results
+          path: |
+            build/native-installer-update-latest.json
+            build/installer230-journal-results.json
+            build/installer-refresh-engine-results.json
+            build/online-update-results.json

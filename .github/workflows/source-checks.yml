@@ -74,6 +74,8 @@ jobs:
           ./build/source/installer/Build.ps1 -TestEngine
           python build/source/installer/tests/UpdateEngine.py
           if ($LASTEXITCODE) { throw 'Native installer update tests failed' }
+          python build/source/installer/tests/CrossBaseJournal.py
+          if ($LASTEXITCODE) { throw 'Cross-base recovery boundary tests failed' }
           python build/source/installer/tests/InstallerRefresh.py
           if ($LASTEXITCODE) { throw 'Installer refresh tests failed' }
           python build/source/installer/tests/OnlineUpdates.py
@@ -82,4 +84,8 @@ jobs:
         if: always()
         with:
           name: native-installer-results
-          path: build/source/build/native-installer-update-latest.json
+          path: |
+            build/source/build/native-installer-update-latest.json
+            build/source/build/installer230-journal-results.json
+            build/source/build/installer-refresh-engine-results.json
+            build/source/build/online-update-results.json

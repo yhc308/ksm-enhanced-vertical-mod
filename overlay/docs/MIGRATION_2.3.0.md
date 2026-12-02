@@ -7,7 +7,8 @@ This document describes the 2.3.0 integration and its verification boundaries. S
 - Previous upstream: KSM 2.2.0, `63d6546808fe3afad4469f3e4d12ca85145650d8`.
 - New upstream: KSM 2.3.0, `5f654dd8f087adc3acdf326ce9b2158a073a3f7d`.
 - Previous mod source: `74251c100bf7f8b98d6d9285107469e065c5ef76`.
-- Integration branch: `feature/ksm-2.3.0`, in the separate `ksm-enhanced-vertical-230` worktree.
+- Local integration branch: `feature/ksm-2.3.0`, in the separate `ksm-enhanced-vertical-230` worktree.
+- Published source lines for 0.5.6-Beta6: full source `enhanced-vertical`; independent patch/overlay `main`. Previous 2.2.0 default tips remain under `legacy/ksm-2.2.0` and `archive/ksm-2.2.0-before-2.3.0` in both repositories.
 - Existing 2.1.0 and 2.2.0 development folders, installed games, user records, and published packages are separate baselines. They are not migration test targets.
 
 The project policy remains [UPSTREAM_UPDATE_POLICY.md](UPSTREAM_UPDATE_POLICY.md). Source integration, remote publication, and release publication are separate operations.
@@ -94,11 +95,11 @@ The unit tests do not seed final camera values to simulate a successful parser o
 
 ## Installer boundary
 
-The installer and `compatibility/targets.json` still target KSM 2.2.0. **They are not a KSM 2.3.0 installer and must not be packaged or presented as one for this trial.** Changing the game source version does not change the installer contract. A separate 2.3.0 compatibility profile, payload, update/removal policy, and isolated preservation tests are required before a 2.3.0 installer can be distributed. No installer migration is claimed in this document.
+The 0.5.6-Beta6 installer has a dedicated KSM 2.3.0 profile and `ksm-2.3.0-enhanced-skin-v1` contract. The profile identifies the official EXE; user-modifiable images, UI, languages, songs, skins, settings and records are not hash-gated. Cross-KSM installation records and interrupted journals are rejected before recovery or other file changes. Use the installer originally used for an older mod, then apply the official game update before installing this version. Release packaging requires the separate `installer/ValidateMigration230.py` gate and fresh game/installer reports. The release verification section below records runtime and preservation evidence; physical device timing and GPU performance remain separate.
 
 ## Automated source checks
 
-`scripts/VerifyMigration230.py` checks the pinned upstream/libkson revisions, dependency patch integrity and application, game version/title, native new-image bytes, native source paths, and native test-case names. `.github/workflows/migration230.yml` runs those SDK-free checks on `feature/ksm-2.3.0`. The previous 2.2.0 workflow remains separate. Passing these checks does not mean the C++ tests, renderer, installer, or audio hardware have passed.
+`scripts/VerifyMigration230.py` checks the pinned upstream/libkson revisions, dependency patch integrity and application, game version/title, native new-image bytes, native source paths, and native test-case names. `.github/workflows/migration230.yml` runs those SDK-free checks on `enhanced-vertical` and `feature/ksm-2.3.0`. The previous 2.2.0 workflow remains separate. Passing these checks does not mean the C++ tests, renderer, installer, or audio hardware have passed.
 
 ## Silent validation and remaining limits
 
@@ -194,3 +195,31 @@ Both full integration runs (1280x720 and 720x1280), the fresh-process ordinary p
 The normal EXE was synchronized to this trial's `play-test` without launching it. Only the EXE changed; all 70 protected configuration/song/skin/record files matched the pre-sync SHA256 snapshot. Real interactive audio libraries remain installed. The existing 2.1/2.2 installations, installers and releases were not changed.
 
 Screen checks used a private desktop, WARP and discard-only mock audio. They do not establish physical-input E2E, real GPU performance or hardware audio latency. Normal compilation retains existing NocoUI C4459 warnings; the unit/final diagnostic links also reported NocoUI debug-symbol PDB LNK4020 warnings. Source files for that dependency were unchanged by this work. No remote push or release was performed.
+
+
+## 0.5.6-Beta6 release verification (2026-12-03)
+
+The release uses normal Release build `20261203-013630-30775501`, with diagnostics disabled. Its SHA256 is `045bfb999be9f769f769e62e7039bae13c9f4d53bd49e1f0a0571e720062baaa`. The diagnostic counterpart is `20261203-013009-a4d50357`; all 389 production C++ sources match the retained build fingerprint. The version/title changed to 0.5.6-Beta6 without changing the previously verified MOVIE synchronization behavior.
+
+| Verification | Result |
+|---|---|
+| Catch2 | 105 cases / 93,978 assertions; zero failures or errors |
+| Game integration | 19 same-build runtime reports; 5,502 EX/APS/skin/options/judgment/menu checks, native 2.3 effects and movies, five-resolution/five-language viewport matrix, ordinary piano preview and Unicode/emoji path selection |
+| Localization / Python source regressions | 4,901 checks / 24 tests passed |
+| Native installer update engine | 400 checks passed |
+| Interrupted operation contract and original-EXE boundaries | 77 checks passed |
+| Installer revision refresh and user skins folder | 333 checks passed |
+| Actual production setup and official game copies | 805 checks passed |
+| Online update checker | 77 checks passed, including actual loopback WinHTTP and the published 2.2 checker's compatibility limits |
+| Installer GUI | Five installation/removal languages, completed 100% progress bars, 15 update-notice states and bounded close during a request; independent private processes |
+| Source package | 393 manifest entries and 21 package tests passed; all 1,120 restored Git entries match the full source |
+
+Actual setup tests include clean 2.3 installation/removal/reinstallation, modified or missing image/UI acceptance, modified images and new EX record preservation, linked songs preservation, and rejection of older KSM or foreign installation records before mutation. The published 2.2 setup rejects the new schema-2 transaction journal. Removing a genuine 2.2 mod with its own setup, applying the official 2.3 updater, then installing/removing this mod restores the 2.3 baseline and preserves user data. These tests use owned copies, not existing user installations.
+
+The installer revision is `20261203-beta6-release2` (number 2). The setup SHA256 is `2eb60a8effef3772e941bf1a5fb4bf08660f60f54cbcca8376431b8ef8e10c35`. The ZIP is `KsmEnhancedVertical_0.5.6-Beta6.zip`, 77,559,145 bytes, SHA256 `aec9776fd219fa92a3849f0484836ecf3c2cd9adf6d7352921226ad0b3de9ba9`. It contains the normal setup, three language READMEs and English build information. `update-info-ksm-2.3.0.json` is the separate public updater metadata; file hashes and detailed verification remain beside the local ZIP.
+
+The release gate (`installer/ValidateMigration230.py`) binds the exact setup/game hashes to fresh game, installer, GUI and source reports. `installer/PackageRelease.py` checks those evidence hashes, excludes test hooks from the production stub, and verifies every ZIP member. Generated evidence is under `reference/release-0.5.6-Beta6/` and `build/`; these runtime outputs are not committed as source. The local package's `VERIFICATION.json` records the exact evidence and limitations. Incomplete private-desktop PrintWindow frames and test-fixture failures were retained rather than treated as successful captures; the GUI host uses independent processes and actual native painted-frame checks.
+
+Game runtime tests were silent: private desktop, WARP, discard-only mock audio. Installed normal-EXE bytes were verified; runtime scenarios use the diagnostic counterpart with matching production sources. This does not establish physical audio/input latency, real GPU/OBS performance, pristine-upstream pixel equivalence, every movie codec, or non-Windows compatibility. Emoji paths load, but the current font can display an emoji as a missing-glyph box. Existing NocoUI compiler/debug-symbol warnings remain documented above.
+
+The new installer distinguishes compatible updates from a newer mod requiring a newer KSM or installation contract. Both notices link to the release; neither relaxes local install/remove compatibility or downloads automatically. See [Update channels](MOD_INSTALLER_UPDATE_CHANNELS.md). Existing older release posts and metadata are unchanged. Publication uses the existing default branches and preserves the previous 2.2 tips and all older releases.

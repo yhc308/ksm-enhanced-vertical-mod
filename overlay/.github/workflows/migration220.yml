@@ -1,12 +1,13 @@
 name: KSM 2.2.0 migration checks
 on:
   push:
-    branches: [enhanced-vertical]
+    branches: [legacy/ksm-2.2.0]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   source:
+    if: github.ref == 'refs/heads/legacy/ksm-2.2.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +21,7 @@ jobs:
       - run: python scripts/VerifyMigration220.py
       - run: python -m unittest discover -s tests -p 'test_preview_trace_rules.py'
   installer:
+    if: github.ref == 'refs/heads/legacy/ksm-2.2.0'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

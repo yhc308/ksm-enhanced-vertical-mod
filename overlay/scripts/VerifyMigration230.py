@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "5f654dd8f087adc3acdf326ce9b2158a073a3f7d"
 PREVIOUS_BASE = "63d6546808fe3afad4469f3e4d12ca85145650d8"
 KSON_BASE = "b13afaef8bb8011337f677b1573a112cd4f22ea1"
-LEGACY_CONTRACT = "ksm-2.2.0-enhanced-skin-v1"
+INSTALLER_CONTRACT = "ksm-2.3.0-enhanced-skin-v1"
 
 
 def require(condition, message):
@@ -85,16 +85,18 @@ for name in new_images:
     require(current == original, "Native 2.3.0 base image differs: " + name)
     assets.append({"path": name, "sha256": hashlib.sha256(current).hexdigest()})
 
-# This source trial deliberately leaves the existing installer on 2.2.0.
-# Do not imply compatibility merely because the game now builds against 2.3.0.
+# The installer is a separate 2.3.0 contract. User resources remain un-gated.
 profiles = json.loads(read("compatibility/targets.json"))["profiles"]
-require(len(profiles) == 1 and profiles[0]["upstreamVersion"] == "2.2.0",
-        "Installer support changed; require a separately reviewed 2.3.0 installer migration")
-require(profiles[0]["runtimeContract"] == LEGACY_CONTRACT, "Unexpected legacy installer contract")
-require(profiles[0]["sourceBaseCommit"] == PREVIOUS_BASE, "Unexpected legacy installer upstream")
+require(len(profiles) == 1 and profiles[0]["upstreamVersion"] == "2.3.0", "Installer must support only KSM 2.3.0")
+require(profiles[0]["runtimeContract"] == INSTALLER_CONTRACT, "Incorrect installer contract")
+require(profiles[0]["sourceBaseCommit"] == BASE, "Incorrect installer upstream")
 require(profiles[0]["requiredFiles"] == [], "User-modifiable resources must not be hash-gated")
-require(LEGACY_CONTRACT in read("installer/src/InstallerCore.cpp"), "Legacy installer boundary missing")
-require("not a KSM 2.3.0 installer" in read("docs/MIGRATION_2.3.0.md"), "Document the installer limitation")
+require(profiles[0]["executableHashes"] == ["a677030c746c89ac452d60f39bd228c7fb9fda841a0dedaba65db44acea377b9"], "Official executable baseline mismatch")
+require(INSTALLER_CONTRACT in read("installer/src/InstallerCore.cpp"), "Installer contract boundary missing")
+require('kCurrentGame = "2.3.0"' in read("installer/src/UpdateCheck.cpp") and
+        "kCurrentContract = 1" in read("installer/src/UpdateCheck.cpp"), "Wrong online update comparison base")
+require("requiresGameMigration" in read("installer/src/UpdateCheck.hpp"), "Cross-game notices must remain distinct from install eligibility")
+require("ValidateMigration230.py" in read("installer/README.md"), "Document the separate release validation gate")
 
 result = {
     "status": "PASS",
@@ -106,7 +108,7 @@ result = {
     "testCaseNamesTotal": len(current_tests),
     "nativeNewAssets": assets,
     "dependencyPatches": dependencies,
-    "installer": {"supportedKsmVersion": "2.2.0", "validFor230Trial": False, "runtimeContract": LEGACY_CONTRACT},
+    "installer": {"supportedKsmVersion": "2.3.0", "runtimeValidationRequired": True, "runtimeContract": INSTALLER_CONTRACT},
 }
 (ROOT / "build").mkdir(exist_ok=True)
 (ROOT / "build/migration230-source-checks.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

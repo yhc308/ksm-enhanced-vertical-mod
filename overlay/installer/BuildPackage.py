@@ -40,7 +40,7 @@ def kind(path):
 def sources(build_information=None):
     build = json.loads(Path(build_information or ROOT / 'build/latest.json').read_text(encoding='utf-8-sig'))
     assert build['configuration'] == 'Release' and not build['diagnostics']
-    assert build['baseCommit'] == '63d6546808fe3afad4469f3e4d12ca85145650d8', 'KSM 2.2.0 installer requires its own migrated build'
+    assert build['baseCommit'] == '5f654dd8f087adc3acdf326ce9b2158a073a3f7d', 'KSM 2.3.0 installer requires its own migrated build'
     executable = Path(build['executable'])
     assert hashlib.sha256(executable.read_bytes()).hexdigest() == build['sha256'].lower()
     result = {'ksm-enhanced-vertical.exe': executable}

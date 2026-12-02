@@ -54,7 +54,7 @@ try:
  for index in range(1,7):
   p=fixture('update-fail-boundary-'+str(index));run(p,'install',exe=old);before=inventory(p);state=(p/'.ksm-enhanced-install.json').read_bytes();run(p,'update',False,{'KSM_SETUP_FAIL_AFTER':str(index)},exe=new)
   check(inventory(p)==before and (p/'.ksm-enhanced-install.json').read_bytes()==state,'Update rollback at operation boundary '+str(index))
- result={'status':'PASS','checks':len(checks),'fixture':str(WORK),'engine':'Native schema 2/3/4 install/update/remove and real fault injection'}
+ result={'status':'PASS','runtimeContract':'ksm-2.3.0-enhanced-skin-v1','testStubSha256':__import__('hashlib').sha256((ROOT/'build/native-installer/SetupTestStub.exe').read_bytes()).hexdigest(),'checks':len(checks),'fixture':str(WORK),'engine':'Native schema 2/3/4 install/update/remove and real fault injection'}
 except Exception as e:
  result={'status':'FAIL','checks':len(checks),'fixture':str(WORK),'error':str(e)};raise
 finally:

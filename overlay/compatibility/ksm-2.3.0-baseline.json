@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "upstreamVersion": "2.3.0",
+  "upstreamCommit": "5f654dd8f087adc3acdf326ce9b2158a073a3f7d",
+  "officialDownloadPage": "https://www.kshootmania.com/download.html",
+  "archiveUrl": "https://www.kshootmania.com/dl/kshootmania_v2.3.0_win_updater.zip",
+  "archiveSha256": "1c771e490c5ea8022b15426d5426f030390d6e1a63ca40e41a3c214dce526cfb",
+  "files": [
+    {
+      "path": "kshootmania.exe",
+      "bytes": 86921216,
+      "sha256": "a677030c746c89ac452d60f39bd228c7fb9fda841a0dedaba65db44acea377b9"
+    },
+    {
+      "path": "bass.dll",
+      "bytes": 166872,
+      "sha256": "febb2cf1882d554c3a958280777da0b69f07de6e262df271de11c56e4a54afd4"
+    },
+    {
+      "path": "bass_fx.dll",
+      "bytes": 88064,
+      "sha256": "a6e1847eef52d882b4137af514d834c2e220daceb417c821d1e502fb7a34c84a"
+    },
+    {
+      "path": "imgs/base_wipe.gif",
+      "bytes": 4296,
+      "sha256": "2ce94d6ba2e5fd8a8ec4d2c06b61e47c88e8af64ac9745a175b8628e43ed05fb"
+    },
+    {
+      "path": "imgs/fx_long_wipe_mask.gif",
+      "bytes": 865,
+      "sha256": "431f0632a75274548ba43f6981a10e94fb93f8985d67a1f7525ad821949081dc"
+    },
+    {
+      "path": "imgs/judge_wipe_mask.gif",
+      "bytes": 2731,
+      "sha256": "02eff7f400bba0cdb11d8a4e0bdba3f5d94f42bc9fd313ec600525f1f5edc39c"
+    },
+    {
+      "path": "imgs/lanelight_wipe.gif",
+      "bytes": 1392,
+      "sha256": "51649c66fde8de6b0c12f703cb63ea48ce367d03680c1c915d49ac4d92e3f0c4"
+    }
+  ],
+  "compatibilityPolicy": "Only original EXE identity is hash-gated. DLL hashes and image hashes here are provenance evidence, not installation requirements. DLL architecture and required exports are parsed without executing DLLs."
+}

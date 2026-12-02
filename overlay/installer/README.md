@@ -6,6 +6,63 @@ transaction journals, recovery, legacy schema 2/3 migration and removal policies
 `src/Main.cpp` provides the localized GUI and non-interactive JSON command interface.
 Both use the same `Engine::Run` implementation. Production and fault-test builds are separate.
 
+## KSM 2.3.0 / 0.5.6-Beta6 release line
+
+This checkout produces a separate KSM 2.3.0 installer with contract
+`ksm-2.3.0-enhanced-skin-v1`. Earlier KSM branches and published setups are preserved.
+For an older base: back up the whole game folder, remove its mod with the original
+installer, apply the official KSM 2.3.0 update, then install this package. Do not
+replace the original EXE while an old mod remains installed.
+
+`compatibility/ksm-2.3.0-baseline.json` records the official updater and EXE provenance.
+Only original EXE identity is hash-gated. Images, UI, settings and user files are
+not eligibility hashes. Required BASS DLLs are checked for x64 PE exports without
+loading them; BuildPackage.py checks the import list against the exact normal EXE.
+The four native wipe/mask images are included unchanged. Identical existing native
+files are unowned; removal restores the actual 2.3.0 first-install baseline.
+
+Recovery journals use schema 2 and include the runtime contract and original EXE hash.
+The installation ownership record stays at schema 4. Previously published 2.2
+installers reject the new journal schema rather than ignoring its added fields. A foreign,
+unidentified or changed-original journal is rejected before rollback or cleanup,
+even when no installation state was committed. Recover old interrupted operations
+with their original installer before changing KSM. Settings, records, songs, skins
+and their user-owned links remain protected.
+
+Build both normal and test installer stubs, then run:
+
+```powershell
+./installer/Build.ps1
+./installer/Build.ps1 -TestEngine
+python installer/tests/UpdateEngine.py
+python installer/tests/InstallerRefresh.py
+python installer/tests/CrossBaseJournal.py
+python installer/tests/OnlineUpdates.py
+python installer/BuildPackage.py --output <new-setup.exe> --build-information <final-normal-build.json>
+python installer/tests/Upstream230.py --setup <new-setup.exe> --build-information <final-normal-build.json> --original23 <official-2.3-folder> --original22 <official-2.2-folder> --original21 <official-2.1-folder> --previous22-setup <published-2.2-setup.exe> --official-updater <official-2.3-updater.zip>
+python installer/tests/Gui230.py --setup <new-setup.exe> --original23 <official-2.3-folder>
+python scripts/VerifyMigration230.py
+python installer/ValidateMigration230.py --setup <new-setup.exe> --build-information <final-normal-build.json> --game-verification <GAME_VERIFICATION.json>
+python installer/PackageRelease.py --setup <new-setup.exe> --build-information <final-normal-build.json> --validation build/migration230-validation.json
+```
+
+ValidateMigration230.py binds the newly generated setup hashes, test-stub identity,
+actual original transactions, cross-base recovery rejection, GUI and online checks
+to the final normal game build and matching-production-source diagnostic evidence.
+Previous 2.2 reports cannot satisfy this gate. Tests run in owned folders; GUI uses
+a private desktop. No physical audio/input latency or GPU performance is inferred
+from silent mock-audio/WARP runs. GUI notification injection is compiled only in
+the test stub and requires an explicit fixture package; it is absent from production.
+
+The output directory is `releases/ksm-2.3.0/<mod-version>/`. Publish the ZIP and
+`update-info-ksm-2.3.0.json` together in the independent mod repository. A newer
+release for another KSM may be announced with migration instructions, but this
+setup's local install/update/remove engine remains strictly KSM 2.3.0-only.
+A changed installation contract for the same KSM is also informational and does
+not automatically authorize an in-place update.
+
+The sections below retain historical implementation notes for earlier versions.
+
 ## Development build
 
 Requirements on the build machine: Visual Studio 2022 C++ Build Tools / Windows SDK,

@@ -1,6 +1,10 @@
 /upstream-worktree/
 /build/
 /releases/
+/reference/
+/releases_QA/
+/play-test/
+/test-runs/
 __pycache__/
 *.pyc
 .env

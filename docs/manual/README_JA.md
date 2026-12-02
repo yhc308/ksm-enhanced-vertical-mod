@@ -1,15 +1,17 @@
-> **KSM 2.2.0 / Mod 0.5.5-Beta5 対応版です。** KSM 2.1.0向けの旧版（Mod 0.5.4-beta4まで）は [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0) に保持しています。
+> **KSM 2.3.0 / Mod 0.5.6-Beta6 対応版です。** 以前の [KSM 2.2.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.2.0)・[KSM 2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0)向けの版も保持しています。
 
 # KSM Enhanced Vertical Mod (Windows x64 専用)
 
-**K-Shoot Mania 2.2.0を縦画面でも楽しめるように拡張する非公式Modです。**
+**K-Shoot Mania 2.3.0を縦画面でも楽しめるように拡張する非公式Modです。**
 縦画面プレイ、スキンプリセット、画面のカスタマイズ、EXスコア、HARD+APS、判定タイミング設定、一部のASIO機能を提供します。
 
-[ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases) · [ソース構成・ビルドガイド](../DEVELOPMENT.md) · [ソース全体](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [不具合報告](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
+[ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [ソース構成・ビルドガイド](../DEVELOPMENT.md) · [ソース全体](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [不具合報告](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
 
 ▶ English : **[Open](README_EN.md)**<br>
 ▶ 日本語 : **[開く](README_JA.md)** **(表示中)**<br>
 ▶ 한국어 : **[바로가기](README_KO.md)**
+
+**KSM 2.2.0以前から移行する場合：** ゲームフォルダーをバックアップし、旧Modをその版のインストーラーで削除してから、公式KSM 2.3.0アップデートを適用し、この版をインストールしてください。新しいインストーラーでは別のKSMバージョン向けModの更新・削除はできません。
 
 ## 主な機能
 
@@ -32,6 +34,10 @@ P-CRITICAL判定、EXスコア、リザルト表示、追加記録の保存に�
 
 標準画像は `imgs/`、ユーザースキンは `skins/<skin name>/` から読み込みます。Viewport Customでスキンを選び、プレビューで確認できます。
 スキンに不足している画像は `imgs/` の標準画像で補えるため、すべての画像を置き換える必要はありません。
+
+### ◆ BGA表示
+
+原作KSM 2.3.0の背景動画に対応しています。縦画面ではレーンに合わせた配置と画面全体を埋める配置を選択できます。Viewport CustomでBGAの不透明度を調整でき、0%では原作のMOVIEがOFFになり、MOVIEをONにすると直前の正の値に戻ります。独立したプレビューBGAチェックボックスはプレビューだけに適用されます。
 
 ### ◆ HARD+APSゲージ
 

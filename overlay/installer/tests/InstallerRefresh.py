@@ -33,7 +33,7 @@ try:
  source=fixture('skins-junction');absent(source);ntfs=Path(tempfile.mkdtemp(prefix='KsmSkinsJunction-'));p=ntfs/'App';shutil.copytree(source,p);external=ntfs/'external-skin-data';put(external/'keep.png',b'EXTERNAL USER DATA')
  command=subprocess.run(['cmd','/d','/c','mklink','/J',str(p/'skins'),str(external)],capture_output=True)
  check(command.returncode==0,'Create isolated junction fixture');before=(external/'keep.png').read_bytes();run(p,'install');run(p,'remove');check((p/'skins').is_junction() if hasattr(Path,'is_junction') else bool((p/'skins').stat()),'User junction remains');check((external/'keep.png').read_bytes()==before,'Junction target unchanged')
- result={'status':'PASS','checks':len(checks),'fixture':str(WORK),'cases':checks}
+ result={'status':'PASS','runtimeContract':'ksm-2.3.0-enhanced-skin-v1','testStubSha256':__import__('hashlib').sha256((ROOT/'build/native-installer/SetupTestStub.exe').read_bytes()).hexdigest(),'checks':len(checks),'fixture':str(WORK),'cases':checks}
 except Exception as e:result={'status':'FAIL','checks':len(checks),'fixture':str(WORK),'error':str(e)};raise
 finally:
  (ROOT/'build/installer-refresh-engine-results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

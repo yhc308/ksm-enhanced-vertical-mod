@@ -2,9 +2,9 @@
   "upstream": "https://github.com/kshootmania/ksm-v2.git",
   "baseCommit": "5f654dd8f087adc3acdf326ce9b2158a073a3f7d",
   "initialImportCommit": "6cba303ddd96b49d33781f4b829b726cf72bb223",
-  "sourceBuildId": "20261203-010427-c18a93f9",
+  "sourceBuildId": "20261203-013630-30775501",
   "mainPatch": "patches/ksm-v2.patch",
-  "mainPatchSha256": "3ae885651705b9c573b0457d6dc2edb2caec588c0502e7df53ae1b557d72dffd",
+  "mainPatchSha256": "b99f1e53456eaaea55d07f9b6bcad483a3590effcfb171de39013e7305ea33c8",
   "overlayFiles": [
     {
       "path": ".clang-format",
@@ -16,11 +16,11 @@
     },
     {
       "path": ".github/workflows/migration220.yml",
-      "sha256": "25a84465dfda977efa82822081cac6d1002dfe71f1627ce8bb829feaf7ffcc09"
+      "sha256": "46987f7304928c905180c0c0a86cde8b61bb0b718cc2b566b92aed786f4ca3e1"
     },
     {
       "path": ".github/workflows/migration230.yml",
-      "sha256": "4c298c7bc8bbc4ae5e69daf651e924d8786caa149e7ec2b48f9a8fcc10db92bc"
+      "sha256": "8d6776bce35b676e28bc7912b51eda1e2c351d5f9d3b2129ef788e9b156c02e1"
     },
     {
       "path": ".github/workflows/review-source.yml",
@@ -35,8 +35,12 @@
       "sha256": "dd68fe2d88e93525fd6a8c3331e85b2b05b54a5c157c40fa9ce51f166ba5a83d"
     },
     {
+      "path": "compatibility/ksm-2.3.0-baseline.json",
+      "sha256": "160a11e2a3ab2b6c43d779874986eb12c72d0730d7d690c5e354b74695ff3e87"
+    },
+    {
       "path": "compatibility/targets.json",
-      "sha256": "eb4862c3be576886afa303336631de93760b14c44d27ed25747b9536f70d9af7"
+      "sha256": "9c14c1abb3a76caf5bb30afac2b1fe5f05e3146715a2751d769ef8c8970c68dd"
     },
     {
       "path": "config/default-windows.ini",
@@ -52,7 +56,7 @@
     },
     {
       "path": "config/release.json",
-      "sha256": "6433daae9ba1c1b653c0294c191140d58100fe3504e341db39f0bb3430a69e88"
+      "sha256": "5f643800518ac7751ced710f865f736e2e12d48ffeba2917bfb5f67f3486bb5c"
     },
     {
       "path": "docs/BASELINE_TEST_FINDINGS.md",
@@ -76,7 +80,7 @@
     },
     {
       "path": "docs/MIGRATION_2.3.0.md",
-      "sha256": "c07191d35bd6fc9ae107ce8fdb06eb8482ec2e74bb9ca4f1d8b1689c405e8c05"
+      "sha256": "8b054c1d44f1b89ad2a55c67bb2546ad699f60c657480fef44911e4e1d0a2eb8"
     },
     {
       "path": "docs/MIGRATION_2_2_0_RESEARCH.md",
@@ -101,6 +105,10 @@
     {
       "path": "docs/MOD_INSTALLER_UI_REVISION.md",
       "sha256": "48f051674170f60156b046c98205627ddd9badadd0840925bb5b37280f538cb7"
+    },
+    {
+      "path": "docs/MOD_INSTALLER_UPDATE_CHANNELS.md",
+      "sha256": "cbb78576f5f307c70a4088dd3d51a87484cf4f9f14d6ab317ea6b71804f0ae82"
     },
     {
       "path": "docs/MOD_INSTALLER_VERSION_0.5.1-beta1.md",
@@ -140,7 +148,7 @@
     },
     {
       "path": "docs/UPSTREAM_UPDATE_POLICY.md",
-      "sha256": "89105911e423f9c3c42481ad239f42980a500f0ebf227572ea146de55a06f12a"
+      "sha256": "087a7cfae06fac7f3c1bb61fe0c7d9eca7e972c0be87d59d70f12ad7ef9ecb3b"
     },
     {
       "path": "docs/review/CORE_TARGET.json",
@@ -176,11 +184,11 @@
     },
     {
       "path": "installer/BuildPackage.py",
-      "sha256": "6f5cc16314fecd201c9dac1284fe772fb3ec2ec06596b2423702d0ce85a43ea1"
+      "sha256": "c139a22e863fc4538c77704d6a3a5f1b869caa140d5bf3c5e6093f4ff6ac81e5"
     },
     {
       "path": "installer/PackageRelease.py",
-      "sha256": "20f597d1486846718541aa9cf3682e465d62cd419d7ea86c1fc1e3e01144b933"
+      "sha256": "66f89d942875c1d88cf00cd5fdba07db0f5f30dd7a5c195a2bfbb317bd7bd280"
     },
     {
       "path": "installer/PeImage.py",
@@ -188,7 +196,7 @@
     },
     {
       "path": "installer/README.md",
-      "sha256": "de1e5a714f449c179d0b14f627ebf9fddcbfca19d4fbf2d172d1128e03982270"
+      "sha256": "4ae59663cf3386e743c8186f3635b24ffafa9dc8abeb864afd767bbd45028e30"
     },
     {
       "path": "installer/Setup.manifest",
@@ -196,11 +204,15 @@
     },
     {
       "path": "installer/Setup.rc",
-      "sha256": "406d18f5938d1afa090b8f6850960d524735ef380416cd41a6e1685a1b9f7fc2"
+      "sha256": "04bcf7be77085676c34f820628a60c842d09ca2b32f4974ae7f5931627504deb"
     },
     {
       "path": "installer/ValidateMigration220.py",
       "sha256": "b2c14e0a822af3f9e0fee92780bdf672753900f831bd6326d4ba778e0d5a35eb"
+    },
+    {
+      "path": "installer/ValidateMigration230.py",
+      "sha256": "ffe15810ca5aa0a210673d8aed1c8be568b0ac8beab0c0f19e437afe27cd402b"
     },
     {
       "path": "installer/assets/README.md",
@@ -220,23 +232,23 @@
     },
     {
       "path": "installer/readme/README_EN.txt",
-      "sha256": "b4119cb4c0ad7bd70fdc2f8370dbd884d85a5f027fbd966be3a30418537d8928"
+      "sha256": "1cab819cca110f9a12f8930e77a62d2394b6941ef52fb31ed836b39b0eb518fa"
     },
     {
       "path": "installer/readme/README_JA.txt",
-      "sha256": "d401521a6d47d8dbcb43ea276df4fa6bce5495cf2fa799abfda34247213577f0"
+      "sha256": "51fb88cff1e22d0f34be5bebaf6d0c525ea14de6a2657dd144e2c7474668d884"
     },
     {
       "path": "installer/readme/README_KO.txt",
-      "sha256": "4c873a75efa206108a7929e9ecf216adc633a533e4bb23320803239cf1a5f27d"
+      "sha256": "91a4bd42f0cf7e864dae1b52b319acff6342fbe549131e302b51e46cb9a18d3b"
     },
     {
       "path": "installer/release.json",
-      "sha256": "b73d9bdca92d1f475952e2aa22ad834cdc7b9fddfa90ab56e10b1c919cb78fb8"
+      "sha256": "689e85542b55fa8c1be5f3b9fa14ff02361f6ffa3e9bb75933c3a95e3d9734a8"
     },
     {
       "path": "installer/src/InstallerCore.cpp",
-      "sha256": "e976a73159fd696a22c0dc22409faf6e0909b4e0dbe123b6455d4d75f3110238"
+      "sha256": "ab8b12649a6087a28ed06dbdb2d6b3b8e9771fe970bb1699557706ecd4b4c312"
     },
     {
       "path": "installer/src/InstallerCore.hpp",
@@ -244,7 +256,7 @@
     },
     {
       "path": "installer/src/Main.cpp",
-      "sha256": "709b87e9577902fb09e9f9a758c8b26a65300dbb7ab665ce8dfbc9bb906bf328"
+      "sha256": "125d0767031120c24fdf4dab7b41e19461bd8475141fa5fb0893953f4bb183c3"
     },
     {
       "path": "installer/src/PackageVersion.hpp",
@@ -252,15 +264,23 @@
     },
     {
       "path": "installer/src/UpdateCheck.cpp",
-      "sha256": "632559f85b815b7dce66e0e88e54ea25c8f42e007e38f60e1ca7c86fa9e6b30e"
+      "sha256": "80643e05c2d5427b809be22a95e33a3b6a011454729dd9bb869c62f0b8e0a598"
     },
     {
       "path": "installer/src/UpdateCheck.hpp",
-      "sha256": "efac83b342adbb19d12286b5bc64c16974c4a60297a32f6f1087c8601e6a74fc"
+      "sha256": "3bf5d3fd34d8e0ff84d6b1e4f654e4a6f2dac21f6b93f0a728c20c7726e3f8ea"
     },
     {
       "path": "installer/tests/CancelEngine.cpp",
       "sha256": "0509c0baeb22f8dd64b774ce28b7e2831582e048403abddfea679dfb620a92b1"
+    },
+    {
+      "path": "installer/tests/CrossBaseJournal.py",
+      "sha256": "8b61d5d81bb459ce8f5ff70140dd25c9a1b55e1969250e53b5e5e3df0d49237d"
+    },
+    {
+      "path": "installer/tests/Gui230.py",
+      "sha256": "641adf6de16fd0d52c8b50ee911849f6d6b9668a14db32dd8229ca9478e4a187"
     },
     {
       "path": "installer/tests/GuiDirectoryWarning.py",
@@ -272,7 +292,7 @@
     },
     {
       "path": "installer/tests/InstallerRefresh.py",
-      "sha256": "a03a5504ed90ab219a53dd1d8f38bb6fc1b910d6ee73aaa710e9e8c6f8b29f0f"
+      "sha256": "d35655f4b392bf2c9b93ee047343215c07621abae4cf755e6b6e017a739da083"
     },
     {
       "path": "installer/tests/LegacyDirectoryRemoval.py",
@@ -284,15 +304,15 @@
     },
     {
       "path": "installer/tests/OnlineUpdateTest.cpp",
-      "sha256": "2e65467f84c70c2740c67db8b60eb5c531c100b5545f8af40570253cecb94200"
+      "sha256": "8ed4ecb3db9992d9517f097a8fec65a5f90654132436351cc1cfce2c3f893cbb"
     },
     {
       "path": "installer/tests/OnlineUpdates.py",
-      "sha256": "d79cb591ede8af75dd4ef6fc7d6740dea3abc3b002f688e5cb6331d4d4ee60b1"
+      "sha256": "8bcb33c46858b26a2d7bf7f847a5c01563d0f8e3063eec0809f7146257e3711c"
     },
     {
       "path": "installer/tests/PrivateGuiTest.cpp",
-      "sha256": "9e34248065468ade922c9d34fe0e40142651bde0dfb8007d986182e8f7aa1ce5"
+      "sha256": "d061eafe9966b504e916e618cb8410ea83c4d21c493eed25b13037a6fbb306d5"
     },
     {
       "path": "installer/tests/ProductionCompatibility.py",
@@ -304,11 +324,11 @@
     },
     {
       "path": "installer/tests/TestEngine.py",
-      "sha256": "c06bfe19406a82ee7db8e2cb0248bd4671b7d45b12c1a73037615380b4134128"
+      "sha256": "6255b7c6e22975a26999b5ec5934e56d7500e347469d672c29ebf366b1e4854c"
     },
     {
       "path": "installer/tests/UpdateEngine.py",
-      "sha256": "8f36c48eb8a9b80a3f59ad31e9ec961f8b55fd64dbbe0de94f5a18b9cb480244"
+      "sha256": "4922c2f64d383b72a36c3c5601f430a3e8424121ccf5cc38f6436ec397b80cf6"
     },
     {
       "path": "installer/tests/UpdateProduction.py",
@@ -317,6 +337,10 @@
     {
       "path": "installer/tests/Upstream220.py",
       "sha256": "979d8ec1565c61d9bad02d3acb23040e47e0f10130da6f9ab126a67c797182dc"
+    },
+    {
+      "path": "installer/tests/Upstream230.py",
+      "sha256": "cdad33bb2487584998bfa332e89fe2fbed648d384a9d38629b87a08f2f4e28cf"
     },
     {
       "path": "installer/third_party/LICENSE.json.txt",
@@ -1284,7 +1308,7 @@
     },
     {
       "path": "scripts/VerifyMigration230.py",
-      "sha256": "c29ab9c725b50278238328695ac9cd9dc6b9874358bcc5bf6494b05dcf77cd49"
+      "sha256": "03b395a7e8bdb9a4e591f05c246a6ff04c6fce254ac0f3cf2a27f6188dcca43f"
     },
     {
       "path": "scripts/VerifyReleaseSource.py",
@@ -1551,14 +1575,14 @@
       "sha256": "c0445dcf94e7c44f19f8c46c6a644bef4cf5a202a192596e374a1566f03bd5a9"
     }
   ],
-  "releaseVersion": "0.5.5-Beta5",
+  "releaseVersion": "0.5.6-Beta6",
   "reviewSourceBase": "7533cf48fd73a73976294fa2d9294477eb35345b",
-  "installerRevision": "20261120-beta5-release1",
-  "sourceBranch": "feature/ksm-2.3.0",
+  "installerRevision": "20261203-beta6-release2",
+  "sourceBranch": "enhanced-vertical",
   "refactorTag": "archive/refactor-upstream-style-parity",
   "upstreamVersion": "2.3.0",
   "installerRevisionNumber": 2,
-  "distributionStatus": "unpublished-2.3.0-trial",
-  "installerUpstreamVersion": "2.2.0",
+  "distributionStatus": "public-prerelease",
+  "installerUpstreamVersion": "2.3.0",
   "previousReleaseTag": "v0.5.5-Beta5"
 }

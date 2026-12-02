@@ -20,7 +20,7 @@ namespace Setup
 	{
 		constexpr auto kState = ".ksm-enhanced-install.json";
 		constexpr auto kJournal = ".ksm-enhanced-journal.json";
-		constexpr auto kContract = "ksm-2.2.0-enhanced-skin-v1";
+		constexpr auto kContract = "ksm-2.3.0-enhanced-skin-v1";
 		void Need(bool condition, const char* code, const std::string& message)
 		{
 			if (!condition) throw Error(code, message);
@@ -62,7 +62,7 @@ namespace Setup
 				return "This version is already installed";
 			}
 			if (VersionParts(old) > VersionParts(next)) return "Downgrading an installed mod is not supported";
-			const std::set<std::string> supported{"0.4.0-beta.1", "0.5.1-beta1", "0.5.2-beta2", "0.5.4-beta4", "0.5.5-beta5"};
+			const std::set<std::string> supported{"0.4.0-beta.1", "0.5.1-beta1", "0.5.2-beta2", "0.5.4-beta4", "0.5.5-beta5", "0.5.6-beta6"};
 			return supported.count(Lower(old)) ? "" : "Installed version has no verified update path";
 		}
 		// Parse file-backed PE metadata only; never load or execute a user's DLL.
@@ -429,7 +429,7 @@ namespace Setup
 				}
 			}
 		}
-		Need(matched, "target", "kshootmania.exe: Unsupported original executable. Expected verified KSM 2.2.0 Windows x64; actual SHA256=" + hash);
+		Need(matched, "target", "kshootmania.exe: Unsupported original executable. Expected verified KSM 2.3.0 Windows x64; actual SHA256=" + hash);
 	}
 	void Engine::Say(const std::wstring& message) { if (progress) progress(message); }
 	void Engine::ReportProgress(int percent) { if (progressValue) progressValue(percent); }
@@ -682,7 +682,7 @@ namespace Setup
 	}
 	void Engine::Rollback(const Json& journal)
 	{
-		Need(journal.at("modId") == "ksm-enhanced-vertical" && journal.at("schemaVersion") == 1, "journal", "Unknown transaction journal");
+		Need(journal.at("modId") == "ksm-enhanced-vertical" && journal.at("schemaVersion") == 2, "journal", "Unknown transaction journal");
 		ValidateSkinsJournal(journal);
 		const auto id = journal.at("transaction").get<std::string>();
 		const auto& operations = journal.at("operations");
@@ -710,8 +710,15 @@ namespace Setup
 		if (!std::filesystem::exists(Safe(kJournal))) return;
 		Say(L"Recovering interrupted operation...");
 		const auto journal = ReadJson(Safe(kJournal));
+		// Recovery may run before an installation record exists. Never replay a
+		// different base game's journal or restore files after the original changed.
+		// Schema 2 also makes pre-2.3 installers refuse these journals before replay.
+		Need(journal.value("runtimeContract", "") == kContract, "runtime_mismatch", "Interrupted operation belongs to a different or unidentified KSM base. Recover it with its original setup before changing the base game.");
+		Need(journal.contains("upstreamHash") && journal.at("upstreamHash").is_string() && Digest(journal.at("upstreamHash")), "journal", "Recovery journal is missing a valid original executable identity");
+		Need(FileHash(Safe("kshootmania.exe")) == Lower(journal.at("upstreamHash")), "target", "Original game changed after the interrupted operation; no recovery files were applied");
+		CheckTarget(false);
 		Need(journal.at("phase") == "applying" || journal.at("phase") == "committed", "journal", "Invalid journal phase");
-		Need(journal.at("modId") == "ksm-enhanced-vertical" && journal.at("schemaVersion") == 1, "journal", "Invalid journal owner");
+		Need(journal.at("modId") == "ksm-enhanced-vertical" && journal.at("schemaVersion") == 2, "journal", "Invalid journal owner");
 		ValidateSkinsJournal(journal);
 		if (journal.contains("directoryCleanup")) ValidateDirectories(journal.at("directoryCleanup"), journal.at("directorySources"), false);
 		if (journal.at("phase") == "applying") Rollback(journal);
@@ -725,7 +732,7 @@ namespace Setup
 	}
 	Json Engine::Transaction(const Json& operations, const std::string& id, const Json& cleanup, const Json& sources, const std::string& action)
 	{
-		Json journal{{"action", action}, {"schemaVersion", 1}, {"modId", "ksm-enhanced-vertical"}, {"transaction", id}, {"phase", "applying"}, {"operations", operations}};
+		Json journal{{"action", action}, {"schemaVersion", 2}, {"modId", "ksm-enhanced-vertical"}, {"runtimeContract", kContract}, {"upstreamHash", FileHash(Safe("kshootmania.exe"))}, {"transaction", id}, {"phase", "applying"}, {"operations", operations}};
 		if (!sources.empty())
 		{
 			ValidateDirectories(cleanup, sources, true);

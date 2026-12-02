@@ -1,16 +1,17 @@
-> **KSM 2.2.0 / Mod 0.5.5-Beta5.** The previous KSM 2.1.0 line (through Mod 0.5.4-beta4) is preserved in [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0).
+> **KSM 2.3.0 / Mod 0.5.6-Beta6.** Previous versions remain available: [KSM 2.2.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.2.0) and [KSM 2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0).
 
 # KSM Enhanced Vertical Mod (Windows x64 only)
 
-[0.5.4-beta4 Update and migration guide](../UPDATE_0.5.4-beta4.md)
-**An unofficial mod that brings vertical play to K-Shoot Mania 2.2.0.**
+**An unofficial mod that brings vertical play to K-Shoot Mania 2.3.0.**
 Features include vertical play, skin presets, viewport customization, EX scoring, HARD+APS, judgment timing settings and partial ASIO support.
 
-[Download](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.2-beta2) · [Source structure and build guide](../DEVELOPMENT.md) · [Full source](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [Report an issue](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
+[Download](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [Source structure and build guide](../DEVELOPMENT.md) · [Full source](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [Report an issue](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
 
 ▶ English : **[Open](README_EN.md)** **(Currently viewing)**<br>
 ▶ 日本語 : **[開く](README_JA.md)**<br>
 ▶ 한국어 : **[바로가기](README_KO.md)**
+
+**Moving from KSM 2.2.0 or earlier?** Back up your game folder, remove the old mod with its own installer, apply the official KSM 2.3.0 update, then install this version. The new installer does not update or remove mods for another KSM version.
 
 ## Features
 
@@ -33,6 +34,10 @@ Adjust background brightness, lane and note width, judgment indicators, skins an
 
 Default images are loaded from `imgs/`, and user skins from `skins/<skin name>/`. Select a skin in Viewport Custom and check it in the preview.
 Missing skin images can fall back to the default images in `imgs/`, so you do not need to replace every image.
+
+### ◆ BGA display
+
+Supports the original KSM 2.3.0 background movies. Portrait movies can use lane-aligned placement or fill the screen. Adjust BGA opacity in Viewport Custom; 0% turns the original MOVIE option off, and turning MOVIE on restores the previous positive opacity. The separate Preview BGA checkbox controls only the preview.
 
 ### ◆ HARD+APS gauge
 

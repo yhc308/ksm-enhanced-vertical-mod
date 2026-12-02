@@ -79,13 +79,14 @@ index ab45b69943e4b39fc407146bc2f4eef55921659f..c200c5efe07fc0b230b12bcf560fd92b
 +# Owned silent viewport movie; arbitrary user movies remain excluded.
 +!/kshootmania/App/skin_preview/Preview_BGA.mp4
 diff --git a/README.md b/README.md
-index f98fbef4a04056fa471f536ee12767991ef23cf6..feff4978000c43b07e59debe14d2a5086cd97f75 100644
+index f98fbef4a04056fa471f536ee12767991ef23cf6..c701b9df24e1a5e353d1081e90da9baf27e8561b 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,18 +1,60 @@
+@@ -1,18 +1,65 @@
 -K-Shoot MANIA v2
 -========================
-+> **このブランチは KSM 2.3.0 向けの移行・検証版です。** [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)を参照してください。既存の 2.2.0 / 2.1.0 版は変更していません。このブランチに残るインストーラーは 2.2.0 専用であり、2.3.0 の配布には使用できません。
++> **0.5.6-Beta6 は KSM 2.3.0 向けのベータ版です。** [ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)
++> 以前の KSM 2.2.0 / 2.1.0 向けソースとリリースも引き続き利用できます。
  
 -## ビルドに必要な環境 / Build Requirements
 +# KSM Enhanced Vertical Mod (Windows x64 専用)
@@ -96,18 +97,20 @@ index f98fbef4a04056fa471f536ee12767991ef23cf6..feff4978000c43b07e59debe14d2a508
 -- OpenSiv3D 0.6.16 (installed to Visual Studio 2022)
 -    - 下記からインストーラをダウンロードして実行してください / Download and run the installer below
 -        - https://github.com/Siv3D/OpenSiv3D#downloads
-+[2.3.0 移行・検証内容](docs/MIGRATION_2.3.0.md) · [前回の2.2.0移行](docs/MIGRATION_2.2.0.md)
++[2.3.0 対応・検証内容](docs/MIGRATION_2.3.0.md) · [バージョン別の維持方針](docs/UPSTREAM_UPDATE_POLICY.md)
 +**K-Shoot Maniaを縦画面でも楽しめるように拡張する非公式Modです。**
 +縦画面プレイ、スキンプリセット、画面のカスタマイズ、EXスコア、HARD+APS、判定タイミング設定、一部のASIO機能を提供します。
  
 -## Contributionについて
-+[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod) · [2.2.0版ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5) · [従来の2.1.0版](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.4-beta4) · [開発ガイド](REVIEW.md) · [原作のビルド・貢献案内](docs/UPSTREAM_README.md)
++[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod) · [ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [開発ガイド](REVIEW.md) · [原作のビルド・貢献案内](docs/UPSTREAM_README.md)
  
 -本プロジェクトは個人プロジェクトであり、オープンソース主導の開発プロジェクトではありません。  
 -そのため、機能実装についてのPull Requestは基本的にマージできない場合が多いです。機能追加のご提案はIssueまたはK-Shoot MANIA掲示板( https://bbs.kshootmania.com )よりお願いいたします。
-+このフォークは、原作のGit履歴を保持したModの全体ソースを提供します。インストーラーの配布と利用者向けの案内は、[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod)をご覧ください。既定の `enhanced-vertical` ブランチに最新の2.2.0版を統合しています。旧2.1.0版とその履歴は `legacy/ksm-2.1.0` および既存のリリースタグに保持しています。
++旧バージョン: [KSM 2.2.0 向け 0.5.5-Beta5](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5) · [KSM 2.1.0 向け 0.5.4-beta4](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.4-beta4)
  
 -既存処理の不具合修正に関するContributionについては、Pull Requestにて歓迎いたします。
++このフォークは、原作のGit履歴を保持したModの全体ソースを提供します。インストーラーの配布と利用者向けの案内は、[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod)をご覧ください。既定の `enhanced-vertical` ブランチでは KSM 2.3.0 向けのソースを提供します。旧版とその履歴は `legacy/ksm-2.2.0`、`legacy/ksm-2.1.0` および既存のリリースタグに保持します。
++
 +## 主な機能
 +
 +### ◆ 縦画面プレイ
@@ -129,6 +132,8 @@ index f98fbef4a04056fa471f536ee12767991ef23cf6..feff4978000c43b07e59debe14d2a508
 +
 +標準画像は `imgs/`、ユーザースキンは `skins/<skin name>/` から読み込みます。Viewport Customでスキンを選び、プレビューで確認できます。
 +スキンに不足している画像は `imgs/` の標準画像で補えるため、すべての画像を置き換える必要はありません。
++
++ノーツ・レーザー・直角レーザーの太さ、キービームの長さと不透明度も調整できます。KSM 2.3.0 の動画背景に対応し、縦画面ではレーン基準と画面全体の表示を選択できます。動画の不透明度とプレビュー表示も調整できます。
 +
 +### ◆ HARD+APSゲージ
 +
@@ -4538,7 +4543,7 @@ index d2f981bf35f57ced7171fd3278a7e66910f0e0e9..8e8d22719f82fcb323aabf34bd49869e
  	void RequestVirtualDown(Button button);
  
 diff --git a/kshootmania/src/Main.cpp b/kshootmania/src/Main.cpp
-index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..3e9fe0d8affcfa9bcf72beb8cf078508e403eeee 100644
+index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..f45de8881c9f6e4fb105c062d6310feb9e61de3c 100644
 --- a/kshootmania/src/Main.cpp
 +++ b/kshootmania/src/Main.cpp
 @@ -1,4 +1,14 @@
@@ -4956,7 +4961,7 @@ index 95b32cadd306e1ed5b8a1161780eaf7ed9bcaaa0..3e9fe0d8affcfa9bcf72beb8cf078508
  
  	// ウィンドウタイトル
 -	Window::SetTitle(U"K-Shoot MANIA {} (unofficial build)"_fmt(kAppVersion));
-+	Window::SetTitle(U"K-Shoot Mania V2.3.0 - Enhanced Vertical Mod 0.5.5-Beta5 (Unofficial Build)");
++	Window::SetTitle(U"K-Shoot Mania V2.3.0 - Enhanced Vertical Mod 0.5.6-Beta6 (Unofficial Build)");
  
  	// カレントディレクトリを設定
  	// (ChangeCurrentDirectoryはここ以外は基本的に使用禁止。どうしても使う必要がある場合は必ずResourceDirectoryPathに戻すこと)

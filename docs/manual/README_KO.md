@@ -1,15 +1,17 @@
-> **KSM 2.2.0 / 모드 0.5.5-Beta5용입니다.** 기존 KSM 2.1.0용 계열(모드 0.5.4-beta4까지)은 [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0)에 보존합니다.
+> **KSM 2.3.0 / 모드 0.5.6-Beta6용입니다.** 이전 [KSM 2.2.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.2.0) 및 [KSM 2.1.0](https://github.com/yhc308/ksm-enhanced-vertical-mod/tree/legacy/ksm-2.1.0)용 버전은 계속 보존합니다.
 
 # KSM Enhanced Vertical Mod (Windows x64 전용)
 
-**K-Shoot Mania 2.2.0을 세로 화면에서도 즐길 수 있도록 확장한 비공식 모드입니다.**
+**K-Shoot Mania 2.3.0을 세로 화면에서도 즐길 수 있도록 확장한 비공식 모드입니다.**
 버티컬 플레이, 스킨 프리셋, 화면 커스터마이징, EX 스코어, HARD+APS, 판정 타이밍 설정과 일부 ASIO 기능을 제공합니다.
 
-[다운로드](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases) · [소스 구조 및 빌드 안내](../DEVELOPMENT.md) · [전체 소스](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [문제 제보](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
+[다운로드](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [소스 구조 및 빌드 안내](../DEVELOPMENT.md) · [전체 소스](https://github.com/yhc308/ksm-enhanced-vertical/tree/enhanced-vertical) · [문제 제보](https://github.com/yhc308/ksm-enhanced-vertical-mod/issues)
 
 ▶ English : **[Open](README_EN.md)**<br>
 ▶ 日本語 : **[開く](README_JA.md)**<br>
 ▶ 한국어 : **[바로가기](README_KO.md)** **(지금 열고있음)**
+
+**KSM 2.2.0 이하에서 이전하시나요?** 게임 폴더를 백업하고 기존 모드를 해당 버전 설치기로 제거한 뒤, 공식 KSM 2.3.0 업데이트를 적용하고 이 버전을 설치하세요. 새 설치기는 다른 KSM 버전용 모드를 업데이트하거나 제거하지 않습니다.
 
 ## 주요 기능
 
@@ -32,6 +34,10 @@ P-CRITICAL 판정과 EX 스코어, 리절트 표시, 추가 기록 저장을 지
 
 기본 이미지는 `imgs/`, 사용자 스킨은 `skins/<skin name>/`에서 읽습니다. Viewport Custom에서 스킨을 선택하고 프리뷰로 확인할 수 있습니다.
 스킨에 누락된 이미지는 `imgs/`의 기본 이미지로 대체할 수 있으므로 모든 이미지를 교체할 필요는 없습니다.
+
+### ◆ BGA 표시
+
+원본 KSM 2.3.0 배경 동영상을 지원합니다. 세로에서는 레인 기준 배치 또는 화면 채움을 선택할 수 있습니다. Viewport Custom에서 BGA 투명도를 조절하며, 0%는 원본 MOVIE 옵션을 끄고 MOVIE를 켜면 이전 양수 투명도로 돌아갑니다. 별도의 프리뷰 BGA 체크박스는 프리뷰에만 적용됩니다.
 
 ### ◆ HARD+APS 게이지
 

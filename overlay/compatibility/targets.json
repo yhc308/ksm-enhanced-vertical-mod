@@ -3,13 +3,13 @@
   "modId": "ksm-enhanced-vertical",
   "profiles": [
     {
-      "id": "ksm-2.2.0-win-x64",
-      "upstreamVersion": "2.2.0",
-      "sourceBaseCommit": "63d6546808fe3afad4469f3e4d12ca85145650d8",
-      "runtimeContract": "ksm-2.2.0-enhanced-skin-v1",
+      "id": "ksm-2.3.0-win-x64",
+      "upstreamVersion": "2.3.0",
+      "sourceBaseCommit": "5f654dd8f087adc3acdf326ce9b2158a073a3f7d",
+      "runtimeContract": "ksm-2.3.0-enhanced-skin-v1",
       "status": "baseline",
       "executableHashes": [
-        "10f75e152252e519761a462a6e613d6908e5f8f86e65590c673e8472f6c3df34"
+        "a677030c746c89ac452d60f39bd228c7fb9fda841a0dedaba65db44acea377b9"
       ],
       "requiredFiles": [],
       "notes": "Original executable identity only; user resources are not hash-gated. Required x64 DLL exports are validated without loading DLLs.",
